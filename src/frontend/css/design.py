@@ -1,0 +1,27 @@
+import json, base64, mimetypes
+from pathlib import Path
+import streamlit as st
+ROOT = Path(__file__).resolve().parents[1]
+THEME_FILE = ROOT / 'css' / 'theme.json'
+T = json.loads(THEME_FILE.read_text(encoding='utf-8'))
+
+def asset(path):
+    return ROOT / path if path else None
+
+
+def uri(path):
+    p = asset(path)
+    if p and p.is_file():
+        return f'data:{mimetypes.guess_type(p.name)[0] or "application/octet-stream"};base64,' + base64.b64encode(p.read_bytes()).decode()
+    return ''
+
+
+PAGE_FILES = {'start':'start', 'signup':'signup', 'login':'login', 'characters':'character', 'play':'game', 'result':'transition', 'ending':'ending', 'history':'history', 'history_detail':'history_detail'}
+
+def css(page):
+    style = (ROOT / 'css' / 'style.css').read_text(encoding='utf-8')
+    page_file = ROOT / 'css' / (PAGE_FILES.get(page, 'start') + '.css')
+    style += '\n' + page_file.read_text(encoding='utf-8')
+    for key in ('primary','accent','surface','text','background','font','radius','scene_height'):
+        style = style.replace('@'+key+'@', str(T[key]))
+    st.markdown('<style>'+style+'</style>', unsafe_allow_html=True)
