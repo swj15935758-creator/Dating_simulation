@@ -1,7 +1,7 @@
 import streamlit as st
 from session import S, go
 from ui_actions import act, call
-from css.design import T, asset
+from css.ui00_design import T, asset
 
 
 def render_start():

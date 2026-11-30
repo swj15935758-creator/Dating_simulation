@@ -1,16 +1,16 @@
 import streamlit as st
 from session import initialize_session, prepare_page, go
-from css.design import css
-from components.header import account_header
-from views.start import render_start
-from views.signup import render_signup
-from views.login import render_login
-from views.character import render_characters
-from views.history import render_history
-from views.history_detail import render_history_detail
-from views.game import render_game
-from views.transition import render_transition
-from views.ending import render_ending
+from css.ui00_design import css
+from components.ui00_header import account_header
+from views.ui01_start import render_start
+from views.ui02_signup import render_signup
+from views.ui03_login import render_login
+from views.ui04_character import render_characters
+from views.ui08_history import render_history
+from views.ui09_history_detail import render_history_detail
+from views.ui05_game import render_game
+from views.ui06_transition import render_transition
+from views.ui07_ending import render_ending
 
 st.set_page_config(page_title='HEARTLINE', page_icon='💘', layout='wide')
 initialize_session()

@@ -1,5 +1,5 @@
 import streamlit as st
-from css.design import T
+from css.ui00_design import T
 
 def scores(g):
     a,b=st.columns(T['layout']['score_columns'])

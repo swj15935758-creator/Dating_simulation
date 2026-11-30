@@ -1,5 +1,5 @@
 import streamlit as st
-from css.design import T, asset
+from css.ui00_design import T, asset
 
 def bgm(key):
     p=asset(T['bgm'].get(str(key)))

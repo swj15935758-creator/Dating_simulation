@@ -3,12 +3,12 @@ from uuid import uuid4
 from session import S, go, apply, clear_play
 from ui_actions import act, call, gamepath
 from game_state import load_game
-from css.design import T
-from components.header import header
-from components.score import scores
-from components.scene import scene, portrait, media
-from components.dialogue import dialog, records
-from components.audio import bgm
+from css.ui00_design import T
+from components.ui00_header import header
+from components.ui08_score import scores
+from components.ui06_scene import scene, portrait, media
+from components.ui07_dialogue import dialog, records
+from components.ui07_audio import bgm
 
 
 def render_transition():

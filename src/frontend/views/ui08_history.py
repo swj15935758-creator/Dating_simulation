@@ -1,9 +1,9 @@
 import streamlit as st
 from session import S, go
 from ui_actions import act, call
-from components.header import header
-from components.score import scores
-from components.history_card import show_user_type
+from components.ui00_header import header
+from components.ui08_score import scores
+from components.ui05_history_card import show_user_type
 
 def render_history():
     with st.container(key="history_title"):

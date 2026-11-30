@@ -11,9 +11,9 @@
   "logo": "assets/logo.png",
   "home_background": "assets/backgrounds/home.jpg",
   "backgrounds": {
-    "1": "assets/backgrounds/cafe.jpg",
-    "2": "assets/backgrounds/park.jpg",
-    "3": "assets/backgrounds/pocha.jpg"
+    "1": "assets/backgrounds/07_EP.1_cafe.png",
+    "2": "assets/backgrounds/07_EP.2_park.png",
+    "3": "assets/backgrounds/07_EP.3_phoca1.png"
   },
   "characters": {
     "A_MALE": "assets/characters/game/A_MALE_default.png",
@@ -22,10 +22,10 @@
     "B_FEMALE": "assets/characters/game/B_FEMALE_default.png"
   },
   "endings": {
-    "연인 엔딩": "assets/endings/lovers.jpg",
-    "썸 엔딩": "assets/endings/romance.jpg",
-    "친구 엔딩": "assets/endings/friends.jpg",
-    "남남 엔딩": "assets/endings/strangers.jpg"
+    "연인 엔딩": "assets/ui09_endings/lovers.jpg",
+    "썸 엔딩": "assets/ui09_endings/romance.jpg",
+    "친구 엔딩": "assets/ui09_endings/friends.jpg",
+    "남남 엔딩": "assets/ui09_endings/strangers.jpg"
   },
   "bgm": {
     "1": "assets/bgm/ep1.mp3",
@@ -39,10 +39,10 @@
     "B_FEMALE": "shimmer"
   },
   "introductions": {
-    "A_MALE": "assets/introductions/A_MALE.txt",
-    "A_FEMALE": "assets/introductions/A_FEMALE.txt",
-    "B_MALE": "assets/introductions/B_MALE.txt",
-    "B_FEMALE": "assets/introductions/B_FEMALE.txt"
+    "A_MALE": "assets/ui06_introductions/A_MALE.txt",
+    "A_FEMALE": "assets/ui06_introductions/A_FEMALE.txt",
+    "B_MALE": "assets/ui06_introductions/B_MALE.txt",
+    "B_FEMALE": "assets/ui06_introductions/B_FEMALE.txt"
   },
   "layout": {
     "start_buttons": [
@@ -67,9 +67,9 @@
     ]
   },
   "profiles": {
-    "A_MALE": "assets/characters/profiles/A_MALE.png",
-    "A_FEMALE": "assets/characters/profiles/A_FEMALE.png",
-    "B_MALE": "assets/characters/profiles/B_MALE.png",
-    "B_FEMALE": "assets/characters/profiles/B_FEMALE.png"
+    "A_MALE": "assets/characters/profiles/ui06_A_MALE.png",
+    "A_FEMALE": "assets/characters/profiles/ui06_A_FEMALE.png",
+    "B_MALE": "assets/characters/profiles/ui06_B_MALE.png",
+    "B_FEMALE": "assets/characters/profiles/ui06_B_FEMALE.png"
   }
 }

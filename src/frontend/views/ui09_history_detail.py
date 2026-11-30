@@ -1,10 +1,10 @@
 import streamlit as st
 from session import S, go
 from ui_actions import act, call, gamepath
-from components.header import header
-from components.score import scores
-from components.history_card import show_user_type
-from components.dialogue import records
+from components.ui00_header import header
+from components.ui08_score import scores
+from components.ui05_history_card import show_user_type
+from components.ui07_dialogue import records
 
 def render_history_detail():
     with st.container(key="detail_title"):

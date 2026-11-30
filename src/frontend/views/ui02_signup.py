@@ -2,16 +2,16 @@ import re
 import streamlit as st
 from session import S, go
 from ui_actions import act, call
-from css.design import asset
-from components.header import header
+from css.ui00_design import asset
+from components.ui00_header import header
 
 
 def render_signup():
     with st.container(key='signup_title'):
         header('회원가입')
 
-    privacy_doc = asset('assets/terms/privacy.txt')
-    terms_doc = asset('assets/terms/service.txt')
+    privacy_doc = asset('assets/ui02_terms/privacy.txt')
+    terms_doc = asset('assets/ui02_terms/service.txt')
     privacy_text = privacy_doc.read_text(encoding='utf-8').strip() if privacy_doc.is_file() else ''
     terms_text = terms_doc.read_text(encoding='utf-8').strip() if terms_doc.is_file() else ''
     ready = bool(privacy_text and terms_text)
