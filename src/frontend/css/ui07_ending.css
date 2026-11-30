@@ -1,0 +1,43 @@
+/* ending.py 전용. 크기와 위치는 width, height, margin, padding으로 조정하세요. */
+.block-container {
+    /* 페이지 전체 크기 */
+    width: 1000px;
+    height: auto;
+    margin: 0 auto;
+    box-sizing: border-box;
+    padding-top: 48px;
+    padding-left: 24px;
+    padding-right: 24px;
+}
+
+/* ending_result: 위치/크기/여백/색상 */
+.st-key-ending_result {
+    width: 100%;
+    height: auto;
+    margin: 0 auto;
+    padding: 0px;
+    border-radius: @radius@px;
+    /* background: var(--hl-surface); */
+}
+.st-key-ending_result button {
+    width: 100%;
+    height: 44px;
+    margin: 0 auto;
+}
+
+/* ending_buttons: 위치/크기/여백/색상 */
+.st-key-ending_buttons {
+    width: 100%;
+    height: auto;
+    margin: 0 auto;
+    padding: 0px;
+    border-radius: @radius@px;
+    /* background: var(--hl-surface); */
+}
+.st-key-ending_buttons button {
+    width: 100%;
+    height: 44px;
+    margin: 0 auto;
+}
+
+.st-key-ending_media { width: 720px; margin: auto; }
