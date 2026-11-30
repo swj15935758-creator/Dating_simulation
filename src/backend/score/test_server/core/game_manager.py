@@ -46,6 +46,10 @@ def create_game_state(persona: dict) -> dict:
             3: []
         },
 
+        # 에피소드 시작 선행 대사 캐시
+        # conversation_history / episode_history / 턴 수 / 점수 계산과 분리한다.
+        "episode_openings": {},
+
         # 이전 대화에서 추출한 주요 정보
         "memory": [],
 
