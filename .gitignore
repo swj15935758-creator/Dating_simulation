@@ -1,12 +1,25 @@
-.venv*/
+@'
+# Environment variables
 .env
-__pycache__/
-*.pyc
-.pytest_cache/
-.idea/
 .env.*
 !.env.example
-.streamlit/secrets.toml
+
+# Virtual environments
+.venv/
+venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# IDE
+.idea/
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Log files
 *.log
-output/
-outputs/
+'@ | Set-Content -Encoding utf8 .gitignore
