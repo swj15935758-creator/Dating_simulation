@@ -24,7 +24,7 @@ def _env(name: str, default: str = "") -> str:
 class VoiceSettings:
     # provider: "openai" = 실 API, "mock" = 키 없이 개발·테스트
     provider: str = field(default_factory=lambda: _env("VOICE_PROVIDER", "mock"))
-    openai_api_key: str = field(default_factory=lambda: _env("OPENAI_API_KEY"))
+    openai_api_key: str = field(default_factory=lambda: _env("OPENAI_API_KEY") or _env("AI_API_KEY"))
     stt_model: str = field(default_factory=lambda: _env("STT_MODEL", "gpt-transcribe"))
     tts_model: str = field(default_factory=lambda: _env("TTS_MODEL", "gpt-4o-mini-tts"))
     # gpt-transcribe에 게임 도메인 단어집(keyword_synonyms.json)을 키워드 힌트로 전달할지. 1단계 평가에서 +kw가 우세하면 on
