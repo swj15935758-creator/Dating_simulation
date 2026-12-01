@@ -1,12 +1,32 @@
-.venv*/
+# Environment variables
 .env
-__pycache__/
-*.pyc
-.pytest_cache/
-.idea/
 .env.*
 !.env.example
-.streamlit/secrets.toml
+
+# Virtual environments
+.venv/
+venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# IDE
+.idea/
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Log files
 *.log
-output/
-outputs/
+
+# Voice·Media (최지연): 녹음 원본·실험 결과·캐시·후보 음성은 올리지 않음
+.cache/
+samples/
+results/
+_to_delete/
+*.bak
+**/voice_candidates/
+greeting_ko_prev.mp3

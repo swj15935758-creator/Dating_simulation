@@ -1,0 +1,86 @@
+{
+  "_meta": {
+    "version": "0.1-draft",
+    "rule": "레이어 볼륨은 0~1. TTS 재생 중에는 duck_to 값으로 BGM·환경음을 낮춘다(대사 가독성).",
+    "license_policy": "CC0 또는 상업 이용 가능 라이선스만 사용, 출처·라이선스를 assets/LICENSES.md에 기록",
+    "fallback": "음원 파일 누락 시 해당 레이어만 생략하고 진행(게임 중단 금지)"
+  },
+  "episodes": {
+    "EP1": {
+      "scene_id": "EP1_CAFE",
+      "place": "카페",
+      "game_time": "14:00",
+      "background_image": "assets/scenes/ep1_cafe.png",
+      "duck_to": 0.25,
+      "layers": [
+        {"key": "bgm", "file": "assets/audio/ep1/bgm_lofi_jazz.mp3", "volume": 0.35, "loop": true},
+        {"key": "ambience_people", "file": "assets/audio/ep1/amb_cafe_chatter.mp3", "volume": 0.30, "loop": true},
+        {"key": "ambience_cups", "file": "assets/audio/ep1/amb_cups_espresso.mp3", "volume": 0.20, "loop": true}
+      ],
+      "transition_sfx": "assets/audio/ep1/sfx_door_bell.mp3"
+    },
+    "EP2": {
+      "scene_id": "EP2_MOVIE_PARK",
+      "place": "영화관 퇴장 → 공원 산책",
+      "game_time": "17:00",
+      "phases": [
+        {
+          "phase": "theater_exit",
+          "turns": [1],
+          "background_image": "assets/scenes/ep2_theater_exit_{genre}.png",
+          "duck_to": 0.3,
+          "layers": [
+            {"key": "credits_music", "file": "assets/audio/ep2/credits_{genre}.mp3", "volume": 0.40, "loop": false},
+            {"key": "exit_crowd", "file": "assets/audio/ep2/amb_theater_exit_crowd.mp3", "volume": 0.35, "loop": false}
+          ],
+          "transition_sfx": "assets/audio/ep2/sfx_theater_door.mp3"
+        },
+        {
+          "phase": "park_walk",
+          "turns": [2, 3, 4, 5],
+          "background_image": "assets/scenes/ep2_park_sunset.png",
+          "duck_to": 0.25,
+          "layers": [
+            {"key": "birds", "file": "assets/audio/ep2/amb_park_birds.mp3", "volume": 0.30, "loop": true},
+            {"key": "people", "file": "assets/audio/ep2/amb_park_people.mp3", "volume": 0.20, "loop": true},
+            {"key": "footsteps", "file": "assets/audio/ep2/amb_footsteps_gravel.mp3", "volume": 0.15, "loop": true}
+          ]
+        }
+      ],
+      "movie_posters": {
+        "_rule": "NPC가 예매한 장르의 가상 포스터 사용(실존 영화 포스터 금지). 장르 미확정 시 drama",
+        "horror": "assets/movies/poster_horror.png",
+        "comedy": "assets/movies/poster_comedy.png",
+        "romance": "assets/movies/poster_romance.png",
+        "action": "assets/movies/poster_action.png",
+        "sf": "assets/movies/poster_sf.png",
+        "drama": "assets/movies/poster_drama.png",
+        "thriller": "assets/movies/poster_thriller.png",
+        "animation": "assets/movies/poster_animation.png"
+      }
+    },
+    "EP3": {
+      "scene_id": "EP3_PUB",
+      "place": "펍",
+      "game_time": "19:00",
+      "background_image": "assets/scenes/ep3_pub.png",
+      "duck_to": 0.2,
+      "layers": [
+        {"key": "bgm", "file": "assets/audio/ep3/bgm_upbeat_indie.mp3", "volume": 0.40, "loop": true},
+        {"key": "ambience_crowd", "file": "assets/audio/ep3/amb_pub_crowd_cheers.mp3", "volume": 0.35, "loop": true},
+        {"key": "ambience_glasses", "file": "assets/audio/ep3/amb_glasses_clink.mp3", "volume": 0.20, "loop": true}
+      ],
+      "transition_sfx": "assets/audio/ep3/sfx_pub_door.mp3",
+      "ending_stingers": {
+        "A_continue": "assets/audio/ending/stinger_continue.mp3",
+        "B_stop": "assets/audio/ending/stinger_stop.mp3",
+        "C_friend": "assets/audio/ending/stinger_friend.mp3"
+      }
+    }
+  },
+  "intro": {
+    "_rule": "캐릭터 선택 화면 자기소개. ko는 TTS로 사전 생성, 그 외 언어는 Perso 더빙 결과 사용. 영상 없으면 portrait + 음성",
+    "video": "assets/intro/{variant_id}/intro_{lang}.mp4",
+    "audio": "assets/intro/{variant_id}/intro_{lang}.mp3"
+  }
+}
