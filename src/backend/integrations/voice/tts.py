@@ -91,8 +91,13 @@ class TTSEngine:
             from backend.services.voice.emotion import emotion_instructions
             instructions = f"{instructions} {emotion_instructions(text, variant_id[0], affinity)}"
         path = self._cache_path(speak, v.voice, lang, instructions, v.pitch_semitones)
-        if cache and path.exists():
-            return TTSResult(text, variant_id, lang, path.read_bytes(), mime, cached=True)
+        if cache:
+            try:
+                audio = path.read_bytes()
+                if audio:
+                    return TTSResult(text, variant_id, lang, audio, mime, cached=True)
+            except OSError:
+                pass
 
         def _do() -> bytes:
             kwargs = dict(model=self.cfg.tts_model, voice=v.voice, input=speak, response_format=self.cfg.tts_format)
@@ -113,8 +118,19 @@ class TTSEngine:
         if v.pitch_semitones:
             audio = pitch_shift(audio, v.pitch_semitones, self.cfg.tts_format)
         if cache:
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_bytes(audio)
+            from tempfile import NamedTemporaryFile
+            temp_path = None
+            try:
+                path.parent.mkdir(parents=True, exist_ok=True)
+                with NamedTemporaryFile(dir=path.parent, delete=False) as temp:
+                    temp_path = type(path)(temp.name)
+                    temp.write(audio)
+                temp_path.replace(path)
+            except OSError:
+                pass
+            finally:
+                if temp_path is not None:
+                    temp_path.unlink(missing_ok=True)
         return TTSResult(text, variant_id, lang, audio, mime)
 
 

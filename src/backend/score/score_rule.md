@@ -699,65 +699,30 @@ type_b_trust_model.pkl
 
 ---
 
-## 9. FastAPI 점수 서버 및 Streamlit 연동
+## 9. FastAPI 점수 서버 및 Streamlit 연동 (단일 서버 통합판)
 
-### 10-1. FastAPI 점수 서버 역할
-
-FastAPI 점수 서버는 저장된 XGBoost 모델을 불러오고, 게임 로직에서 전달한 캐릭터 유형과 특징값을 이용하여 점수 변화량을 예측한다.
-
-현재 테스트 서버 주소:
-
-```text
-http://127.0.0.1:8765
-```
-
-주요 API:
+저장된 XGBoost 모델 4개는 메인 FastAPI의 시작 시 한 번 로드한다. 게임 서비스는 `backend.services.score_service.predict_score()`를 직접 호출한다. 별도의 8765 서버는 필요하지 않다.
 
 | API | 역할 |
 |---|---|
-| `GET /health` | 서버 및 모델 로딩 상태 확인 |
-| `POST /score` | 특징값을 전달받아 점수 변화량 예측 |
+| `GET /health/score` | 모델 로딩 확인 |
+| `POST /score` | 인증된 진단용 점수 예측 (기존 요청 및 소수점 응답 규격 유지) |
 
-### 10-2. 현재 프로젝트 파일 구조 및 역할
+관련 파일: `backend/score/predictor.py`, `backend/services/score_service.py`, `backend/services/llm_service.py`, `backend/score/config/`, `backend/score/prompts/`. 독립 AI 테스트 화면은 `tools/score/test_app.py`에 보관한다.
 
-| 파일 | 역할 |
-|---|---|
-| `app.py` | Streamlit 화면, 캐릭터 선택, 대화 입력, 에피소드 전환 |
-| `config/settings.py` | API 주소, 초기 점수, 점수 범위, 턴 수 및 엔딩 기준 |
-| `config/characters.py` | 캐릭터 페르소나 및 성격 유형 |
-| `config/episodes.py` | 에피소드 장소, 시간, 장면 설명 및 대화 방향 |
-| `prompts/system_prompt.py` | 공통 시스템 역할 및 대화 규칙 |
-| `prompts/analysis_prompt.py` | 대화 분석 및 특징값 생성 지침 |
-| `prompts/response_prompt.py` | 캐릭터 응답 생성 규칙 |
-| `prompts/prompt_builder.py` | LLM 요청 메시지 구성 및 마지막 턴 규칙 적용 |
-| `services/llm_service.py` | LLM API 호출 및 JSON 검증 |
-| `services/score_service.py` | FastAPI 점수 서버 호출 및 예측 결과 검증 |
-| `core/conversation_manager.py` | 캐릭터 응답 → 대화 분석 → 특징값 구성 → 점수 예측 및 마지막 턴 판단 |
-| `core/game_manager.py` | 게임 상태, 점수, 턴, 에피소드 및 엔딩 관리 |
-| `core/episode_manager.py` | 에피소드 시작 및 오프닝 대사 생성 |
-| `score_server.py` | XGBoost 모델 로딩 및 점수 예측 API |
-
-### 10-3. 현재 실행 구조
-
-점수 서버와 Streamlit 앱은 각각 별도의 터미널에서 실행한다.
-
-**터미널 1: FastAPI 점수 서버**
+프로젝트 최상위 폴더에서:
 
 ```powershell
-cd D:\aihuman9\Dating_simulation\src\backend\score\test_server
-
-uvicorn score_server:app --reload --port 8765
+.\.venv\Scripts\python.exe -m uvicorn backend.api_server:app --app-dir src --port 8000
 ```
 
-**터미널 2: Streamlit 앱**
+다른 터미널:
 
 ```powershell
-cd D:\aihuman9\Dating_simulation\src\backend\score\test_server
-
-streamlit run app.py
+.\.venv\Scripts\python.exe -m streamlit run src/frontend/app.py
 ```
 
-점수 서버가 실행되지 않으면 Streamlit에서 점수 예측 요청을 처리할 수 없다.
+Swagger: http://127.0.0.1:8000/docs
 
 ---
 

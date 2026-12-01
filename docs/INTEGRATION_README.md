@@ -28,7 +28,7 @@ Repository 추가 및 Service 파일 분리는 하지 않았다. UI 식별 코�
 python -m pip install -r requirements.txt
 ```
 
-`.env.example`을 참고하여 `src/.env`에 실제 값을 설정한다. 기존 .env가 있다면 필요한 항목만 추가한다. DB와 OpenAI 키를 Git에 올리지 않는다.
+`.env`을 참고하여 `src/.env`에 실제 값을 설정한다. 기존 .env가 있다면 필요한 항목만 추가한다. DB와 OpenAI 키를 Git에 올리지 않는다.
 
 ```dotenv
 DATABASE_URL=실제_NeonDB_접속주소

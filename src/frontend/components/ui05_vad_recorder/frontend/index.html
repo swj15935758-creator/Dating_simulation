@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<style>
+  body { margin: 0; font-family: -apple-system, "Segoe UI", "Malgun Gothic", sans-serif; }
+  .wrap { display: flex; align-items: center; gap: 14px; padding: 6px 2px; }
+  button { width: 64px; height: 64px; border-radius: 50%; border: none; cursor: pointer;
+           font-size: 28px; background: #ff4b4b; color: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.2); }
+  button.rec { background: #d10000; animation: pulse 1s infinite; }
+  button:disabled { background: #bbb; cursor: default; animation: none; }
+  @keyframes pulse { 50% { box-shadow: 0 0 0 10px rgba(209,0,0,.15); } }
+  .msg { font-size: 15px; color: #333; }
+  .meter { width: 160px; height: 8px; background: #eee; border-radius: 4px; overflow: hidden; margin-top: 6px; }
+  .bar { height: 100%; width: 0; background: #2e9d6a; transition: width .05s; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <button id="btn" title="말하기">🎤</button>
+  <div>
+    <div class="msg" id="msg">버튼을 누르고 말하세요. 말을 멈추면 자동으로 보냅니다.</div>
+    <div class="meter"><div class="bar" id="bar"></div></div>
+  </div>
+</div>
+<script>
+// Streamlit 컴포넌트 프로토콜 (npm 없이 postMessage로 직접 통신)
+const send = (type, data) => window.parent.postMessage(Object.assign({isStreamlitMessage: true, type}, data), "*");
+const setValue = v => send("streamlit:setComponentValue", {value: v, dataType: "json"});
+const setHeight = () => send("streamlit:setFrameHeight", {height: document.body.scrollHeight + 4});
+
+let args = {silence_ms: 2000, threshold: 0.02, max_ms: 30000, no_speech_ms: 8000, lang: "ko", disabled: false};
+const T = {
+  ko: {idle: "버튼을 누르고 말하세요. 말을 멈추면 자동으로 보냅니다.", wait: "듣고 있어요… 말씀하세요",
+       talk: "말하는 중… (멈추면 보내요)", send: "보내는 중…", none: "목소리가 들리지 않았어요. 다시 눌러 주세요.",
+       deny: "마이크 권한이 필요합니다. 브라우저 주소창의 🔒에서 허용해 주세요.", off: "응답을 기다리는 중…"},
+  en: {idle: "Press the mic and speak. It sends when you stop.", wait: "Listening… go ahead",
+       talk: "Speaking… (sends when you pause)", send: "Sending…", none: "I didn't hear anything. Try again.",
+       deny: "Microphone permission is needed (click 🔒 in the address bar).", off: "Waiting for the reply…"},
+};
+const t = k => (T[args.lang] || T.ko)[k];
+const btn = document.getElementById("btn"), msg = document.getElementById("msg"), bar = document.getElementById("bar");
+let busy = false;
+
+window.addEventListener("message", e => {
+  if (!e.data || e.data.type !== "streamlit:render") return;
+  args = Object.assign(args, e.data.args || {});
+  if (!busy) { btn.disabled = !!args.disabled; msg.textContent = args.disabled ? t("off") : t("idle"); }
+  setHeight();
+});
+
+btn.onclick = async () => {
+  if (busy) return;
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: true, noiseSuppression: true}}); }
+  catch (err) { msg.textContent = t("deny"); return; }
+  busy = true; btn.classList.add("rec"); msg.textContent = t("wait");
+
+  const ctx = new (window.AudioContext || window.webkitAudioContext)();
+  const src = ctx.createMediaStreamSource(stream);
+  const an = ctx.createAnalyser(); an.fftSize = 2048; src.connect(an);
+  const buf = new Float32Array(an.fftSize);
+  const mime = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg"].find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || "";
+  const rec = new MediaRecorder(stream, mime ? {mimeType: mime} : undefined);
+  const chunks = []; rec.ondataavailable = e => e.data.size && chunks.push(e.data);
+
+  const t0 = performance.now(); let spoke = false, lastVoice = t0, timer;
+  const finish = (cancel) => {
+    clearInterval(timer);
+    rec.onstop = async () => {
+      stream.getTracks().forEach(tr => tr.stop());
+      btn.classList.remove("rec"); bar.style.width = "0";
+      if (cancel || !chunks.length) { ctx.close(); busy = false; msg.textContent = t("none"); setHeight(); return; }
+      msg.textContent = t("send"); btn.disabled = true;
+      try {
+        const blob = new Blob(chunks, {type: rec.mimeType || mime || "audio/webm"});
+        const decoded = await ctx.decodeAudioData(await blob.arrayBuffer());
+        const count = Math.min(decoded.length, Math.floor(decoded.sampleRate * args.max_ms / 1000));
+        const wav = new ArrayBuffer(44 + count * 2), view = new DataView(wav);
+        const tag = (offset, word) => [...word].forEach((c, i) => view.setUint8(offset + i, c.charCodeAt(0)));
+        tag(0, "RIFF"); view.setUint32(4, 36 + count * 2, true); tag(8, "WAVE"); tag(12, "fmt ");
+        view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+        view.setUint32(24, decoded.sampleRate, true); view.setUint32(28, decoded.sampleRate * 2, true);
+        view.setUint16(32, 2, true); view.setUint16(34, 16, true); tag(36, "data"); view.setUint32(40, count * 2, true);
+        const channels = Array.from({length: decoded.numberOfChannels}, (_, i) => decoded.getChannelData(i));
+        for (let i = 0; i < count; i++) {
+          let v = channels.reduce((sum, ch) => sum + ch[i], 0) / channels.length;
+          v = Math.max(-1, Math.min(1, v)); view.setInt16(44 + i * 2, v < 0 ? v * 32768 : v * 32767, true);
+        }
+        const b64 = await new Promise((resolve, reject) => { const fr = new FileReader(); fr.onload = () => resolve(fr.result.split(",")[1]); fr.onerror = reject; fr.readAsDataURL(new Blob([wav], {type: "audio/wav"})); });
+        setValue({audio: b64, mime: "audio/wav", ms: Math.round(count / decoded.sampleRate * 1000), id: Date.now()});
+      } catch (err) {
+        msg.textContent = args.lang === "en" ? "Recording conversion failed. Try manual recording." : "녹음 변환에 실패했습니다. 일반 녹음을 사용해 주세요.";
+        btn.disabled = false;
+      } finally { ctx.close(); }
+      busy = false;
+    };
+    if (rec.state !== "inactive") rec.stop();
+  };
+  rec.start(250);
+  timer = setInterval(() => {
+    an.getFloatTimeDomainData(buf);
+    let s = 0; for (const v of buf) s += v * v;
+    const rms = Math.sqrt(s / buf.length), now = performance.now();
+    bar.style.width = Math.min(100, rms * 600) + "%";
+    if (rms > args.threshold) { if (!spoke) msg.textContent = t("talk"); spoke = true; lastVoice = now; }
+    if (spoke && now - lastVoice > args.silence_ms) finish(false);        // 말 끝 + 2초 무음 → 자동 전송
+    else if (!spoke && now - t0 > args.no_speech_ms) finish(true);        // 말이 없으면 취소
+    else if (now - t0 > args.max_ms) finish(false);                       // 최대 길이
+  }, 50);
+};
+
+send("streamlit:componentReady", {apiVersion: 1});
+setHeight();
+</script>
+</body>
+</html>
