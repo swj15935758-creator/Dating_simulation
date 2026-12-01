@@ -1,0 +1,25 @@
+{
+  "_meta": {
+    "purpose": "TTS 모델 평가용 중립 문장. 특정 캐릭터의 대사·말투가 아님(캐릭터 목소리는 아직 만들지 않음)",
+    "design": "언어별 8문장: 짧은 문장·긴 문장·의문문·감탄문·숫자/시간·외래어/약어·이름·감정 포함",
+    "listening_subset": "청취 평가(MOS)는 listen=true인 문장만 사용해 평가 부담을 줄임"
+  },
+  "sentences": [
+    {"id": "T01", "lang": "ko", "type": "짧은 인사", "listen": true, "text": "안녕하세요, 만나서 반가워요."},
+    {"id": "T02", "lang": "ko", "type": "의문문", "listen": true, "text": "오늘 영화 어떠셨어요? 저는 결말이 좀 의외였어요."},
+    {"id": "T03", "lang": "ko", "type": "숫자·시간", "listen": false, "text": "영화는 오후 다섯 시 사십 분에 시작하고, 상영 시간은 두 시간 십오 분이에요."},
+    {"id": "T04", "lang": "ko", "type": "외래어·약어", "listen": true, "text": "넷플릭스에서 SF 다큐를 봤는데, 끝나고 IPA 한 잔 마셨어요."},
+    {"id": "T05", "lang": "ko", "type": "감탄·감정", "listen": false, "text": "와, 진짜요? 저도 공포 영화 완전 좋아해요!"},
+    {"id": "T06", "lang": "ko", "type": "긴 문장", "listen": false, "text": "주말에는 보통 한강에서 천천히 달리고, 집에 와서는 따뜻한 차를 마시면서 미스터리 소설을 읽는 편이에요."},
+    {"id": "T07", "lang": "ko", "type": "공감", "listen": false, "text": "그런 일이 있었군요. 많이 속상하셨겠어요."},
+    {"id": "T08", "lang": "ko", "type": "이름·호칭", "listen": false, "text": "지연 씨, 다음에 또 같이 산책할래요?"},
+    {"id": "T11", "lang": "en", "type": "short greeting", "listen": true, "text": "Hi, it's really nice to meet you."},
+    {"id": "T12", "lang": "en", "type": "question", "listen": true, "text": "How did you like the movie? The ending surprised me a little."},
+    {"id": "T13", "lang": "en", "type": "numbers and time", "listen": false, "text": "The movie starts at five forty p.m., and it runs for two hours and fifteen minutes."},
+    {"id": "T14", "lang": "en", "type": "brands and abbreviations", "listen": true, "text": "I watched a sci-fi documentary on Netflix, then grabbed an IPA afterwards."},
+    {"id": "T15", "lang": "en", "type": "exclamation", "listen": false, "text": "Wow, really? I absolutely love horror movies too!"},
+    {"id": "T16", "lang": "en", "type": "long sentence", "listen": false, "text": "On weekends I usually go for a slow run by the river, then come home and read a mystery novel with a warm cup of tea."},
+    {"id": "T17", "lang": "en", "type": "empathy", "listen": false, "text": "Oh, I'm sorry that happened. That must have been really frustrating."},
+    {"id": "T18", "lang": "en", "type": "name", "listen": false, "text": "Jiyeon, would you like to take another walk together sometime?"}
+  ]
+}
