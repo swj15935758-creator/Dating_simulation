@@ -1,4 +1,4 @@
-@'
+
 # Environment variables
 .env
 .env.*
@@ -22,4 +22,9 @@ Thumbs.db
 
 # Log files
 *.log
-'@ | Set-Content -Encoding utf8 .gitignore
+
+# AI Hub 원본 및 전처리 데이터
+data/aihub/
+
+# AI Hub processed datasets
+src/backend/score/model/empathy/data/**/*.jsonl

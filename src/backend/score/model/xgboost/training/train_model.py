@@ -1,3 +1,4 @@
+
 # XGBoost: 여러 의사결정나무가 이전 예측의 오차를 보완하며 학습하는 트리 기반 회귀 알고리즘
 
 from pathlib import Path
@@ -16,28 +17,45 @@ from xgboost import XGBRegressor
 # 1. 기본 설정
 # ==========================================
 
-BASE_DIR = Path(__file__).resolve().parent
+BASE_DIR = Path(__file__).resolve().parent.parent
 
-DATA_FILE = BASE_DIR / "llm_generated_data.csv"
+DATA_FILE = BASE_DIR / "data" / "llm_generated_data.csv"
 MODEL_DIR = BASE_DIR / "saved_models"
-RESULT_FILE = BASE_DIR / "training_results.csv"
+RESULT_FILE = BASE_DIR / "results" / "training_results.csv"
 
-MODEL_DIR.mkdir(exist_ok=True)
+MODEL_DIR.mkdir(parents=True, exist_ok=True)
+RESULT_FILE.parent.mkdir(parents=True, exist_ok=True)
 
 PERSONALITY_TYPES = ["A", "B"]
 
+
+# ==========================================
+# 2. Feature 설정 (총 13개)
+# ==========================================
+
 FEATURES = [
+    # LLM 분석 Feature (6개)
     "preference_match",
     "dislike_match",
     "empathy",
     "interest",
     "sincerity",
     "context_match",
+
+    # AI Hub 공감 유형 Feature (4개)
+    "empathy_agreement",
+    "empathy_comfort",
+    "empathy_encouragement",
+    "empathy_advice",
+
+    # Python 계산 Feature (3개)
     "repetition_count",
     "previous_affection",
     "previous_trust"
 ]
 
+
+# 학습 정답값
 TARGETS = {
     "affection": "llm_suggested_affection_change",
     "trust": "llm_suggested_trust_change"
@@ -45,7 +63,7 @@ TARGETS = {
 
 
 # ==========================================
-# 2. 데이터 불러오기 및 검증
+# 3. 데이터 불러오기 및 검증
 # ==========================================
 
 def load_data():
@@ -104,27 +122,75 @@ def load_data():
             "숫자형 컬럼에 비어 있거나 잘못된 값이 있습니다."
         )
 
-    # 입력 변수 범위 검증
-    for col in FEATURES[:6]:
+    # 무한대 값 확인
+    if not np.isfinite(df[numeric_columns].to_numpy()).all():
+        raise ValueError(
+            "숫자형 컬럼에 무한대 값이 있습니다."
+        )
+
+    # LLM 분석 Feature (0~1)
+    llm_features = [
+        "preference_match",
+        "dislike_match",
+        "empathy",
+        "interest",
+        "sincerity",
+        "context_match"
+    ]
+
+    for col in llm_features:
         if not df[col].between(0, 1).all():
-            raise ValueError(f"{col} 값은 0~1이어야 합니다.")
+            raise ValueError(
+                f"{col} 값은 0~1이어야 합니다."
+            )
 
+    # AI Hub 공감 유형 Feature (0~1)
+    empathy_features = [
+        "empathy_agreement",
+        "empathy_comfort",
+        "empathy_encouragement",
+        "empathy_advice"
+    ]
+
+    for col in empathy_features:
+        if not df[col].between(0, 1).all():
+            raise ValueError(
+                f"{col} 값은 0~1이어야 합니다."
+            )
+
+    # Python 계산 Feature
     if (df["repetition_count"] < 0).any():
-        raise ValueError("repetition_count는 0 이상이어야 합니다.")
+        raise ValueError(
+            "repetition_count는 0 이상이어야 합니다."
+        )
 
-    for col in ["previous_affection", "previous_trust"]:
+    for col in [
+        "previous_affection",
+        "previous_trust"
+    ]:
         if not df[col].between(0, 100).all():
-            raise ValueError(f"{col} 값은 0~100이어야 합니다.")
+            raise ValueError(
+                f"{col} 값은 0~100이어야 합니다."
+            )
 
     # 정답 점수 범위 검증
     for col in TARGETS.values():
         if not df[col].between(-10, 10).all():
-            raise ValueError(f"{col} 값은 -10~+10이어야 합니다.")
+            raise ValueError(
+                f"{col} 값은 -10~+10이어야 합니다."
+            )
+
+    # 중복 sample_id 확인
+    if df["sample_id"].duplicated().any():
+        raise ValueError(
+            "sample_id가 중복된 데이터가 있습니다."
+        )
 
     # 성격별 데이터 개수 확인
     print("\n========== 데이터 확인 ==========")
 
     for personality in PERSONALITY_TYPES:
+
         count = len(
             df[df["personality_type"] == personality]
         )
@@ -133,17 +199,22 @@ def load_data():
 
         if count < 10:
             raise ValueError(
-                f"Type {personality} 데이터가 부족합니다. "
-                "최소 10개 이상 필요합니다."
+                f"Type {personality} 데이터가 부족합니다."
             )
 
     print(f"\n전체 데이터: {len(df)}개")
+    print(f"사용 Feature: {len(FEATURES)}개")
+
+    print("\n[사용 Feature 목록]")
+
+    for index, feature in enumerate(FEATURES, start=1):
+        print(f"{index}. {feature}")
 
     return df
 
 
 # ==========================================
-# 3. XGBoost 모델 생성
+# 4. XGBoost 모델 생성
 # ==========================================
 
 def create_model():
@@ -162,7 +233,7 @@ def create_model():
 
 
 # ==========================================
-# 4. 모델 학습 및 평가
+# 5. 모델 학습 및 평가
 # ==========================================
 
 def train_model(
@@ -185,14 +256,19 @@ def train_model(
     y = personality_df[target_column]
 
     # 학습 데이터와 테스트 데이터 분리
-    X_train, X_test, y_train, y_test, id_train, id_test = (
-        train_test_split(
-            X,
-            y,
-            personality_df["sample_id"],
-            test_size=0.2,
-            random_state=42
-        )
+    (
+        X_train,
+        X_test,
+        y_train,
+        y_test,
+        id_train,
+        id_test
+    ) = train_test_split(
+        X,
+        y,
+        personality_df["sample_id"],
+        test_size=0.2,
+        random_state=42
     )
 
     # 평가용 모델 학습
@@ -219,16 +295,26 @@ def train_model(
         )
     )
 
+    # 예측 방향 정확도
+    actual_direction = np.sign(y_test.to_numpy())
+    predicted_direction = np.sign(predictions)
+
+    direction_accuracy = np.mean(
+        actual_direction == predicted_direction
+    ) * 100
+
     print(f"전체 데이터: {len(personality_df)}개")
     print(f"학습 데이터: {len(X_train)}개")
     print(f"테스트 데이터: {len(X_test)}개")
 
     print(f"\nMAE: {mae:.3f}")
     print(f"RMSE: {rmse:.3f}")
+    print(f"방향 예측 정확도: {direction_accuracy:.2f}%")
 
     print("\n[실제값 / 예측값]")
 
     for actual, predicted in zip(y_test, predictions):
+
         print(
             f"실제: {actual:+.2f} / "
             f"예측: {predicted:+.2f}"
@@ -254,12 +340,31 @@ def train_model(
             ),
             "MAE": float(mae),
             "RMSE": float(rmse),
+            "direction_accuracy": float(direction_accuracy),
             "train_count": len(X_train),
             "test_count": len(X_test),
             "trained_at": datetime.now().strftime(
                 "%Y-%m-%d %H:%M:%S"
             )
         })
+
+    # Feature 중요도 출력
+    importance_df = pd.DataFrame({
+        "feature": FEATURES,
+        "importance": eval_model.feature_importances_
+    }).sort_values(
+        by="importance",
+        ascending=False
+    )
+
+    print("\n[Feature 중요도]")
+
+    for _, row in importance_df.iterrows():
+
+        print(
+            f"{row['feature']}: "
+            f"{row['importance']:.4f}"
+        )
 
     # 최종 모델은 해당 성격의 전체 데이터로 다시 학습
     final_model = create_model()
@@ -269,7 +374,7 @@ def train_model(
         y
     )
 
-    # 모델 저장
+    # 모델 정보와 함께 저장
     model_name = (
         f"type_{personality_type.lower()}_"
         f"{target_name}_model.pkl"
@@ -277,8 +382,18 @@ def train_model(
 
     model_path = MODEL_DIR / model_name
 
+    model_bundle = {
+        "model": final_model,
+        "features": FEATURES,
+        "personality_type": personality_type,
+        "target": target_name,
+        "trained_at": datetime.now().strftime(
+            "%Y-%m-%d %H:%M:%S"
+        )
+    }
+
     joblib.dump(
-        final_model,
+        model_bundle,
         model_path
     )
 
@@ -288,7 +403,7 @@ def train_model(
 
 
 # ==========================================
-# 5. 메인 실행
+# 6. 메인 실행
 # ==========================================
 
 def main():
@@ -326,13 +441,18 @@ def main():
     print("모든 모델 학습 및 저장 완료!")
     print("========================================")
 
+    print("\n[사용 Feature]")
+    print(f"총 {len(FEATURES)}개")
+
     print("\n[저장된 모델]")
 
     for personality in PERSONALITY_TYPES:
+
         print(
             f"- type_{personality.lower()}_"
             "affection_model.pkl"
         )
+
         print(
             f"- type_{personality.lower()}_"
             "trust_model.pkl"

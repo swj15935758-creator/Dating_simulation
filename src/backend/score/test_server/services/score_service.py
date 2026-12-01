@@ -8,34 +8,51 @@ from config.settings import SCORE_API_URL
 # 1. 점수 서버 기본 설정
 # ==========================================
 
-# XGBoost 점수 서버 요청 제한 시간
 SCORE_API_TIMEOUT = 10
 
-# 점수 예측 API 주소
 SCORE_API_ENDPOINT = f"{SCORE_API_URL}/score"
-
-# 서버 상태 확인 API 주소
 SCORE_HEALTH_ENDPOINT = f"{SCORE_API_URL}/health"
 
-# 점수 변화량 제한
 MIN_SCORE_CHANGE = -10
 MAX_SCORE_CHANGE = 10
 
 
 # ==========================================
-# 2. 점수 변화량 반올림 함수
+# 2. XGBoost 입력 특성 정의
+# ==========================================
+
+EXPECTED_FEATURES = [
+    "preference_match",
+    "dislike_match",
+    "empathy",
+    "interest",
+    "sincerity",
+    "context_match",
+    "empathy_agreement",
+    "empathy_comfort",
+    "empathy_encouragement",
+    "empathy_advice",
+    "repetition_count",
+    "previous_affection",
+    "previous_trust"
+]
+
+
+# ==========================================
+# 3. 점수 변화량 반올림 함수
 # ==========================================
 
 def round_score(value: float) -> int:
     """
     점수 변화량을 일반적인 반올림 방식으로 정수 변환한다.
-    양수와 음수 모두 절댓값 기준으로 반올림한다.
 
     예시:
     1.4  -> 1
     1.5  -> 2
     -1.4 -> -1
     -1.5 -> -2
+
+    최종 범위: -10~+10
     """
 
     value = float(value)
@@ -45,7 +62,6 @@ def round_score(value: float) -> int:
     else:
         rounded_value = int(value - 0.5)
 
-    # -10~+10 범위 제한
     return max(
         MIN_SCORE_CHANGE,
         min(MAX_SCORE_CHANGE, rounded_value)
@@ -53,29 +69,93 @@ def round_score(value: float) -> int:
 
 
 # ==========================================
-# 3. XGBoost 점수 예측 요청
+# 4. XGBoost 입력 특성 검증
 # ==========================================
 
-def predict_score(personality_type: str, features: dict) -> dict:
+def validate_features(features: dict) -> dict:
     """
-    XGBoost 서버에 분석 특성을 전달하고
+    XGBoost에 전달할 13개 특성을 검증한다.
+    """
+
+    if not isinstance(features, dict):
+        raise ValueError("features는 딕셔너리 형식이어야 합니다.")
+
+    missing_features = [
+        name
+        for name in EXPECTED_FEATURES
+        if name not in features
+    ]
+
+    if missing_features:
+        raise ValueError(
+            f"누락된 XGBoost 특성: {missing_features}"
+        )
+
+    extra_features = [
+        name
+        for name in features
+        if name not in EXPECTED_FEATURES
+    ]
+
+    if extra_features:
+        raise ValueError(
+            f"정의되지 않은 XGBoost 특성: {extra_features}"
+        )
+
+    validated_features = {}
+
+    for name in EXPECTED_FEATURES:
+
+        try:
+            value = float(features[name])
+        except (TypeError, ValueError):
+            raise ValueError(
+                f"'{name}' 특성은 숫자여야 합니다."
+            )
+
+        if not (-float("inf") < value < float("inf")):
+            raise ValueError(
+                f"'{name}' 특성이 유효한 숫자가 아닙니다."
+            )
+
+        validated_features[name] = value
+
+    return validated_features
+
+
+# ==========================================
+# 5. XGBoost 점수 예측 요청
+# ==========================================
+
+def predict_score(
+    personality_type: str,
+    features: dict
+) -> dict:
+    """
+    XGBoost 서버에 13개 분석 특성을 전달하고
     호감도와 신뢰도 변화량을 받아온다.
 
     personality_type: 캐릭터 성격 유형 A 또는 B
-    features: 총 9개의 분석 특성
+    features: 총 13개의 분석 특성
     """
 
     # 성격 유형 확인
     if personality_type not in ["A", "B"]:
-        raise ValueError("성격 유형은 A 또는 B여야 합니다.")
+        raise ValueError(
+            "성격 유형은 A 또는 B여야 합니다."
+        )
 
-    # 서버에 전달할 데이터 구성
+    # 13개 특성 검증
+    validated_features = validate_features(features)
+
+    # 서버 요청 데이터 구성
     request_data = {
         "personality_type": personality_type,
-        "features": features
+        "features": validated_features
     }
 
     try:
+
         # XGBoost 서버에 점수 예측 요청
         response = requests.post(
             SCORE_API_ENDPOINT,
@@ -89,28 +169,53 @@ def predict_score(personality_type: str, features: dict) -> dict:
         # 서버 응답 JSON 변환
         result = response.json()
 
+        if not isinstance(result, dict):
+            raise ValueError(
+                "점수 서버 응답 형식이 올바르지 않습니다."
+            )
+
         # 예측 결과 확인
         if "affection_change" not in result:
-            raise ValueError("호감도 변화량이 응답에 없습니다.")
+            raise ValueError(
+                "호감도 변화량이 응답에 없습니다."
+            )
 
         if "trust_change" not in result:
-            raise ValueError("신뢰도 변화량이 응답에 없습니다.")
+            raise ValueError(
+                "신뢰도 변화량이 응답에 없습니다."
+            )
 
         # 원본 예측값 확인
-        raw_affection_change = float(result["affection_change"])
-        raw_trust_change = float(result["trust_change"])
+        raw_affection_change = float(
+            result["affection_change"]
+        )
 
-        # 점수 변화량 반올림 및 -10~+10 제한
-        affection_change = round_score(raw_affection_change)
-        trust_change = round_score(raw_trust_change)
+        raw_trust_change = float(
+            result["trust_change"]
+        )
 
-        # 예측 결과 로그 출력
+        # 반올림 및 -10~+10 제한
+        affection_change = round_score(
+            raw_affection_change
+        )
+
+        trust_change = round_score(
+            raw_trust_change
+        )
+
+        # 예측 결과 로그
         print("\n========== SCORE PREDICTION ==========")
+
         print("캐릭터 유형:", personality_type)
+
+        print("입력 특성 개수:", len(validated_features))
+
         print("호감도 원본 예측:", raw_affection_change)
         print("신뢰도 원본 예측:", raw_trust_change)
+
         print("호감도 최종 변화량:", affection_change)
         print("신뢰도 최종 변화량:", trust_change)
+
         print("======================================\n")
 
         return {
@@ -142,7 +247,7 @@ def predict_score(personality_type: str, features: dict) -> dict:
 
 
 # ==========================================
-# 4. 점수 서버 상태 확인
+# 6. 점수 서버 상태 확인
 # ==========================================
 
 def check_score_server() -> bool:
@@ -151,6 +256,7 @@ def check_score_server() -> bool:
     """
 
     try:
+
         response = requests.get(
             SCORE_HEALTH_ENDPOINT,
             timeout=SCORE_API_TIMEOUT
