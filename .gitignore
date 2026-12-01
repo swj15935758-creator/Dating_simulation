@@ -29,3 +29,5 @@ _to_delete/
 *.bak
 **/voice_candidates/
 greeting_ko_prev.mp3
+
+.env
