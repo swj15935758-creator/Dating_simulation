@@ -1,7 +1,7 @@
 
-from services.llm_service import generate_opening_dialogue
+from backend.score.test_server.services.llm_service import generate_opening_dialogue
 
-from core.game_manager import (
+from backend.score.test_server.core.game_manager import (
     get_current_episode,
     get_previous_conversation
 )

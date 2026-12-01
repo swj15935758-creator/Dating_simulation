@@ -1,13 +1,12 @@
 
-from services.llm_service import (
+from backend.score.test_server.services.llm_service import (
     generate_character_response,
     analyze_conversation
 )
 
-from services.empathy_service import predict_empathy_types
-from services.score_service import predict_score
+from backend.score.test_server.services.score_service import predict_score
 
-from core.game_manager import (
+from backend.score.test_server.core.game_manager import (
     complete_turn,
     get_current_episode
 )
@@ -45,6 +44,10 @@ ALL_FEATURES = (
     LLM_FEATURES
     + EMPATHY_FEATURES
     + PYTHON_FEATURES
+from backend.score.test_server.config.settings import (
+    TOTAL_EPISODES,
+    TURNS_PER_EPISODE,
+    TOTAL_TURNS
 )
 
 

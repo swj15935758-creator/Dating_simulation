@@ -28,3 +28,11 @@ data/aihub/
 
 # AI Hub processed datasets
 src/backend/score/model/empathy/data/**/*.jsonl
+# Voice·Media (최지연): 녹음 원본·실험 결과·캐시·후보 음성은 올리지 않음
+.cache/
+samples/
+results/
+_to_delete/
+*.bak
+**/voice_candidates/
+greeting_ko_prev.mp3

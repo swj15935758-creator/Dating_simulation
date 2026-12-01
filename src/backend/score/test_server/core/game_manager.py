@@ -1,5 +1,5 @@
 
-from config.settings import (
+from backend.score.test_server.config.settings import (
     INITIAL_AFFECTION,
     INITIAL_TRUST,
     MIN_SCORE,
@@ -9,7 +9,7 @@ from config.settings import (
     TOTAL_TURNS
 )
 
-from config.episodes import get_episode
+from backend.score.test_server.config.episodes import get_episode
 
 
 # ==========================================
