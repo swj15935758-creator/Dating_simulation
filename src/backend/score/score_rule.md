@@ -38,27 +38,6 @@
 
 선행 대사는 각 에피소드의 분위기를 자연스럽게 연결하기 위한 오프닝이며, 전체 15턴에는 포함하지 않는다.
 
-**에피소드 마지막 턴 마무리 규칙**
-
-각 에피소드의 마지막 5번째 턴에는 공통 마무리 규칙을 적용한다.
-
-- 캐릭터는 사용자의 마지막 발언에 직접적이고 자연스럽게 응답한다.
-- 사용자에게 새로운 질문을 하지 않는다.
-- 의문문을 사용하지 않으며 물음표(?)로 끝내지 않는다.
-- 새로운 화제나 사건을 꺼내 대화를 확장하지 않는다.
-- 이전 대화와 현재까지의 관계 변화를 반영한다.
-- 캐릭터의 성격과 현재 관계 분위기에 맞는 감정으로 마무리한다.
-- 짧은 작별 인사나 여운이 남는 표현은 가능하지만 장황한 독백은 피한다.
-- 다음 대화를 유도하는 표현을 사용하지 않는다.
-
-| 에피소드 | 마지막 턴 마무리 방향 |
-|---|---|
-| EP1 | 첫 만남을 자연스럽게 정리하고 다음 만남에 대한 여운을 남긴다. |
-| EP2 | 함께한 데이트와 산책의 여운을 남기며 마무리한다. |
-| EP3 | 이전 대화와 관계 발전 과정을 바탕으로 최종 감정을 정리한다. |
-
-EP1과 EP2는 해당 에피소드만 마무리하며 게임은 계속 진행한다. EP3는 전체 게임의 마지막 응답으로 처리한다.
-
 ### 2-2. 캐릭터 성격 유형
 
 캐릭터는 크게 두 가지 성격 유형으로 구분한다.
@@ -163,8 +142,8 @@ EP1과 EP2는 해당 에피소드만 마무리하며 게임은 계속 진행한�
 - 이전 에피소드의 기억과 관계 발전 과정 반영
 - 고백 및 관계 결정 상황에 맞는 자연스러운 응답
 - 고백을 억지로 유도하지 않고 자연스러운 대화 흐름 유지
-- EP3 마지막 5번째 턴에는 공통 마무리 규칙을 적용한다.
-- 마지막 응답은 최종 관계 분위기와 감정을 반영하여 마무리한다.
+- EP3 마지막 15턴에서는 캐릭터가 사용자에게 질문을 던지지 않는다.
+- 마지막 턴은 새로운 주제로 대화를 확장하지 않고, 이전 대화와 관계 발전 과정을 반영해 감정적으로 정리하는 응답으로 마무리한다.
 
 ---
 
@@ -228,55 +207,16 @@ Python은 반환된 JSON에서 `reply` 값을 추출하여 Streamlit 화면에 �
 
 캐릭터 응답과 점수 분석은 별도의 과정으로 처리한다.
 
-**에피소드 마지막 턴 응답 규칙**
+**마지막 15턴 응답 규칙**
 
-EP1, EP2, EP3의 각 에피소드 마지막 5번째 턴에는 일반 턴과 다른 마무리 응답 규칙을 적용한다.
+EP3의 마지막 15턴에서는 일반 턴과 다른 마무리 응답 규칙을 적용한다.
 
-**공통 마무리 규칙**
-
-1. 사용자의 마지막 발언에 직접적이고 자연스럽게 응답한다.
-2. 사용자에게 새로운 질문을 하지 않는다.
-3. 의문문을 사용하지 않으며 물음표(?)로 끝내지 않는다.
-4. 새로운 대화 주제나 사건을 꺼내 대화를 확장하지 않는다.
-5. 이전 대화와 현재까지의 관계 변화를 반영한다.
-6. 캐릭터의 성격과 현재 관계 분위기에 맞는 감정으로 마무리한다.
-7. 짧은 작별 인사나 여운이 남는 표현은 가능하지만 장황한 독백은 피한다.
-8. 다음 대화를 유도하는 표현을 사용하지 않는다.
-
-**에피소드별 마무리 방향**
-
-- EP1: 첫 만남을 자연스럽게 마무리하고 첫 만남의 여운을 남긴다.
-- EP2: 함께한 영화 관람과 산책의 여운을 남기며 마무리한다.
-- EP3: 이전 에피소드의 기억과 관계 발전 과정을 반영하여 최종 감정을 정리한다.
-
-**마지막 턴 처리**
-
-- EP1과 EP2는 에피소드만 종료하며 다음 에피소드로 진행할 수 있도록 한다.
-- EP3는 전체 게임의 마지막 대화이므로 최종 관계 분위기에 맞게 마무리한다.
-- 마지막 캐릭터 응답 생성과 점수 계산이 완료되면 최종 엔딩을 판정한다.
-
-**마지막 턴 규칙의 코드 적용 방식**
-
-마지막 턴 여부는 각 에피소드의 현재 턴 번호를 기준으로 판단한다.
-
-현재 `game_manager.py`에서는 에피소드 시작 시 `current_turn`을 0으로 초기화하고, 한 턴이 완료될 때마다 1씩 증가시킨다.
-
-따라서 `conversation_manager.py`에서 다음 조건으로 마지막 턴 여부를 확인한다.
-
-```python
-is_final_turn = (
-    state["current_turn"] == TURNS_PER_EPISODE - 1
-)
-```
-
-마지막 턴 여부는 다음 순서로 전달된다.
-
-1. `conversation_manager.py`: 현재 에피소드의 마지막 턴인지 확인한다.
-2. `llm_service.py`: `is_final_turn` 값을 전달받아 응답 프롬프트 생성 함수에 전달한다.
-3. `prompt_builder.py`: `is_final_turn`이 `True`이면 `FINAL_TURN_RESPONSE_RULES`를 시스템 프롬프트에 추가한다.
-4. LLM: 마지막 턴 마무리 규칙을 반영하여 캐릭터의 대사를 생성한다.
-
-일반 턴에는 마무리 규칙을 추가하지 않으며, EP1·EP2·EP3의 각 5번째 턴에만 적용한다.
+- 캐릭터는 사용자의 마지막 발언에 자연스럽게 응답한다.
+- 사용자에게 새로운 질문을 던지지 않는다.
+- 새로운 대화 주제를 꺼내거나 대화를 추가로 확장하지 않는다.
+- 이전 14턴까지의 대화와 관계 발전 과정을 반영한다.
+- 캐릭터의 성격과 현재 관계에 어울리는 감정으로 대화를 정리한다.
+- 마지막 응답과 점수 계산이 완료되면 최종 엔딩을 판정한다.
 
 ---
 
@@ -411,9 +351,24 @@ LLM이 생성한 6개 특징값 외에 Python은 다음 3개 값을 추가한다
 }
 ```
 
-### 6-5. 최종 머신러닝 입력 특징값
+### 6-5. AI Hub 공감 유형 분석 및 4개 특징값
 
-LLM의 6개 특징값과 Python의 3개 특징값을 합쳐 총 9개 특징값을 구성한다.
+LLM의 대화 분석과 별도로 AI Hub 공감 분류 모델을 사용하여 캐릭터 응답의 공감 유형을 분석한다.
+
+AI Hub 모델은 하나의 응답에 여러 공감 유형이 함께 나타날 수 있는 다중 레이블 분류 방식으로 사용한다. 따라서 각 점수는 0~1 범위이며, 네 점수의 합이 반드시 1이 되는 것은 아니다.
+
+| 컬럼명 | 설명 | 값의 범위 |
+|---|---|---|
+| `empathy_agreement` | 상대방의 말이나 입장에 동조하는 정도 | 0~1 |
+| `empathy_comfort` | 상대방의 감정을 위로하는 정도 | 0~1 |
+| `empathy_encouragement` | 상대방을 격려하는 정도 | 0~1 |
+| `empathy_advice` | 상대방에게 조언하는 정도 | 0~1 |
+
+분석 결과는 XGBoost에 전달할 네 개의 추가 특징값으로 사용한다. LLM이 생성하는 `empathy`와 AI Hub의 네 공감 유형 점수는 서로 다른 특징값이다.
+
+### 6-6. 최종 머신러닝 입력 특징값
+
+LLM의 6개, AI Hub의 4개, Python 및 게임 상태의 3개 특징값을 합쳐 총 13개 특징값을 구성한다.
 
 | 순서 | 컬럼명 | 생성 주체 |
 |---:|---|---|
@@ -423,11 +378,15 @@ LLM의 6개 특징값과 Python의 3개 특징값을 합쳐 총 9개 특징값�
 | 4 | `interest` | LLM |
 | 5 | `sincerity` | LLM |
 | 6 | `context_match` | LLM |
-| 7 | `repetition_count` | Python |
-| 8 | `previous_affection` | 게임 상태 |
-| 9 | `previous_trust` | 게임 상태 |
+| 7 | `empathy_agreement` | AI Hub |
+| 8 | `empathy_comfort` | AI Hub |
+| 9 | `empathy_encouragement` | AI Hub |
+| 10 | `empathy_advice` | AI Hub |
+| 11 | `repetition_count` | Python |
+| 12 | `previous_affection` | 게임 상태 |
+| 13 | `previous_trust` | 게임 상태 |
 
-### 6-6. 최종 입력 JSON 예시
+### 6-7. 최종 입력 JSON 예시
 
 ```json
 {
@@ -439,6 +398,10 @@ LLM의 6개 특징값과 Python의 3개 특징값을 합쳐 총 9개 특징값�
     "interest": 0.8,
     "sincerity": 0.9,
     "context_match": 0.8,
+    "empathy_agreement": 0.72,
+    "empathy_comfort": 0.81,
+    "empathy_encouragement": 0.24,
+    "empathy_advice": 0.12,
     "repetition_count": 0,
     "previous_affection": 20,
     "previous_trust": 20
@@ -446,7 +409,7 @@ LLM의 6개 특징값과 Python의 3개 특징값을 합쳐 총 9개 특징값�
 }
 ```
 
-`personality_type`은 어떤 유형의 모델을 사용할지 결정하는 구분값이며, 9개 특징값에는 포함하지 않는다.
+`personality_type`은 어떤 유형의 모델을 사용할지 결정하는 구분값이며, 13개 특징값에는 포함하지 않는다.
 
 ---
 
@@ -475,12 +438,12 @@ LLM의 6개 특징값과 Python의 3개 특징값을 합쳐 총 9개 특징값�
 2. LLM이 캐릭터 응답을 생성한다.
 3. 사용자 발언과 캐릭터 응답을 LLM에 전달한다.
 4. LLM이 6개 특징값을 생성한다.
-5. Python이 `repetition_count`를 계산한다.
-6. Python이 이전 호감도와 신뢰도를 가져온다.
-7. 총 9개 특징값을 하나의 데이터로 구성한다.
+5. AI Hub 공감 분류 모델이 캐릭터 응답을 분석하여 4개 특징값을 생성한다.
+6. Python이 `repetition_count`를 계산하고 이전 호감도와 신뢰도를 가져온다.
+7. LLM 6개, AI Hub 4개, Python 및 게임 상태 3개를 합쳐 총 13개 특징값을 구성한다.
 8. 캐릭터 유형에 따라 Type A 또는 Type B 모델을 선택한다.
-9. FastAPI 점수 서버에 예측 요청을 보낸다.
-10. 점수 서버가 호감도 모델과 신뢰도 모델을 각각 실행한다.
+9. 메인 FastAPI 내부에서 Score Service를 직접 호출한다.
+10. Score Service가 호감도 모델과 신뢰도 모델을 각각 실행한다.
 11. 예측된 두 변화량을 Python에 반환한다.
 
 ### 7-3. 모델 입력 컬럼 순서
@@ -495,6 +458,10 @@ FEATURE_COLUMNS = [
     "interest",
     "sincerity",
     "context_match",
+    "empathy_agreement",
+    "empathy_comfort",
+    "empathy_encouragement",
+    "empathy_advice",
     "repetition_count",
     "previous_affection",
     "previous_trust"
@@ -554,7 +521,7 @@ new_trust = max(
 
 예를 들어 `preference_match`가 0.8이라고 해서 호감도가 무조건 8점 상승하는 것은 아니다.
 
-XGBoost는 9개 특징값의 조합과 이전 점수를 학습한 결과를 바탕으로 실제 변화량을 예측한다.
+XGBoost는 13개 특징값의 조합과 이전 점수를 학습한 결과를 바탕으로 실제 변화량을 예측한다.
 
 ---
 
@@ -562,13 +529,11 @@ XGBoost는 9개 특징값의 조합과 이전 점수를 학습한 결과를 바�
 
 ### 8-1. 데이터셋 개요
 
-현재 학습 데이터는 총 560개 행으로 구성한다.
+현재 생성된 학습 데이터는 대화에서 확인한 기준으로 총 640개 행이다. 이후 추가 생성 및 통합 작업에 따라 최종 행 수는 달라질 수 있다.
 
 | 구분 | 데이터 수 |
 |---|---:|
-| Type A | 280개 |
-| Type B | 280개 |
-| 전체 | 560개 |
+| 전체 | 640개 |
 
 데이터는 LLM을 활용하여 생성하고, 유사도 기반 중복 검사와 Excel 수동 검토를 거쳐 구성한다.
 
@@ -581,6 +546,7 @@ XGBoost는 9개 특징값의 조합과 이전 점수를 학습한 결과를 바�
 | `personality_type` | 캐릭터 성격 유형 | 모델 유형 구분 |
 | `scenario_type` | 대화 상황 유형 | 상황 구분 |
 | `user_utterance` | 사용자 발언 | 원본 데이터 |
+| `character_response` | 캐릭터 응답 | 원본 데이터 |
 | `context_summary` | 대화 맥락 요약 | 원본 데이터 |
 | `emotion` | 감정 분석 | 분석 참고 |
 | `behavior` | 행동 분석 | 분석 참고 |
@@ -590,17 +556,21 @@ XGBoost는 9개 특징값의 조합과 이전 점수를 학습한 결과를 바�
 | `interest` | 관심 정도 | 모델 입력 |
 | `sincerity` | 진정성 | 모델 입력 |
 | `context_match` | 맥락 일치도 | 모델 입력 |
+| `empathy_agreement` | AI Hub 동조 점수 | 모델 입력 |
+| `empathy_comfort` | AI Hub 위로 점수 | 모델 입력 |
+| `empathy_encouragement` | AI Hub 격려 점수 | 모델 입력 |
+| `empathy_advice` | AI Hub 조언 점수 | 모델 입력 |
 | `repetition_count` | 반복 횟수 | 모델 입력 |
 | `previous_affection` | 이전 호감도 | 모델 입력 |
 | `previous_trust` | 이전 신뢰도 | 모델 입력 |
 | `llm_suggested_affection_change` | LLM 제안 호감도 변화량 | 학습 목표값 |
 | `llm_suggested_trust_change` | LLM 제안 신뢰도 변화량 | 학습 목표값 |
 
-총 19개 컬럼으로 구성한다.
+현재 문서 기준 총 24개 컬럼으로 구성한다.
 
 ### 8-3. 학습 데이터의 입력값(X)
 
-모델 학습에는 다음 9개 특징값을 사용한다.
+모델 학습에는 다음 13개 특징값을 사용한다.
 
 1. `preference_match`
 2. `dislike_match`
@@ -608,9 +578,13 @@ XGBoost는 9개 특징값의 조합과 이전 점수를 학습한 결과를 바�
 4. `interest`
 5. `sincerity`
 6. `context_match`
-7. `repetition_count`
-8. `previous_affection`
-9. `previous_trust`
+7. `empathy_agreement`
+8. `empathy_comfort`
+9. `empathy_encouragement`
+10. `empathy_advice`
+11. `repetition_count`
+12. `previous_affection`
+13. `previous_trust`
 
 ### 8-4. 학습 데이터의 목표값(y)
 
@@ -626,16 +600,16 @@ llm_suggested_affection_change
 llm_suggested_trust_change
 ```
 
-즉, 동일한 9개 입력 특징값을 사용하되 예측하려는 목표값에 따라 서로 다른 모델을 학습한다.
+즉, 동일한 13개 입력 특징값을 사용하되 예측하려는 목표값에 따라 서로 다른 모델을 학습한다.
 
 | 모델 | 입력(X) | 목표값(y) |
 |---|---|---|
-| Type A Affection | 9개 특징값 | LLM 제안 호감도 변화량 |
-| Type A Trust | 9개 특징값 | LLM 제안 신뢰도 변화량 |
-| Type B Affection | 9개 특징값 | LLM 제안 호감도 변화량 |
-| Type B Trust | 9개 특징값 | LLM 제안 신뢰도 변화량 |
+| Type A Affection | 13개 특징값 | LLM 제안 호감도 변화량 |
+| Type A Trust | 13개 특징값 | LLM 제안 신뢰도 변화량 |
+| Type B Affection | 13개 특징값 | LLM 제안 호감도 변화량 |
+| Type B Trust | 13개 특징값 | LLM 제안 신뢰도 변화량 |
 
-`sample_id`, `created_at`, `user_utterance`, `context_summary`, `emotion`, `behavior`는 데이터 관리 및 검토용이며 현재 설명한 9개 모델 입력에는 포함하지 않는다.
+`sample_id`, `created_at`, `user_utterance`, `character_response`, `context_summary`, `emotion`, `behavior`는 데이터 관리 및 검토용이며 현재 설명한 13개 모델 입력에는 포함하지 않는다.
 
 ### 8-5. 학습과 실제 게임 실행의 차이
 
@@ -646,9 +620,10 @@ llm_suggested_trust_change
 실제 게임에서는 다음 순서로 진행한다.
 
 1. LLM이 대화를 분석하고 6개 특징값을 생성한다.
-2. Python이 3개 특징값을 추가한다.
-3. XGBoost가 학습된 모델을 실행한다.
-4. XGBoost의 예측 변화량을 게임 점수에 반영한다.
+2. AI Hub 공감 분류 모델이 캐릭터 응답을 분석하고 4개 특징값을 생성한다.
+3. Python이 3개 특징값을 추가한다.
+4. XGBoost가 13개 특징값으로 학습된 모델을 실행한다.
+5. XGBoost의 예측 변화량을 게임 점수에 반영한다.
 
 따라서 학습 데이터의 목표값과 실제 게임에서 사용하는 XGBoost 예측값은 구분된다.
 
@@ -660,14 +635,14 @@ llm_suggested_trust_change
 
 - 알고리즘: XGBoost
 - 학습 스크립트: `train_model.py`
-- 학습 데이터: 560개
+- 학습 데이터: 대화에서 확인한 640개 (추가 생성 및 통합에 따라 변동 가능)
 - 모델 구성: Type A/B 호감도 및 신뢰도 모델
 - 저장 형식: `.pkl`
 
 모델 저장 경로:
 
 ```text
-D:\aihuman9\Dating_simulation\src\backend\score\model\saved_models
+D:\aihuman9\Dating_simulation\src\backend\score\model\xgboost\saved_models
 ```
 
 ### 9-2. 모델 파일
@@ -679,231 +654,53 @@ type_b_affection_model.pkl
 type_b_trust_model.pkl
 ```
 
-### 9-3. 기존 평가 결과
+### 9-3. 모델 평가 결과
 
-| 모델 | MAE | RMSE |
-|---|---:|---:|
-| Type A Affection | 0.534 | 0.736 |
-| Type A Trust | 0.602 | 0.859 |
-| Type B Affection | 0.417 | 0.553 |
-| Type B Trust | 0.495 | 0.636 |
+| 모델 | MAE | RMSE | 방향 예측 정확도 |
+|---|---:|---:|---:|
+| Type A Affection | 0.957 | 1.223 | 95.71% |
+| Type A Trust | 1.704 | 2.508 | 87.14% |
+| Type B Affection | 1.024 | 1.345 | 92.86% |
+| Type B Trust | 1.582 | 1.952 | 85.71% |
 
 **평가 지표 설명**
 
 - MAE: 실제 변화량과 예측 변화량 사이의 절대 오차 평균
 - RMSE: 예측 오차를 제곱하여 평균한 뒤 제곱근을 구한 값으로, 큰 오차에 더 민감함
 
-위 수치는 현재 학습 데이터와 평가 환경을 기준으로 한 결과이다.
+위 수치는 제공된 신규 13개 Feature 모델의 `model/xgboost/results/training_results.csv`에 기록된 평가 결과이다. 이번 통합 작업에서 모델을 다시 학습한 것은 아니다.
 
 해당 수치만으로 실제 사용자 환경에서의 일반화 성능을 확정할 수는 없다. 실제 플레이 데이터를 확보한 후 추가 평가와 재학습이 필요하다.
 
 ---
 
-## 9. FastAPI 점수 서버 및 Streamlit 연동
+## 9. FastAPI 단일 서버 및 Streamlit 연동
 
-### 10-1. FastAPI 점수 서버 역할
+- `backend/api_server.py`: 메인 FastAPI (8000), 단일 Swagger `/docs`.
+- `backend/services/llm_service.py`: 기존 6개 GPT 특성 분석 및 NPC 답변.
+- `backend/services/empathy_service.py`: 로컬 공감 모델 4개 확률.
+- `backend/score/predictor.py`: 신규 모델 번들 4개 로딩, 특성명·순서 검증 및 예측.
+- `backend/services/score_service.py`: 직접 호출 및 기존 Python `round()` 규칙 유지.
+- `backend/integrations/ai.py`: 실제 게임 입력·출력 연결.
+- `backend/score/core/conversation_manager.py`: 공감 문맥·입력 특성 구성 공통 함수 및 독립 테스트 게임.
+- `tools/score/test_app.py`: 개발 전용 UI. 실제 서비스 실행에는 필요하지 않음.
 
-FastAPI 점수 서버는 저장된 XGBoost 모델을 불러오고, 게임 로직에서 전달한 캐릭터 유형과 특징값을 이용하여 점수 변화량을 예측한다.
-
-현재 테스트 서버 주소:
-
-```text
-http://127.0.0.1:8765
-```
-
-주요 API:
-
-| API | 역할 |
-|---|---|
-| `GET /health` | 서버 및 모델 로딩 상태 확인 |
-| `POST /score` | 특징값을 전달받아 점수 변화량 예측 |
-
-### 10-2. 현재 프로젝트 파일 구조 및 역할
-
-| 파일 | 역할 |
-|---|---|
-| `app.py` | Streamlit 화면, 캐릭터 선택, 대화 입력, 에피소드 전환 |
-| `config/settings.py` | API 주소, 초기 점수, 점수 범위, 턴 수 및 엔딩 기준 |
-| `config/characters.py` | 캐릭터 페르소나 및 성격 유형 |
-| `config/episodes.py` | 에피소드 장소, 시간, 장면 설명 및 대화 방향 |
-| `prompts/system_prompt.py` | 공통 시스템 역할 및 대화 규칙 |
-| `prompts/analysis_prompt.py` | 대화 분석 및 특징값 생성 지침 |
-| `prompts/response_prompt.py` | 캐릭터 응답 생성 규칙 |
-| `prompts/prompt_builder.py` | LLM 요청 메시지 구성 및 마지막 턴 규칙 적용 |
-| `services/llm_service.py` | LLM API 호출 및 JSON 검증 |
-| `services/score_service.py` | FastAPI 점수 서버 호출 및 예측 결과 검증 |
-| `core/conversation_manager.py` | 캐릭터 응답 → 대화 분석 → 특징값 구성 → 점수 예측 및 마지막 턴 판단 |
-| `core/game_manager.py` | 게임 상태, 점수, 턴, 에피소드 및 엔딩 관리 |
-| `core/episode_manager.py` | 에피소드 시작 및 오프닝 대사 생성 |
-| `score_server.py` | XGBoost 모델 로딩 및 점수 예측 API |
-
-### 10-3. 현재 실행 구조
-
-점수 서버와 Streamlit 앱은 각각 별도의 터미널에서 실행한다.
-
-**터미널 1: FastAPI 점수 서버**
-
-```powershell
-cd D:\aihuman9\Dating_simulation\src\backend\score\test_server
-
-uvicorn score_server:app --reload --port 8765
-```
-
-**터미널 2: Streamlit 앱**
-
-```powershell
-cd D:\aihuman9\Dating_simulation\src\backend\score\test_server
-
-streamlit run app.py
-```
-
-점수 서버가 실행되지 않으면 Streamlit에서 점수 예측 요청을 처리할 수 없다.
-
----
+점수 예측에 HTTP 통신을 사용하지 않는다. `/score`는 인증된 진단용 API이며 기존 소수점 변화량을 반환한다. `/health/score`는 XGBoost와 공감 모델 준비 상태를 확인한다. 게임 실행은 FastAPI 8000 및 Streamlit 8501 두 개만 필요하다.
 
 ## 10. 데이터베이스 및 AI 점수 계산 구조
 
-현재 프로젝트는 데이터베이스 테이블을 최소화하기 위해 **`game` 테이블 하나로 대화 정보와 점수 정보를 관리**한다.
+기존 5개 테이블을 유지한다. `game_turns`에는 기존 대화, GPT 특성 6개, 반복 횟수, 이전/현재 호감도와 신뢰도에 더해 다음 4개 컬럼을 저장한다.
 
-### 11-1. 데이터베이스 구성
+- `empathy_agreement`
+- `empathy_comfort`
+- `empathy_encouragement`
+- `empathy_advice`
 
-**테이블명: `game`**
+모든 신규 값은 0~1 사이이며 이전 기록은 NULL을 허용한다. `game_sessions`의 확정 점수 및 진행 상태와 `game_turns`의 새 턴을 동일 트랜잭션에서 저장한다. 기존 SQL의 `get_game_turns.sql`, `get_turn_by_number.sql`은 `gt.*`를 조회하므로 추가 수정하지 않는다. 원래 저장하지 않았던 예측 변화량 컬럼은 새로 생성하지 않는다. 실제 반영 변화량은 현재 점수에서 이전 점수를 빼서 구할 수 있다. 기존 점수 반올림 방식과 0~100 제한을 유지한다.
 
-게임 한 턴이 끝날 때마다 한 행씩 저장한다.
+공감 모델은 기존 학습 생성 코드와 동일하게 NPC 응답의 공감 확률을 평가한다. 사용자 발화 평가로 변경할 경우 XGBoost 학습 데이터 생성 및 모델 재학습 기준도 함께 재검토해야 한다. 학습 데이터 생성 시 이전 대화는 빈 리스트이지만 실서비스에서는 main의 신규 대화 관리자 설계대로 이전 대화를 제공한다. 이 차이에 따른 점수 밸런스 및 영어 입력의 공감 분류 정확도는 별도 검증 대상이다.
 
-| 컬럼명 | 설명 |
-|---|---|
-| `id` | 대화 번호 |
-| `personality_type` | 캐릭터 유형 (A/B) |
-| `user_utterance` | 사용자 발언 |
-| `conversation_context` | 이전 대화 내용 |
-| `preference_match` | 캐릭터 취향과 일치하는 정도 |
-| `dislike_match` | 캐릭터가 싫어하는 요소와 충돌하는 정도 |
-| `empathy` | 공감 정도 |
-| `interest` | 대화에 대한 관심도 |
-| `sincerity` | 진정성 |
-| `context_match` | 이전 대화와의 맥락 일치 |
-| `repetition_count` | 반복 발언 횟수 |
-| `affection` | 현재 호감도 |
-| `trust` | 현재 신뢰도 |
-
-### 11-2. 한 턴의 전체 처리 과정
-
-1. **DB에서 정보 조회**
-   - 이전 대화 내용
-   - 현재 호감도와 신뢰도
-   - 캐릭터 유형
-
-2. **LLM에 대화 전달**
-   - 사용자 발언
-   - 이전 대화 내용
-   - 캐릭터 성격 및 취향 정보
-   - 위 정보를 바탕으로 캐릭터의 자연스러운 답변을 생성한다.
-
-3. **LLM 대화 분석**
-   - 사용자 발언과 대화 맥락을 분석한다.
-   - 아래 6개 항목을 0~1 사이의 숫자로 추출한다.
-
-| 분석 항목 | 분석 내용 |
-|---|---|
-| `preference_match` | 캐릭터 취향과 잘 맞는가? |
-| `dislike_match` | 캐릭터가 싫어하는 행동을 했는가? |
-| `empathy` | 상대방에게 공감했는가? |
-| `interest` | 대화에 관심을 보였는가? |
-| `sincerity` | 진정성 있게 대화했는가? |
-| `context_match` | 이전 대화와 자연스럽게 이어지는가? |
-
-4. **Python에서 추가 정보 계산**
-   - 반복 발언 횟수 계산
-   - DB에서 가져온 현재 호감도와 신뢰도 추가
-   - 총 9개의 모델 입력값 구성
-
-### 11-3. 모델에 전달하는 데이터 형식
-
-Python은 LLM 분석 결과와 기존 점수 등을 하나의 JSON 형태로 구성해 점수 예측 서버에 전달한다.
-
-```json
-{
-  "personality_type": "A",
-  "features": {
-    "preference_match": 0.8,
-    "dislike_match": 0.0,
-    "empathy": 0.9,
-    "interest": 0.8,
-    "sincerity": 0.9,
-    "context_match": 0.8,
-    "repetition_count": 0,
-    "previous_affection": 20,
-    "previous_trust": 20
-  }
-}
-```
-
-- `personality_type`: A형 또는 B형 모델 선택
-- `features`: XGBoost에 전달할 9개 입력값
-
-### 11-4. AI 모델의 점수 계산
-
-1. 점수 예측 서버가 전달받은 캐릭터 유형을 확인한다.
-2. 해당 유형에 맞는 XGBoost 모델을 선택한다.
-3. 9개 입력값을 모델에 전달한다.
-4. 호감도와 신뢰도의 변화량을 각각 예측한다.
-5. Python에서 예측값을 정수로 변환하고 -10~+10 범위로 제한한다.
-6. 기존 점수에 변화량을 반영하고 0~100 범위로 제한한다.
-
-**점수 계산 예시**
-
-| 항목 | 호감도 | 신뢰도 |
-|---|---:|---:|
-| 이전 점수 | 20 | 20 |
-| 모델 예측 변화량 | +3 | +2 |
-| 계산 후 점수 | 23 | 22 |
-
-### 11-5. 계산 결과 DB 저장
-
-모델이 점수 계산을 마치면 Python이 `game` 테이블에 해당 턴의 정보를 저장한다.
-
-예를 들어 첫 번째 대화가 끝나면 다음과 같이 저장된다.
-
-- 사용자 발언
-- 이전 대화 내용
-- GPT가 분석한 6개 항목
-- Python이 계산한 반복 횟수
-- 계산이 완료된 호감도와 신뢰도
-
-다음 턴이 시작되면 DB에서 가장 최근에 저장된 호감도와 신뢰도를 가져와 새로운 점수 계산에 사용한다.
-
-### 11-6. 전체 구조 요약
-
-```text
-사용자 발언
-    ↓
-DB에서 이전 대화 및 현재 점수 조회
-    ↓
-LLM
-    ├── 캐릭터 답변 생성
-    └── 대화 분석 및 6개 특성값 추출
-    ↓
-Python
-    ├── 반복 횟수 계산
-    └── 이전 호감도·신뢰도 추가
-    ↓
-총 9개 입력값 + 캐릭터 유형
-    ↓
-점수 예측 서버 (FastAPI)
-    ↓
-XGBoost 모델
-    ├── 호감도 변화량 예측
-    └── 신뢰도 변화량 예측
-    ↓
-Python에서 점수 반영
-    ↓
-game 테이블에 최종 점수 저장
-    ↓
-다음 턴에서 저장된 점수 재사용
-```
-
-**핵심:** LLM은 대화 생성과 분석을 담당하고, XGBoost는 분석된 데이터를 바탕으로 점수 변화를 예측한다. Python은 두 시스템을 연결하고 최종 점수를 계산하며, DB는 다음 턴에 필요한 대화 정보와 현재 점수를 관리한다.
+기존 NeonDB에는 수정된 `database/create/create_game_turns.sql`의 `ALTER TABLE` 구문을 실행한다. 별도 SQL 파일이나 migrations 폴더를 생성하지 않는다. 실제 사용자 대화와 원문 비밀번호는 테스트에 사용하지 않는다.
 
 ---
 
@@ -941,7 +738,6 @@ game 테이블에 최종 점수 저장
 | 20 | 30 | 25 | 남남 엔딩 |
 
 ---
-
 ## 12. 테스트 및 점수 밸런스 조정
 
 실제 게임 플레이를 통해 점수 계산과 대화 품질을 검증한다.
@@ -950,9 +746,8 @@ game 테이블에 최종 점수 저장
 - Type A와 Type B의 대화 및 점수 차이 확인
 - 반복 발언이 점수 계산에 반영되는지 확인
 - 모델 예측값이 -10~+10 범위로 제한되는지 확인
-- EP1, EP2, EP3 각각의 5번째 턴에서 질문 없이 자연스럽게 마무리되는지 확인
-- EP1과 EP2의 마지막 턴 이후 다음 에피소드로 정상 진행되는지 확인
-- EP3의 마지막 턴 이후 최종 엔딩이 정상적으로 출력되는지 확인
 - 최종 평균 점수에 따라 4가지 엔딩이 정상적으로 출력되는지 확인
 
 테스트 과정에서 확인된 문제를 바탕으로 프롬프트와 모델의 점수 밸런스를 조정한다.
+
+---

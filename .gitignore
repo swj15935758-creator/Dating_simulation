@@ -1,7 +1,5 @@
 # Environment variables
 .env
-.env.*
-!.env.example
 
 # Virtual environments
 .venv/
@@ -30,3 +28,13 @@ _to_delete/
 *.bak
 **/voice_candidates/
 greeting_ko_prev.mp3
+
+.env
+
+.env.*
+!.env.example
+data/aihub/
+src/backend/score/model/empathy/data/**/*.jsonl
+!**/score/model/**/results/
+!**/score/model/**/results/*.csv
+!**/score/model/**/results/*.json

@@ -30,7 +30,10 @@ def transcribe_audio(user_id: CurrentUser, service: Service,
 @router.post('/games/{game_id}/tts', response_class=Response,
              responses={200: {'content': {'audio/mpeg': {'schema': {'type': 'string', 'format': 'binary'}}}}})
 def generate_speech(game_id: UUID, data: TTSRequest, user_id: CurrentUser, service: Service):
-    audio = service.generate_speech(user_id, game_id, data.turn_number)
+    if data.opening_episode is not None:
+        audio = service.generate_opening_speech(user_id, game_id, data.opening_episode)
+    else:
+        audio = service.generate_speech(user_id, game_id, data.turn_number)
     if not isinstance(audio, bytes) or not audio:
         raise HTTPException(status_code=502, detail='음성 생성 결과가 올바르지 않습니다.')
     return Response(content=audio, media_type='audio/mpeg')

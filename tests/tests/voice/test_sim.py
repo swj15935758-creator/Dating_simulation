@@ -4,8 +4,8 @@ from types import SimpleNamespace as NS
 
 import pytest
 
-from tools.voice.sim.engine import LLM, Game, GameState, to_srt, to_text
-from tools.voice.sim.personas import ending_of
+from tools.voice.sim import LLM, Game, GameState, to_srt, to_text
+from tools.voice.sim import ending_of
 
 
 def test_mock_full_flow():

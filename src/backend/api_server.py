@@ -1,4 +1,8 @@
 from pathlib import Path
+from contextlib import asynccontextmanager
+from starlette.concurrency import run_in_threadpool
+from .services.score_service import load_models
+from .services.empathy_service import load_empathy_model
 from dotenv import load_dotenv
 from fastapi import FastAPI, Request
 from .database.db import DatabaseUnavailable
@@ -18,11 +22,19 @@ from .routers import (
     ui08_history_router,
     ui09_history_detail_router,
     ui05_speech_router,
+    common_score_router,
 )
 
 
 def create_app(service: APIService | None = None) -> FastAPI:
-    app = FastAPI(title='HEARTLINE API', version='0.1.0')
+    @asynccontextmanager
+    async def lifespan(app):
+        if isinstance(service, DBService) and isinstance(service.ai, AIIntegration):
+            await run_in_threadpool(load_models)
+            await run_in_threadpool(load_empathy_model)
+        yield
+
+    app = FastAPI(title='HEARTLINE API', version='0.1.0', lifespan=lifespan)
     app.state.service = service
 
     app.include_router(ui02_signup_router.router)
@@ -34,6 +46,7 @@ def create_app(service: APIService | None = None) -> FastAPI:
     app.include_router(ui08_history_router.router)
     app.include_router(ui09_history_detail_router.router)
     app.include_router(ui05_speech_router.router)
+    app.include_router(common_score_router.router)
 
     @app.get('/health', tags=['서버 상태'])
     def health():

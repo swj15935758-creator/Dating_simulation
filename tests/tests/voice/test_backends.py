@@ -56,7 +56,7 @@ def heartline(tmp_path, monkeypatch):
 
 
 def test_heartline_backend_scores_per_turn(heartline):
-    from tools.voice.sim.backends import HeartlineBackend, make_backend
+    from tools.voice.sim import HeartlineBackend, make_backend
     b, note = make_backend()
     assert isinstance(b, HeartlineBackend) and "연결됨" in note
     assert b.start("A_M", "ko", {"title": "인터스텔라"}) == "EP1 인사"
@@ -77,7 +77,7 @@ def test_heartline_backend_scores_per_turn(heartline):
 
 def test_fallback_sample_backend(monkeypatch, tmp_path):
     monkeypatch.setenv("HEARTLINE_ROOT", str(tmp_path / "none"))
-    import tools.voice.sim.backends as bk
+    import tools as bk
     monkeypatch.setattr(bk, "find_heartline_root", lambda: None)
     b, note = bk.make_backend()
     assert b.is_sample and "HEARTLINE_ROOT" in note
@@ -87,7 +87,7 @@ def test_fallback_sample_backend(monkeypatch, tmp_path):
 
 
 def test_exports():
-    from tools.voice.sim.backends import TurnRow, to_csv, to_srt, to_text
+    from tools.voice.sim import TurnRow, to_csv, to_srt, to_text
     rows = [TurnRow(1, "npc", "안녕하세요"), TurnRow(1, "user", "반가워요", "voice", 1, 7, 3, 7, 3), TurnRow(1, "npc", "저도요")]
     csv = to_csv(rows)
     assert "반가워요" in csv and "저도요" in csv and "7" in csv
@@ -95,7 +95,7 @@ def test_exports():
 
 
 def test_language_passed_to_team_persona(heartline):
-    from tools.voice.sim.backends import make_backend
+    from tools.voice.sim import make_backend
     b, _ = make_backend()
     b.start("B_F", "en", {})
     assert b.state["persona"]["language"] == "en"
@@ -103,7 +103,7 @@ def test_language_passed_to_team_persona(heartline):
 
 def test_english_guard(monkeypatch, heartline):
     """영어 모드에서 팀 코드가 한국어로 답하면 번역본으로 교체(대화 기록도 교체)"""
-    import tools.voice.sim.backends as bk
+    import tools as bk
     monkeypatch.setattr(bk, "ensure_language", lambda t, lang: "Hello there!" if lang == "en" and t.startswith(("EP", "응답")) else t)
     b, _ = bk.make_backend()
     assert b.start("A_M", "en", {}) == "Hello there!"

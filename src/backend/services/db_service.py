@@ -1,5 +1,6 @@
 import os
 import logging
+from time import perf_counter
 from threading import Lock, RLock
 from uuid import UUID
 from types import SimpleNamespace
@@ -210,6 +211,7 @@ class DBService:
             if not opening and expected == (episode-1)*5+1:
                 raise HTTPException(409, '오프닝을 먼저 생성해 주세요.')
             result = self.ai.turn(game, character, turns, self._language(game_id), opening, data.user_utterance)
+            db_started = perf_counter()
             with self.database.transaction() as connection:
                 locked = self._owned_game(connection, user_id, game_id, lock=True)
                 old = self.database.get_turn_by_number(connection, game_id, user_id, expected)
@@ -227,12 +229,7 @@ class DBService:
                 if updated is None:
                     raise HTTPException(409, '게임 점수 갱신에 실패했습니다.')
                 response = self._game_response(connection, user_id, game_id)
-            if expected == 15:
-                try:
-                    return self.analyze_game(user_id, game_id, None)
-                except (HTTPException, DatabaseUnavailable):
-                    # 엔딩은 이미 커밋됨. 분석만 이력 화면에서 재시도한다.
-                    logging.getLogger(__name__).warning("완료 게임 대화 분석 실패: 분석 재시도 필요")
+            logging.getLogger("uvicorn.error").info("[DB] turn commit %.3fs", perf_counter()-db_started)
             return response
 
     def generate_opening(self, user_id, game_id, data, key):
@@ -284,3 +281,14 @@ class DBService:
             if turn is None or turn_number > game['current_turn'] or character is None:
                 raise HTTPException(404, '완료된 대화 턴을 찾을 수 없습니다.')
         return self.voice.synthesize(turn['ai_response'], character, self._language(game_id), turn['current_affection'])
+
+    def generate_opening_speech(self, user_id, game_id, episode):
+        if self.voice is None:
+            return self._pending_game(user_id, game_id, 'TTS 서비스가 아직 연결되지 않았습니다.')
+        with self.database.transaction() as connection:
+            game = self._owned_game(connection, user_id, game_id)
+            character = self.database.get_character(connection, game['character_id'])
+            text = self.openings.get((str(game_id), episode))
+            if game['current_episode'] != episode or game['current_turn'] != (episode - 1) * 5 or not text or character is None:
+                raise HTTPException(404, '현재 에피소드의 오프닝 대사를 찾을 수 없습니다.')
+        return self.voice.synthesize(text, character, self._language(game_id), game['affection'])

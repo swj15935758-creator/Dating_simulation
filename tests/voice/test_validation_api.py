@@ -6,8 +6,8 @@ from fastapi.testclient import TestClient
 
 from fastapi import FastAPI
 
-from backend.routers.voice import router as voice_router
-from backend.routers.voice import speech_router
+from tools.voice.legacy_voice_router import router as voice_router
+from tools.voice.legacy_voice_router import speech_router
 
 # 팀 백엔드의 main 앱 대신, 음성 라우터만 붙인 테스트용 앱 (팀 앱에서도 prefix="/api"로 include)
 app = FastAPI()
@@ -129,5 +129,5 @@ def test_frontend_speech_transcribe_contract():
 
 
 def test_synthesize_npc_maps_team_character_keys():
-    from backend.routers.voice import synthesize_npc
+    from tools.voice.legacy_voice_router import synthesize_npc
     assert synthesize_npc("안녕하세요", "B_FEMALE").ok

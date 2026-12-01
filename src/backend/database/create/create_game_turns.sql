@@ -1,7 +1,7 @@
 -- create_game_turns.sql
 -- 게임별 대화 내용, AI 분석값, 점수 변화 기록 테이블
 
-CREATE TABLE game_turns (
+CREATE TABLE IF NOT EXISTS game_turns (
     turn_id UUID PRIMARY KEY
         DEFAULT gen_random_uuid(),         -- 대화 턴 고유 ID
 
@@ -24,6 +24,10 @@ CREATE TABLE game_turns (
     interest DOUBLE PRECISION NOT NULL,         -- 관심도
     sincerity DOUBLE PRECISION NOT NULL,        -- 진정성
     context_match DOUBLE PRECISION NOT NULL,    -- 문맥 적합도
+    empathy_agreement DOUBLE PRECISION CHECK (empathy_agreement BETWEEN 0 AND 1),
+    empathy_comfort DOUBLE PRECISION CHECK (empathy_comfort BETWEEN 0 AND 1),
+    empathy_encouragement DOUBLE PRECISION CHECK (empathy_encouragement BETWEEN 0 AND 1),
+    empathy_advice DOUBLE PRECISION CHECK (empathy_advice BETWEEN 0 AND 1),
     repetition_count SMALLINT NOT NULL,          -- 반복 행동 횟수
 
     -- 점수 변화 기록
@@ -76,3 +80,10 @@ CREATE TABLE game_turns (
     CHECK (turn_number <> 1
         OR (previous_affection = 20 AND previous_trust = 20))
 );
+
+-- 기존 게임 기록은 NULL(미측정) 유지. 기존 DB에도 동일 파일 실행 가능.
+ALTER TABLE game_turns
+    ADD COLUMN IF NOT EXISTS empathy_agreement DOUBLE PRECISION CHECK (empathy_agreement BETWEEN 0 AND 1),
+    ADD COLUMN IF NOT EXISTS empathy_comfort DOUBLE PRECISION CHECK (empathy_comfort BETWEEN 0 AND 1),
+    ADD COLUMN IF NOT EXISTS empathy_encouragement DOUBLE PRECISION CHECK (empathy_encouragement BETWEEN 0 AND 1),
+    ADD COLUMN IF NOT EXISTS empathy_advice DOUBLE PRECISION CHECK (empathy_advice BETWEEN 0 AND 1);

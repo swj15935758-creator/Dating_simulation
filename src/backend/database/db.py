@@ -90,7 +90,8 @@ class Database:
 
     def insert_game_turn(self, connection, game_id, user_id, personality_type, turn_number, utterance, result):
         keys = ('ai_response', 'conversation_context', 'preference_match', 'dislike_match',
-                'empathy', 'interest', 'sincerity', 'context_match', 'repetition_count',
+                'empathy', 'interest', 'sincerity', 'context_match',
+                'empathy_agreement', 'empathy_comfort', 'empathy_encouragement', 'empathy_advice', 'repetition_count',
                 'previous_affection', 'previous_trust', 'current_affection', 'current_trust')
         return self.query(connection, 'insert/insert_game_turn.sql',
                           (game_id, user_id, personality_type, turn_number, utterance,

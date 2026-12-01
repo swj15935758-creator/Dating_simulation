@@ -1,3 +1,5 @@
+> 과거 API 2차 패치 기록이다. 최신 DB 및 실행 절차는 [통합_적용안내.md](../통합_적용안내.md)를 우선한다. `game_turns`에는 공감 특성 4개가 추가되었으며 기존 SQL에 반영했다.
+
 # HEARTLINE API 2차: DB 연결 (UI 식별 코드 적용)
 
 ## 적용 범위
@@ -67,7 +69,7 @@ UI_PREVIEW_MODE=0
 HEARTLINE_ALLOW_PLAINTEXT_PASSWORDS=1
 ```
 
-**주의:** 현재 원본 `create_users.sql`, `insert_user.sql`, `login_user.sql`은 원문 비밀번호 저장/대조를 사용하는 개발용 구조다. 이번 패치는 그 규격을 임의로 변경하지 않고, 명시적으로 `HEARTLINE_ALLOW_PLAINTEXT_PASSWORDS=1`을 설정한 경우에만 가입/로그인을 허용한다. 실제 사용자 계정·실제 비밀번호로 사용하지 않는다. 공개 배포 전 반드시 안전한 비밀번호 해시 방식으로 DB 스키마와 인증 코드를 변경해야 한다. `SecretStr`은 마스킹이지 해시가 아니다.
+**주의:** 현재 원본 `create_users.sql`, `insert_user.sql`, `get/get_login_user.sql`은 원문 비밀번호 저장/대조를 사용하는 개발용 구조다. 이번 패치는 그 규격을 임의로 변경하지 않고, 명시적으로 `HEARTLINE_ALLOW_PLAINTEXT_PASSWORDS=1`을 설정한 경우에만 가입/로그인을 허용한다. 실제 사용자 계정·실제 비밀번호로 사용하지 않는다. 공개 배포 전 반드시 안전한 비밀번호 해시 방식으로 DB 스키마와 인증 코드를 변경해야 한다. `SecretStr`은 마스킹이지 해시가 아니다.
 
 서버 터미널:
 
@@ -94,7 +96,7 @@ python -m streamlit run app.py
 | API | 현재 처리 |
 |---|---|
 | POST /auth/signup | insert_user.sql 실행, 중복 409 |
-| POST /auth/login | login_user.sql + get_user_by_id.sql 실행, 토큰 발급 |
+| POST /auth/login | get/get_login_user.sql + get_user_by_id.sql 실행, 토큰 발급 |
 | POST /auth/logout | 토큰 폐기, DB 기록 유지 |
 | GET /characters | 캐릭터 4종 조회 |
 | POST /games | 게임 행 생성/중복 요청 재사용, 0턴 20/20 |

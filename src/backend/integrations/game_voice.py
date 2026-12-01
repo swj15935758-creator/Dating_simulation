@@ -1,7 +1,13 @@
+import logging
+from time import perf_counter
 from fastapi import HTTPException
 
 
 class GameVoiceIntegration:
+    def __init__(self):
+        self._stt = None
+        self._tts = None
+
     def _settings(self):
         from ..core.voice_config import VoiceSettings
         settings = VoiceSettings()
@@ -13,7 +19,11 @@ class GameVoiceIntegration:
         from ..core.voice_errors import VoiceMediaError
         try:
             from .voice.stt import STTEngine
-            result = STTEngine(self._settings()).transcribe(audio, language)
+            if self._stt is None:
+                self._stt = STTEngine(self._settings())
+            started = perf_counter()
+            result = self._stt.transcribe(audio, language)
+            logging.getLogger("uvicorn.error").info("[STT] %.3fs", perf_counter()-started)
             return {'text':result.text}
         except VoiceMediaError as exc:
             raise HTTPException(503 if exc.code == 'V008_STT_API_FAIL' else 422,
@@ -27,7 +37,11 @@ class GameVoiceIntegration:
         variant = character['personality_type'] + ('_M' if character['sex']=='male' else '_F')
         try:
             from .voice.tts import TTSEngine
-            result = TTSEngine(self._settings()).synthesize(text, variant, language, affinity, cache=False)
+            if self._tts is None:
+                self._tts = TTSEngine(self._settings())
+            started = perf_counter()
+            result = self._tts.synthesize(text, variant, language, affinity, cache=True)
+            logging.getLogger("uvicorn.error").info("[TTS] %.3fs", perf_counter()-started)
         except HTTPException:
             raise
         except Exception as exc:

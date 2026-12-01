@@ -79,5 +79,9 @@ def run():
     print('All Router/Schema checks passed.')
 
 
+def test_api():
+    run()
+
+
 if __name__ == '__main__':
     run()

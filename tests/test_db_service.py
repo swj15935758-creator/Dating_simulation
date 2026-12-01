@@ -82,6 +82,7 @@ CREATE TABLE game_turns (
     turn_id TEXT PRIMARY KEY, game_id TEXT NOT NULL REFERENCES game_sessions(game_id),
     personality_type TEXT, turn_number INTEGER, user_utterance TEXT, ai_response TEXT, conversation_context TEXT,
     preference_match REAL, dislike_match REAL, empathy REAL, interest REAL, sincerity REAL, context_match REAL,
+    empathy_agreement REAL, empathy_comfort REAL, empathy_encouragement REAL, empathy_advice REAL,
     repetition_count INTEGER, previous_affection INTEGER, previous_trust INTEGER,
     current_affection INTEGER, current_trust INTEGER, UNIQUE(game_id, turn_number)
 );
@@ -156,8 +157,8 @@ def run():
             assert connection.execute('SELECT count(*) FROM game_turns').fetchone()[0] == 0
             # 아래 데이터는 실제 AI 결과가 아닌 격리된 테스트 전용 데이터.
             for i in range(1,6):
-                connection.execute('INSERT INTO game_turns VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
-                    (str(uuid4()), game_id, 'A', i, '테스트 발화', '테스트 응답', '내부 문맥', .5,0,.5,.5,.5,.5,0,20,20,20,20))
+                connection.execute('INSERT INTO game_turns VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+                    (str(uuid4()), game_id, 'A', i, '테스트 발화', '테스트 응답', '내부 문맥', .5,0,.5,.5,.5,.5,None,None,None,None,0,20,20,20,20))
             connection.execute('UPDATE game_sessions SET current_turn=5 WHERE game_id=?',(game_id,))
         response = check('POST', url+'/advance', token=token, key=f'{game_id}:episode:1',json={'expected_episode':1}).json()
         assert response['current_episode'] == 2 and response['current_turn'] == 5
@@ -165,8 +166,8 @@ def run():
         assert 'conversation_context' not in response['turns'][0] and 'empathy' not in response['turns'][0]
         with sqlite3.connect(path) as connection:
             for i in range(6,16):
-                connection.execute('INSERT INTO game_turns VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
-                    (str(uuid4()), game_id, 'A', i, '테스트 발화', '테스트 응답', '내부 문맥', .5,0,.5,.5,.5,.5,0,20,20,20,20))
+                connection.execute('INSERT INTO game_turns VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+                    (str(uuid4()), game_id, 'A', i, '테스트 발화', '테스트 응답', '내부 문맥', .5,0,.5,.5,.5,.5,None,None,None,None,0,20,20,20,20))
             connection.execute("UPDATE game_sessions SET current_turn=15, current_episode=3,status='completed',ending_type='stranger',completed_at=CURRENT_TIMESTAMP WHERE game_id=?",(game_id,))
         history = check('GET','/games',token=token).json()
         assert len(history) == 1 and history[0]['ending_type'] == '남남 엔딩'
@@ -182,6 +183,10 @@ def run():
         r = down.get('/health/db')
         assert r.status_code == 503 and 'secret DB error' not in r.text
         print('All DB-service integration checks passed (SQLite adapter; not PostgreSQL).')
+
+
+def test_db_service():
+    run()
 
 
 if __name__ == '__main__':
