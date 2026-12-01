@@ -1,3 +1,4 @@
+
 # Environment variables
 .env
 .env.*
@@ -22,6 +23,11 @@ Thumbs.db
 # Log files
 *.log
 
+# AI Hub 원본 및 전처리 데이터
+data/aihub/
+
+# AI Hub processed datasets
+src/backend/score/model/empathy/data/**/*.jsonl
 # Voice·Media (최지연): 녹음 원본·실험 결과·캐시·후보 음성은 올리지 않음
 .cache/
 samples/

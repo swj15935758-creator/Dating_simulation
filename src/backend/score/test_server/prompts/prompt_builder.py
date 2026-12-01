@@ -1,78 +1,107 @@
 
 # ==========================================
-# 프롬프트 조립 파일
+# HEARTLINE 프롬프트 빌더
 # ==========================================
-# GPT에게 전달할 메시지를 구성하는 파일
-#
-# 주요 기능
-# 1. 에피소드 시작 시 캐릭터 첫 대사 생성
-# 2. 사용자 메시지에 대한 캐릭터 답변 생성
-# 3. 사용자와 캐릭터의 대화 분석
+# 시스템 프롬프트, 캐릭터 응답 프롬프트,
+# 대화 분석 프롬프트를 조합하여 GPT 요청 메시지 생성
 # ==========================================
 
 import json
 
+from prompts.system_prompt import get_system_prompt
+from prompts.response_prompt import get_response_prompt
+from prompts.analysis_prompt import get_analysis_prompt
 from backend.score.test_server.prompts.system_prompt import get_system_prompt
 from backend.score.test_server.prompts.analysis_prompt import get_analysis_prompt
 from backend.score.test_server.prompts.response_prompt import get_response_prompt
 
 
 # ==========================================
-# 공통 기능: Python 데이터를 JSON으로 변환
+# 1. 공통 데이터 JSON 변환
 # ==========================================
 
-def convert_to_json(data: dict) -> str:
+def convert_to_json(data) -> str:
+    """Python 데이터를 GPT에 전달할 JSON 문자열로 변환한다."""
 
     return json.dumps(
         data,
         ensure_ascii=False,
-        indent=2
+        indent=2,
+        default=str
     )
 
 
 # ==========================================
-# 1. 에피소드 시작용 첫 대사 생성
+# 2. 캐릭터 성격 유형 추출
+# ==========================================
+
+def get_personality_type(persona: dict) -> str:
+    """캐릭터 정보에서 성격 유형을 추출한다."""
+
+    personality_type = persona.get("personality_type", "A")
+    personality_type = str(personality_type).strip().upper()
+
+    if personality_type not in ("A", "B"):
+        raise ValueError(
+            f"지원하지 않는 캐릭터 성격 유형입니다: {personality_type}"
+        )
+
+    return personality_type
+
+
+# ==========================================
+# 3. 오프닝 대화 생성 메시지
 # ==========================================
 
 def build_opening_messages(
     persona: dict,
     context: dict,
-    episode: dict
+    episode: dict,
+    opening_dialogue_prompt: str = ""
 ) -> list:
+    """게임 시작 시 캐릭터의 첫 대사를 생성하기 위한 메시지를 만든다."""
 
-    # 첫 대사 생성에 필요한 정보 구성
+    personality_type = get_personality_type(persona)
+
     opening_input = {
         "persona": persona,
         "context": context,
         "episode": episode,
-        "opening_dialogue_prompt": episode.get(
-            "opening_dialogue_prompt",
-            ""
-        )
+        "opening_dialogue_prompt": opening_dialogue_prompt
     }
 
-    # 캐릭터 성격 유형 확인
-    personality_type = persona["personality_type"]
+    system_message = "\n\n".join([
+        get_system_prompt(),
+        get_response_prompt(personality_type),
+        """
+[오프닝 대화 규칙]
 
-    # 공통 규칙과 캐릭터별 말투 규칙 결합
-    system_content = (
-        get_system_prompt()
-        + "\n\n"
-        + get_response_prompt(personality_type)
-        + "\n\n"
-        + """
-        [에피소드 시작 첫 대사 생성 규칙]
+- 현재 에피소드의 첫 만남 상황을 자연스럽게 반영한다.
+- 캐릭터의 성격과 말투를 보여준다.
+- 사용자가 대화를 시작할 수 있도록 자연스러운 첫 대사를 생성한다.
+- 지나치게 친밀하거나 과장된 표현은 피한다.
+- 처음 만나는 상황이라면 이전에 만난 적이 있는 것처럼 행동하지 않는다.
+- 사용자가 아직 발언하지 않았으므로 사용자의 감정이나 행동을 추측하지 않는다.
+- 자연스러운 인사와 대화 시작을 유도한다.
+- 내부 분석이나 점수 정보는 출력하지 않는다.
+"""
+    ])
 
-        1. 현재 에피소드의 상황에 맞춰 캐릭터가 먼저 말을 건다.
-        2. 캐릭터의 성격과 말투를 반드시 반영한다.
-        3. 사용자가 대화를 이어갈 수 있는 자연스러운 말을 한다.
-        4. 지나치게 긴 독백은 피한다.
-        5. 첫 대사는 실제 대화 5턴에 포함하지 않는다.
-        6. 호감도와 신뢰도 분석이나 점수 계산을 하지 않는다.
-        7. 캐릭터의 대사만 생성한다.
+    user_message = f"""
+다음 캐릭터와 에피소드 정보를 참고하여
+자연스러운 첫 대사를 생성해라.
 
-        반드시 다음 JSON 형식으로 반환한다.
+[입력 데이터]
 
+{convert_to_json(opening_input)}
+
+[요청]
+
+캐릭터의 성격과 현재 상황에 맞는
+자연스러운 오프닝 대사를 생성해라.
+
+지정된 JSON 출력 형식을 반드시 준수해라.
+"""
         {
             "reply": "캐릭터의 첫 대사"
         }
@@ -85,10 +114,11 @@ def build_opening_messages(
     return [
         {
             "role": "system",
-            "content": system_content
+            "content": system_message
         },
         {
             "role": "user",
+            "content": user_message
             "content": (
                 language_prefix(persona)
                 + "다음 에피소드 정보를 참고하여 "
@@ -100,29 +130,29 @@ def build_opening_messages(
 
 
 # ==========================================
-# 에피소드 마지막 턴 공통 마무리 규칙
+# 4. 마지막 턴 응답 규칙
 # ==========================================
 
 FINAL_TURN_RESPONSE_RULES = """
-[에피소드 마지막 턴 전용 마무리 규칙]
+[에피소드 마지막 대화 규칙]
 
-1. 현재 에피소드의 마지막 대화이므로 자연스럽게 마무리한다.
-2. 사용자의 마지막 발언에 직접적이고 자연스럽게 응답한다.
-3. 사용자에게 새로운 질문을 하지 않는다.
-4. 의문문을 사용하지 않으며 물음표(?)로 끝내지 않는다.
-5. 새로운 화제나 사건을 꺼내 대화를 확장하지 않는다.
-6. 이전 대화와 현재까지의 관계 변화를 반영한다.
-7. 캐릭터의 성격과 현재 관계 분위기에 맞는 감정으로 마무리한다.
-8. 사용자의 발언과 맥락에 맞게 자연스럽게 대화를 정리한다.
-9. 작별 인사나 여운이 남는 짧은 표현은 가능하지만 장황한 독백은 피한다.
-10. 다음 대화를 유도하는 표현을 사용하지 않는다.
+현재 대화가 에피소드의 마지막 턴이라면
+새로운 주제를 시작하기보다 현재 대화를 자연스럽게 마무리한다.
 
-반드시 캐릭터의 대사로 끝내며 질문 없이 마무리한다.
+- 사용자의 마지막 발언에 먼저 반응한다.
+- 현재 에피소드의 장소와 상황을 자연스럽게 반영한다.
+- 갑자기 새로운 질문이나 주제를 꺼내지 않는다.
+- 다음에 이어질 대화를 억지로 시작하지 않는다.
+- 대화를 지나치게 급하게 끝내지 않는다.
+- 캐릭터의 감정과 성격을 유지하며 자연스럽게 마무리한다.
+- 다음 에피소드가 예정되어 있더라도 다음 에피소드의 내용을 미리 설명하지 않는다.
+- 게임 종료나 에피소드 전환을 시스템 메시지처럼 직접 언급하지 않는다.
+- 내부 점수나 관계 상태를 공개하지 않는다.
 """
 
 
 # ==========================================
-# 2. 사용자 메시지에 대한 캐릭터 답변 생성
+# 5. 캐릭터 응답 생성 메시지
 # ==========================================
 
 def build_response_messages(
@@ -132,8 +162,13 @@ def build_response_messages(
     user_message: str,
     is_final_turn: bool = False
 ) -> list:
+    """사용자의 발언에 대한 캐릭터 응답 생성 메시지를 만든다."""
 
-    # 현재 대화에 필요한 정보 구성
+    if not isinstance(user_message, str) or not user_message.strip():
+        raise ValueError("사용자 메시지가 비어 있습니다.")
+
+    personality_type = get_personality_type(persona)
+
     response_input = {
         "persona": persona,
         "context": context,
@@ -141,19 +176,46 @@ def build_response_messages(
         "user_message": user_message
     }
 
-    # 캐릭터 성격 유형 확인
-    personality_type = persona["personality_type"]
+    system_parts = [
+        get_system_prompt(),
+        get_response_prompt(personality_type)
+    ]
 
-    # 공통 규칙과 캐릭터별 말투 규칙 결합
-    system_content = (
-        get_system_prompt()
-        + "\n\n"
-        + get_response_prompt(personality_type)
-    )
-
-    # 각 에피소드의 마지막 턴은 마무리 규칙 적용
     if is_final_turn:
-        system_content += "\n\n" + FINAL_TURN_RESPONSE_RULES
+        system_parts.append(FINAL_TURN_RESPONSE_RULES)
+
+    system_message = "\n\n".join(system_parts)
+
+    user_content = f"""
+다음 JSON 데이터에는 캐릭터 정보, 현재 대화 맥락,
+에피소드 정보, 사용자의 마지막 발언이 포함되어 있다.
+
+반드시 JSON에 포함된 user_message를 정확하게 확인하고
+해당 발언에 직접 반응하는 캐릭터 대사를 생성해라.
+
+[입력 데이터]
+
+{convert_to_json(response_input)}
+
+[응답 생성 우선순위]
+
+1. 사용자의 마지막 발언을 정확하게 이해한다.
+2. 사용자가 말한 내용에 직접 반응한다.
+3. 캐릭터의 성격과 가치관을 반영한다.
+4. 이전 대화와 현재 에피소드 상황을 참고한다.
+5. 자연스럽게 대화를 이어간다.
+
+[중요]
+
+- 사용자가 말하지 않은 상황을 만들어내지 않는다.
+- 사용자의 발언과 무관한 주제로 갑자기 전환하지 않는다.
+- 캐릭터의 취향이나 경험을 이야기하더라도
+  사용자의 발언에 대한 반응이 먼저 이루어져야 한다.
+- 사용자의 발언을 무시하거나 다른 의미로 바꾸지 않는다.
+- 캐릭터의 독립적인 성격과 감정은 유지한다.
+
+반드시 지정된 JSON 출력 형식으로만 응답해라.
+"""
 
     # [음성·미디어 추가] 대화 주도 50% 규칙 + 언어(ko/en) 규칙
     system_content += build_lead_rule(context, episode) + build_language_rule(persona)
@@ -162,10 +224,11 @@ def build_response_messages(
     return [
         {
             "role": "system",
-            "content": system_content
+            "content": system_message
         },
         {
             "role": "user",
+            "content": user_content
             "content": (
                 language_prefix(persona)
                 + "다음 JSON 데이터를 참고하여 "
@@ -177,45 +240,88 @@ def build_response_messages(
 
 
 # ==========================================
-# 3. 사용자와 캐릭터의 대화 분석
+# 6. 대화 분석 메시지
 # ==========================================
 
 def build_analysis_messages(
     persona: dict,
     context: dict,
+    episode: dict,
     user_message: str,
     character_message: str
 ) -> list:
+    """
+    사용자와 캐릭터의 대화를 분석하기 위한 메시지를 만든다.
 
-    # 실제로 주고받은 대화 내용 구성
+    GPT는 분석 특성 6개를 추출한다.
+    호감도와 신뢰도 변화량은 계산하지 않는다.
+    """
+
+    if not isinstance(user_message, str) or not user_message.strip():
+        raise ValueError("분석할 사용자 메시지가 비어 있습니다.")
+
+    if not isinstance(character_message, str) or not character_message.strip():
+        raise ValueError("분석할 캐릭터 메시지가 비어 있습니다.")
+
     analysis_input = {
         "persona": persona,
         "context": context,
+        "episode": episode,
         "conversation": {
             "user_message": user_message,
             "character_message": character_message
         }
     }
 
-    # 공통 규칙과 대화 분석 규칙 결합
-    system_content = (
-        get_system_prompt()
-        + "\n\n"
-        + get_analysis_prompt()
-    )
+    system_message = "\n\n".join([
+        get_system_prompt(),
+        get_analysis_prompt()
+    ])
+
+    user_content = f"""
+다음 JSON 데이터에 포함된 대화 내용을 분석해라.
+
+[분석 입력 데이터]
+
+{convert_to_json(analysis_input)}
+
+[분석 대상]
+
+- user_message: 이번 턴에서 사용자가 실제로 말한 내용
+- character_message: 사용자의 발언에 대한 캐릭터의 응답
+- conversation_history: 이전 대화 기록
+- persona: 캐릭터의 성격, 선호, 비선호, 가치관
+- episode: 현재 에피소드의 장소와 상황
+
+[분석 시 반드시 지킬 사항]
+
+1. 이번 턴의 user_message를 중심으로 분석한다.
+2. character_message는 대화 맥락을 이해하기 위한 참고 자료로 사용한다.
+3. 캐릭터의 행동이나 감정을 사용자의 행동으로 판단하지 않는다.
+4. 사용자가 실제로 말하지 않은 내용을 분석 근거로 사용하지 않는다.
+5. 이전 대화 기록이 있다면 함께 참고한다.
+6. 제공된 정보가 부족하면 임의로 상황을 만들어내지 않는다.
+7. 6개 특성을 각각 독립적으로 평가한다.
+8. 분석 근거는 실제 대화 내용과 일치해야 한다.
+
+[최종 요청]
+
+분석 특성 6개와 분석 근거를 JSON으로 반환해라.
+
+호감도와 신뢰도 변화량은 계산하지 않는다.
+Python에서 관리하는 특성은 출력하지 않는다.
+
+지정된 JSON 출력 형식을 반드시 준수해라.
+"""
 
     return [
         {
             "role": "system",
-            "content": system_content
+            "content": system_message
         },
         {
             "role": "user",
-            "content": (
-                "다음 JSON 데이터를 분석하고 "
-                "지정된 분석 JSON 형식으로 반환해.\n\n"
-                + convert_to_json(analysis_input)
-            )
+            "content": user_content
         }
     ]
 
