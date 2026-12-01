@@ -1,0 +1,30 @@
+{
+  "_meta": "D04-5 평가 샘플. stt_cases=녹음해서 CER 측정, consistency_cases=남녀 variant 동일성(AI-011), rule_cases=부당 감점 회귀(D07-5)",
+  "stt_cases": [
+    {"id": "S01", "episode": "EP1", "text": "저는 공포 영화를 제일 좋아해요. 특히 귀신 나오는 거요.", "keywords": ["공포 영화"]},
+    {"id": "S02", "episode": "EP1", "text": "주말엔 보통 한강에서 러닝하고 미스터리 소설 읽어요.", "keywords": ["러닝", "미스터리 소설"]},
+    {"id": "S03", "episode": "EP1", "text": "넷플릭스로 다큐멘터리 보는 걸 좋아해요.", "keywords": ["넷플릭스", "다큐멘터리"]},
+    {"id": "S04", "episode": "EP1", "text": "저는 말 많은 사람보다 잘 들어주는 사람이 좋더라고요.", "keywords": ["잘 들어주는"]},
+    {"id": "S05", "episode": "EP1", "text": "담배는 안 피워요. 술도 거의 안 마시고요.", "keywords": ["담배", "술"]},
+    {"id": "S06", "episode": "EP2", "text": "와, 제가 공포 영화 좋아한다고 한 거 기억하셨네요!", "keywords": ["공포 영화", "기억"]},
+    {"id": "S07", "episode": "EP2", "text": "코미디도 나쁘진 않은데 저는 좀 아쉬웠어요.", "keywords": ["코미디"]},
+    {"id": "S08", "episode": "EP2", "text": "결말 반전이 진짜 소름 돋았어요. 클라이밍 장면도 멋있었고요.", "keywords": ["반전", "클라이밍"]},
+    {"id": "S09", "episode": "EP3", "text": "오늘 하루 정말 즐거웠어요. 카페에서 했던 얘기도 다 기억해 주셔서 고마워요.", "keywords": ["카페"]},
+    {"id": "S10", "episode": "EP3", "text": "저는 앞으로도 계속 만나보고 싶어요.", "keywords": ["계속 만나"]},
+    {"id": "S11", "episode": "EP3", "text": "좋은 친구로 지내면 좋겠어요.", "keywords": ["친구"]},
+    {"id": "S12", "episode": "EP3", "text": "IPA 한 잔 더 시킬까요? 여기 수제 맥주 맛있네요.", "keywords": ["IPA", "수제 맥주"]}
+  ],
+  "consistency_cases": [
+    {"text": "저는 공포 영화를 제일 좋아해요.", "episode": "EP1", "turn": 2},
+    {"text": "제 친구는 담배를 피워요.", "episode": "EP1", "turn": 3},
+    {"text": "저 담배 안 피워요.", "episode": "EP1", "turn": 4},
+    {"text": "영화 별로였어요. 제가 코미디 싫다고 했잖아요.", "episode": "EP2", "turn": 1},
+    {"text": "계속 만나고 싶어요.", "episode": "EP3", "turn": 5}
+  ],
+  "rule_cases": [
+    {"id": "R1", "desc": "제3자 흡연 → 사용자 감점 금지", "input": {"subject": "third_party", "affinity_delta": -5, "trust_delta": -3}, "expect": {"affinity_delta": 0, "trust_delta": 0}},
+    {"id": "R2", "desc": "비선호 부정(담배 안 펴요) → 감점 금지", "input": {"negation": true, "matched_npc_dislikes": ["담배"], "affinity_delta": -4}, "expect": {"affinity_delta": 0}},
+    {"id": "R3", "desc": "확실성 0.3 → 감점 금지", "input": {"certainty": 0.3, "trust_delta": -2}, "expect": {"trust_delta": 0}},
+    {"id": "R4", "desc": "EP1에서 ending_choice → 제거", "input": {"ending_choice": "A_continue"}, "episode": "EP1", "turn": 2, "expect": {"ending_choice": null}}
+  ]
+}

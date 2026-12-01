@@ -1,0 +1,47 @@
+{
+  "_meta": "택소노미 코드별 4개 언어 동의어. LLM 프롬프트의 정규화 힌트·STT 키워드 재현율 채점·DB preference_taxonomy.synonyms 시드에 사용. en/zh/ja 원어민 검수 필요",
+  "movie_genre": {
+    "horror":    {"ko": ["공포", "호러", "공포 영화", "귀신 영화"], "en": ["horror", "scary movie"], "zh": ["恐怖片", "恐怖电影", "鬼片"], "ja": ["ホラー", "ホラー映画", "怖い映画"]},
+    "comedy":    {"ko": ["코미디", "웃긴 영화"], "en": ["comedy", "funny movie"], "zh": ["喜剧", "喜剧片"], "ja": ["コメディ", "お笑い映画"]},
+    "romance":   {"ko": ["로맨스", "멜로"], "en": ["romance", "rom-com"], "zh": ["爱情片", "浪漫"], "ja": ["恋愛映画", "ロマンス"]},
+    "action":    {"ko": ["액션"], "en": ["action"], "zh": ["动作片"], "ja": ["アクション"]},
+    "sf":        {"ko": ["SF", "공상과학"], "en": ["sci-fi", "science fiction"], "zh": ["科幻", "科幻片"], "ja": ["SF", "SF映画"]},
+    "drama":     {"ko": ["드라마", "휴먼 드라마"], "en": ["drama"], "zh": ["剧情片"], "ja": ["ドラマ", "ヒューマンドラマ"]},
+    "thriller":  {"ko": ["스릴러"], "en": ["thriller"], "zh": ["惊悚片"], "ja": ["スリラー"]},
+    "animation": {"ko": ["애니메이션", "애니"], "en": ["animation", "animated"], "zh": ["动画片", "动画"], "ja": ["アニメ", "アニメ映画"]}
+  },
+  "reading": {
+    "mystery":   {"ko": ["미스터리", "추리 소설"], "en": ["mystery", "detective novel"], "zh": ["推理小说", "悬疑小说"], "ja": ["ミステリー", "推理小説"]},
+    "essay":     {"ko": ["에세이", "수필"], "en": ["essay", "essays"], "zh": ["散文", "随笔"], "ja": ["エッセイ", "随筆"]},
+    "sf":        {"ko": ["SF 소설"], "en": ["sci-fi novel"], "zh": ["科幻小说"], "ja": ["SF小説"]},
+    "webtoon":   {"ko": ["웹툰"], "en": ["webtoon", "comics"], "zh": ["网络漫画", "条漫"], "ja": ["ウェブトゥーン", "漫画"]}
+  },
+  "streaming": {
+    "documentary": {"ko": ["다큐", "다큐멘터리"], "en": ["documentary", "documentaries"], "zh": ["纪录片"], "ja": ["ドキュメンタリー"]},
+    "variety":     {"ko": ["예능"], "en": ["variety show", "reality show"], "zh": ["综艺"], "ja": ["バラエティ"]},
+    "sports":      {"ko": ["스포츠 중계"], "en": ["sports"], "zh": ["体育直播"], "ja": ["スポーツ中継"]}
+  },
+  "exercise": {
+    "running":  {"ko": ["러닝", "달리기", "조깅"], "en": ["running", "jogging"], "zh": ["跑步", "慢跑"], "ja": ["ランニング", "ジョギング"]},
+    "yoga":     {"ko": ["요가"], "en": ["yoga"], "zh": ["瑜伽"], "ja": ["ヨガ"]},
+    "climbing": {"ko": ["클라이밍", "암벽등반"], "en": ["climbing", "bouldering"], "zh": ["攀岩"], "ja": ["クライミング", "ボルダリング"]},
+    "futsal":   {"ko": ["풋살"], "en": ["futsal"], "zh": ["五人制足球"], "ja": ["フットサル"]}
+  },
+  "value": {
+    "good_listener": {"ko": ["잘 들어주는", "경청"], "en": ["good listener", "listen well"], "zh": ["善于倾听", "倾听"], "ja": ["聞き上手", "よく聞いてくれる"]},
+    "empathy":       {"ko": ["공감"], "en": ["empathy", "understanding"], "zh": ["共情", "同理心"], "ja": ["共感"]},
+    "honesty":       {"ko": ["솔직함", "솔직한"], "en": ["honest", "honesty"], "zh": ["坦诚", "诚实"], "ja": ["正直", "素直"]},
+    "humor":         {"ko": ["유머", "웃긴"], "en": ["humor", "funny"], "zh": ["幽默"], "ja": ["ユーモア", "面白い"]},
+    "remembering":   {"ko": ["기억해", "기억하셨"], "en": ["remember", "remembered"], "zh": ["记得"], "ja": ["覚えて"]}
+  },
+  "dislike": {
+    "smoking":        {"ko": ["담배", "흡연"], "en": ["smoke", "smoking", "cigarette"], "zh": ["抽烟", "吸烟", "香烟"], "ja": ["タバコ", "喫煙"]},
+    "lying":          {"ko": ["거짓말"], "en": ["lie", "lying"], "zh": ["撒谎", "说谎"], "ja": ["嘘"]},
+    "heavy_drinking": {"ko": ["과음", "술자리"], "en": ["heavy drinking", "drinking a lot"], "zh": ["酗酒", "喝多"], "ja": ["飲み過ぎ", "飲み会"]},
+    "lateness":       {"ko": ["지각", "늦게"], "en": ["late", "lateness"], "zh": ["迟到"], "ja": ["遅刻"]}
+  },
+  "drink": {
+    "craft_beer": {"ko": ["수제 맥주", "크래프트 맥주", "IPA"], "en": ["craft beer", "IPA"], "zh": ["精酿啤酒", "IPA"], "ja": ["クラフトビール", "IPA"]},
+    "wine":       {"ko": ["와인"], "en": ["wine"], "zh": ["葡萄酒", "红酒"], "ja": ["ワイン"]}
+  }
+}
