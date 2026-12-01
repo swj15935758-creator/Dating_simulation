@@ -1,0 +1,75 @@
+{
+  "primary": "#963C58",
+  "accent": "#E9AFC1",
+  "background": "#FFF7FA",
+  "surface": "#FFFFFF",
+  "text": "#402C35",
+  "muted": "#806774",
+  "font": "Pretendard, Apple SD Gothic Neo, sans-serif",
+  "radius": 18,
+  "scene_height": 380,
+  "logo": "assets/logo.png",
+  "home_background": "assets/backgrounds/home.jpg",
+  "backgrounds": {
+    "1": "assets/backgrounds/07_EP.1_cafe.png",
+    "2": "assets/backgrounds/07_EP.2_park.png",
+    "3": "assets/backgrounds/07_EP.3_phoca1.png"
+  },
+  "characters": {
+    "A_MALE": "assets/characters/game/A_MALE_default.png",
+    "A_FEMALE": "assets/characters/game/A_FEMALE_default.png",
+    "B_MALE": "assets/characters/game/B_MALE_default.png",
+    "B_FEMALE": "assets/characters/game/B_FEMALE_default.png"
+  },
+  "endings": {
+    "연인 엔딩": "assets/ui09_endings/lovers.jpg",
+    "썸 엔딩": "assets/ui09_endings/romance.jpg",
+    "친구 엔딩": "assets/ui09_endings/friends.jpg",
+    "남남 엔딩": "assets/ui09_endings/strangers.jpg"
+  },
+  "bgm": {
+    "1": "assets/bgm/ep1.mp3",
+    "2": "assets/bgm/ep2.mp3",
+    "3": "assets/bgm/ep3.mp3"
+  },
+  "voices": {
+    "A_MALE": "cedar",
+    "A_FEMALE": "marin",
+    "B_MALE": "verse",
+    "B_FEMALE": "shimmer"
+  },
+  "introductions": {
+    "A_MALE": "assets/ui06_introductions/A_MALE.txt",
+    "A_FEMALE": "assets/ui06_introductions/A_FEMALE.txt",
+    "B_MALE": "assets/ui06_introductions/B_MALE.txt",
+    "B_FEMALE": "assets/ui06_introductions/B_FEMALE.txt"
+  },
+  "layout": {
+    "start_buttons": [
+      1,
+      1
+    ],
+    "character_cards": [
+      1,
+      1
+    ],
+    "score_columns": [
+      1,
+      1
+    ],
+    "audio_buttons": [
+      1,
+      1
+    ],
+    "account_header": [
+      5,
+      1
+    ]
+  },
+  "profiles": {
+    "A_MALE": "assets/characters/profiles/ui06_A_MALE.png",
+    "A_FEMALE": "assets/characters/profiles/ui06_A_FEMALE.png",
+    "B_MALE": "assets/characters/profiles/ui06_B_MALE.png",
+    "B_FEMALE": "assets/characters/profiles/ui06_B_FEMALE.png"
+  }
+}

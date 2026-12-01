@@ -96,7 +96,8 @@ def start_episode(state: dict, movie_info: dict = None) -> dict:
         if not opening_dialogue.strip():
             raise ValueError("GPT 오프닝 대사가 비어 있습니다.")
 
-        # 생성한 오프닝 대사 저장
+        # 생성한 오프닝 대사는 별도 캐시에만 저장한다.
+        # conversation_history / episode_history / 턴 수 / 점수에는 추가하지 않는다.
         opening_cache[episode_number] = opening_dialogue
 
     # UI에 전달할 에피소드 시작 정보

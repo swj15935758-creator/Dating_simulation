@@ -163,7 +163,8 @@ def generate_character_response(
     persona: dict,
     context: dict,
     episode: dict,
-    user_message: str
+    user_message: str,
+    is_final_turn: bool = False
 ) -> str:
     """
     사용자의 메시지를 바탕으로 캐릭터 답변을 생성한다.
@@ -180,7 +181,8 @@ def generate_character_response(
         persona=persona,
         context=context,
         episode=episode,
-        user_message=user_message
+        user_message=user_message,
+        is_final_turn=is_final_turn
     )
 
     # GPT API 호출

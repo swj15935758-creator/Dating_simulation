@@ -12,6 +12,12 @@ from core.game_manager import (
     get_previous_conversation
 )
 
+from config.settings import (
+    TOTAL_EPISODES,
+    TURNS_PER_EPISODE,
+    TOTAL_TURNS
+)
+
 
 # ==========================================
 # 1. 대화에 필요한 Context 구성
@@ -153,6 +159,16 @@ def process_user_turn(
     context = build_conversation_context(state)
 
     # ======================================
+    # 현재 에피소드 마지막 턴 확인
+    # ======================================
+
+    # current_turn은 0부터 시작하는 기준
+    # 각 에피소드의 5번째 대화에서 마무리 규칙 적용
+    is_final_turn = (
+        state["current_turn"] == TURNS_PER_EPISODE - 1
+    )
+
+    # ======================================
     # 1단계: GPT 캐릭터 답변 생성
     # ======================================
 
@@ -160,7 +176,8 @@ def process_user_turn(
         persona,
         context,
         episode,
-        user_message
+        user_message,
+        is_final_turn=is_final_turn
     )
 
     # GPT 응답은 문자열로 반환된다.
@@ -246,6 +263,8 @@ def process_user_turn(
     print(f"현재 에피소드: {state['current_episode']}")
     print(f"현재 턴: {state['current_turn']}")
     print(f"전체 턴: {state['total_turn']}")
+
+    print(f"에피소드 마지막 턴 여부: {is_final_turn}")
 
     # ======================================
     # 6단계: 사용자에게 보여줄 결과
