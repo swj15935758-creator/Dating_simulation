@@ -12,9 +12,9 @@
 
 import json
 
-from prompts.system_prompt import get_system_prompt
-from prompts.analysis_prompt import get_analysis_prompt
-from prompts.response_prompt import get_response_prompt
+from backend.score.test_server.prompts.system_prompt import get_system_prompt
+from backend.score.test_server.prompts.analysis_prompt import get_analysis_prompt
+from backend.score.test_server.prompts.response_prompt import get_response_prompt
 
 
 # ==========================================

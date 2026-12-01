@@ -1,7 +1,7 @@
 
 import requests
 
-from config.settings import SCORE_API_URL
+from backend.score.test_server.config.settings import SCORE_API_URL
 
 
 # ==========================================
@@ -27,29 +27,11 @@ MAX_SCORE_CHANGE = 10
 # ==========================================
 
 def round_score(value: float) -> int:
-    """
-    점수 변화량을 일반적인 반올림 방식으로 정수 변환한다.
-    양수와 음수 모두 절댓값 기준으로 반올림한다.
-
-    예시:
-    1.4  -> 1
-    1.5  -> 2
-    -1.4 -> -1
-    -1.5 -> -2
-    """
-
-    value = float(value)
-
-    if value >= 0:
-        rounded_value = int(value + 0.5)
-    else:
-        rounded_value = int(value - 0.5)
-
-    # -10~+10 범위 제한
-    return max(
-        MIN_SCORE_CHANGE,
-        min(MAX_SCORE_CHANGE, rounded_value)
-    )
+    """Python round()의 짝수 반올림 방식으로 정수 변환 후 -10~10 제한."""
+    import math
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
+        raise ValueError("유한 숫자만 허용합니다.")
+    return max(MIN_SCORE_CHANGE, min(MAX_SCORE_CHANGE, round(value)))
 
 
 # ==========================================

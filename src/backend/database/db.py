@@ -56,7 +56,7 @@ class Database:
         return self.query(connection, 'insert/insert_user.sql', (login_id, password, name, age))
 
     def login_user(self, connection, login_id, password):
-        return self.query(connection, 'login_user.sql', (login_id, password))
+        return self.query(connection, 'get/get_login_user.sql', (login_id, password))
 
     def get_user(self, connection, user_id):
         return self.query(connection, 'get/get_user_by_id.sql', (user_id,))
@@ -84,3 +84,23 @@ class Database:
 
     def advance_episode(self, connection, game_id, user_id, expected_episode):
         return self.query(connection, 'update/update_current_episode.sql', (game_id, user_id, expected_episode))
+
+    def get_turn_by_number(self, connection, game_id, user_id, turn_number):
+        return self.query(connection, 'get/get_turn_by_number.sql', (game_id, user_id, turn_number))
+
+    def insert_game_turn(self, connection, game_id, user_id, personality_type, turn_number, utterance, result):
+        keys = ('ai_response', 'conversation_context', 'preference_match', 'dislike_match',
+                'empathy', 'interest', 'sincerity', 'context_match', 'repetition_count',
+                'previous_affection', 'previous_trust', 'current_affection', 'current_trust')
+        return self.query(connection, 'insert/insert_game_turn.sql',
+                          (game_id, user_id, personality_type, turn_number, utterance,
+                           *(result[key] for key in keys)))
+
+    def update_game_turn(self, connection, game_id, user_id, turn_number):
+        return self.query(connection, 'update/update_game_turn.sql', (game_id, user_id, turn_number))
+
+    def complete_game(self, connection, game_id, user_id):
+        return self.query(connection, 'update/update_complete_game_session.sql', (game_id, user_id))
+
+    def update_user_type(self, connection, game_id, user_id, user_type):
+        return self.query(connection, 'update/update_user_type.sql', (user_type, game_id, user_id))

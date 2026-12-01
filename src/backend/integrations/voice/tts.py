@@ -72,7 +72,7 @@ class TTSEngine:
         return self.cfg.tts_cache_dir / f"{key}.{self.cfg.tts_format}"
 
     def synthesize(self, text: str, variant_id: str, lang: str = "ko", affinity: float | None = None,
-                   expressive: bool = True) -> TTSResult:
+                   expressive: bool = True, cache: bool = True) -> TTSResult:
         """expressive=True: 대사의 감정을 추정해 억양·감정 지시를 덧붙인다(backend.services.voice.emotion). affinity로 친밀도 반영"""
         v = get_variant(variant_id)  # 잘못된 variant는 ValueError → 라우터에서 400
         speak = _speakable(text)
@@ -91,7 +91,7 @@ class TTSEngine:
             from backend.services.voice.emotion import emotion_instructions
             instructions = f"{instructions} {emotion_instructions(text, variant_id[0], affinity)}"
         path = self._cache_path(speak, v.voice, lang, instructions, v.pitch_semitones)
-        if path.exists():
+        if cache and path.exists():
             return TTSResult(text, variant_id, lang, path.read_bytes(), mime, cached=True)
 
         def _do() -> bytes:
@@ -112,8 +112,9 @@ class TTSEngine:
 
         if v.pitch_semitones:
             audio = pitch_shift(audio, v.pitch_semitones, self.cfg.tts_format)
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(audio)
+        if cache:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(audio)
         return TTSResult(text, variant_id, lang, audio, mime)
 
 

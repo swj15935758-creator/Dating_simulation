@@ -14,9 +14,9 @@ import json
 
 from openai import OpenAI
 
-from config.settings import OPENAI_API_KEY, OPENAI_MODEL
+from backend.score.test_server.config.settings import OPENAI_API_KEY, OPENAI_MODEL
 
-from prompts.prompt_builder import (
+from backend.score.test_server.prompts.prompt_builder import (
     build_opening_messages,
     build_response_messages,
     build_analysis_messages
@@ -27,16 +27,10 @@ from prompts.prompt_builder import (
 # OpenAI 클라이언트 생성
 # ==========================================
 
-# .env에 API 키가 설정되어 있는지 확인
-if not OPENAI_API_KEY:
-    raise ValueError(
-        ".env에 OPENAI_API_KEY 또는 AI_API_KEY를 설정해 주세요."
-    )
-
-# OpenAI API 연결 객체 생성
-client = OpenAI(
-    api_key=OPENAI_API_KEY
-)
+def get_client():
+    if not OPENAI_API_KEY:
+        raise ValueError("OpenAI API 키가 설정되지 않았습니다.")
+    return OpenAI(api_key=OPENAI_API_KEY, timeout=30.0, max_retries=0)
 
 
 # ==========================================
@@ -50,7 +44,7 @@ def call_gpt_json(messages: list) -> dict:
 
     try:
         # GPT API 호출
-        response = client.chat.completions.create(
+        response = get_client().chat.completions.create(
             model=OPENAI_MODEL,
             messages=messages,
             response_format={
