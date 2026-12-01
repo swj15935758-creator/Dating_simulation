@@ -33,9 +33,9 @@
     "3": "assets/bgm/ep3.mp3"
   },
   "voices": {
-    "A_MALE": "onyx",
-    "A_FEMALE": "nova",
-    "B_MALE": "echo",
+    "A_MALE": "cedar",
+    "A_FEMALE": "marin",
+    "B_MALE": "verse",
     "B_FEMALE": "shimmer"
   },
   "introductions": {
