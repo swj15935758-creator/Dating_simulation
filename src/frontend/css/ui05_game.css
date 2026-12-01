@@ -1,0 +1,93 @@
+/* game.py 전용. 크기와 위치는 width, height, margin, padding으로 조정하세요. */
+.block-container {
+    /* 페이지 전체 크기 */
+    width: 1250px;
+    height: auto;
+    margin: 0 auto;
+    box-sizing: border-box;
+    padding-top: 48px;
+    padding-left: 24px;
+    padding-right: 24px;
+}
+
+/* game_top: 위치/크기/여백/색상 */
+.st-key-game_top {
+    width: 100%;
+    height: auto;
+    margin: 0 auto;
+    padding: 0px;
+    border-radius: @radius@px;
+    /* background: var(--hl-surface); */
+}
+.st-key-game_top button {
+    width: 100%;
+    height: 44px;
+    margin: 0 auto;
+}
+
+/* game_scene: 위치/크기/여백/색상 */
+.st-key-game_scene {
+    width: 100%;
+    height: auto;
+    margin: 0 auto;
+    padding: 0px;
+    border-radius: @radius@px;
+    /* background: var(--hl-surface); */
+}
+.st-key-game_scene button {
+    width: 100%;
+    height: 44px;
+    margin: 0 auto;
+}
+
+/* game_dialogue: 위치/크기/여백/색상 */
+.st-key-game_dialogue {
+    width: 100%;
+    height: auto;
+    margin: 0 auto;
+    padding: 0px;
+    border-radius: @radius@px;
+    /* background: var(--hl-surface); */
+}
+.st-key-game_dialogue button {
+    width: 100%;
+    height: 44px;
+    margin: 0 auto;
+}
+
+/* game_records: 위치/크기/여백/색상 */
+.st-key-game_records {
+    width: 100%;
+    height: auto;
+    margin: 0 auto;
+    padding: 0px;
+    border-radius: @radius@px;
+    /* background: var(--hl-surface); */
+}
+.st-key-game_records button {
+    width: 100%;
+    height: 44px;
+    margin: 0 auto;
+}
+
+/* game_input: 위치/크기/여백/색상 */
+.st-key-game_input {
+    width: 100%;
+    height: auto;
+    margin: 0 auto;
+    padding: 0px;
+    border-radius: @radius@px;
+    /* background: var(--hl-surface); */
+}
+.st-key-game_input button {
+    width: 100%;
+    height: 44px;
+    margin: 0 auto;
+}
+
+.hl-scene { height: 480px; }
+.hl-scene img { height: 96%; width: 95%; transform: translate(0px, 0px); }
+
+.st-key-game_scores [data-testid="stMetric"] { height: 80px; }
+.hl-dialog { height: 100px; padding: 20px; }
+.st-key-game_input textarea { height: 100px; }

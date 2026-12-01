@@ -182,19 +182,47 @@ else:
 
     with st.sidebar:
 
-        st.subheader("개발자 테스트 정보")
+        st.subheader("💕 관계 상태")
 
-        st.metric(
-            "현재 호감도",
-            int(round(state["affection"]))
+        # 현재 호감도
+        affection = max(
+            0,
+            min(100, int(state.get("affection", 20)))
         )
 
         st.metric(
-            "현재 신뢰도",
-            int(round(state["trust"]))
+            label="호감도",
+            value=f"{affection} / 100"
+        )
+
+        st.progress(
+            affection / 100
         )
 
         st.divider()
+
+        # 현재 신뢰도
+        trust = max(
+            0,
+            min(100, int(state.get("trust", 20)))
+        )
+
+        st.metric(
+            label="신뢰도",
+            value=f"{trust} / 100"
+        )
+
+        st.progress(
+            trust / 100
+        )
+
+        st.caption(
+            "대화에 따라 두 사람의 관계가 변화합니다."
+        )
+
+        st.divider()
+
+        st.subheader("게임 진행")
 
         st.write(
             f"현재 에피소드: {state['current_episode']}"

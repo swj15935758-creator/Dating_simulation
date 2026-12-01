@@ -1,4 +1,3 @@
-@'
 # Environment variables
 .env
 .env.*
@@ -22,4 +21,12 @@ Thumbs.db
 
 # Log files
 *.log
-'@ | Set-Content -Encoding utf8 .gitignore
+
+# Voice·Media (최지연): 녹음 원본·실험 결과·캐시·후보 음성은 올리지 않음
+.cache/
+samples/
+results/
+_to_delete/
+*.bak
+**/voice_candidates/
+greeting_ko_prev.mp3
