@@ -1,14 +1,17 @@
+from pathlib import Path
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 
 import streamlit as st
 
-from config.characters import get_character
-from core.game_manager import (
+from backend.score.test_server.config.characters import get_character
+from backend.score.test_server.core.game_manager import (
     create_game_state,
     transition_episode,
     get_ending
 )
-from core.episode_manager import start_episode
-from core.conversation_manager import process_user_turn
+from backend.score.test_server.core.episode_manager import start_episode
+from backend.score.test_server.core.conversation_manager import process_user_turn
 
 
 # ==========================================

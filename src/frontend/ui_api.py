@@ -4,6 +4,7 @@ import requests
 from dotenv import load_dotenv
 from pathlib import Path
 load_dotenv(Path(__file__).resolve().parents[1] / '.env')
+load_dotenv(Path(__file__).resolve().parents[2] / '.env')
 BASE = os.getenv('HEARTLINE_API_URL', 'http://127.0.0.1:8000').rstrip('/')
 class APIError(Exception): pass
 class Unauthorized(APIError): pass
