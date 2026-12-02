@@ -14,8 +14,6 @@ def clear_play():
     S.character=None; S.game=None; S.turn={}; S.history={}
     S['_clear_input']=True
     S.pop('start_request',None); S.pop('advance_request',None)
-    for key in ('npc_audio_id', 'npc_audio', 'refresh_game'):
-        S.pop(key, None)
 
 
 def logout():
@@ -25,7 +23,6 @@ def logout():
 def apply(g):
     S.game={**g, 'user_type':g.get('user_type'), 'user_feedback':None}
     S.turn={}
-    S.pop('refresh_game', None)
     S['_clear_input']=True
     if g['status']=='completed': go('ending')
     if g['status']!='playing': clear_play(); go('characters')
@@ -37,7 +34,6 @@ def prepare_page():
     if S.pop('_clear_input',False):
         S.pop('draft_text',None)
         S.pop(f'recording_{S.audio_version}',None)
-        S.pop(f'vad_{S.audio_version}',None)
         S.audio_version+=1
     page=S.ui['page']
     if page!='signup':

@@ -6,8 +6,8 @@ from uuid import uuid4
 from session import S, go, apply
 from ui_actions import act, call
 from css.ui00_design import T, asset, uri
-from components.common_header import header
-from components.common_scene import profile
+from components.ui00_header import header
+from components.ui06_scene import profile
 
 
 # ==========================================
@@ -38,13 +38,12 @@ def render_characters():
         )
 
     # 캐릭터 정보 조회
-    refresh = st.button("캐릭터 정보 새로고침")
-    if refresh or "characters_cache" not in S:
-        ok, chars = act(lambda: call("GET", "/characters"))
-        if not ok:
-            st.stop()
-        S.characters_cache = chars
-    chars = S.characters_cache
+    ok, chars = act(
+        lambda: call("GET", "/characters")
+    )
+
+    if not ok:
+        st.stop()
 
     combos = {
         (c["personality_type"], c["sex"]): c

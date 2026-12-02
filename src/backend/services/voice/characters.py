@@ -19,7 +19,6 @@ class Variant:
     tts_instructions: str
     portrait: str
     user_call: dict
-    self_intro_ko: str
     pitch_semitones: float = 0.0  # TTS 결과 음높이 보정(반음). 속도는 유지
 
 
@@ -37,8 +36,8 @@ def variants() -> dict[str, Variant]:
             out[v["variant_id"]] = Variant(
                 v["variant_id"], t["type_id"], v["gender"], v["name"], v["openai_voice"],
                 v.get("tts_instructions", t["tts_instructions"]),  # 버전별 말투 지시가 있으면 우선
-                v["portrait"], v["user_call"], t["self_intro_ko"],
-                float(v.get("pitch_semitones", 0)),
+                v["portrait"], v["user_call"],
+                float(v.get("pitch_semitones") or 0),
             )
     return out
 

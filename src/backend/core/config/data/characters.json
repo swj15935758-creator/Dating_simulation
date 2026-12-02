@@ -1,0 +1,80 @@
+{
+  "_meta": {
+    "desc": "캐릭터별 최종 목소리 설정(TTS 목소리·말투 지시·음높이)과 소개 문장. 성격·점수 정보는 팀 AI 코드에서 관리"
+  },
+  "types": [
+    {
+      "type_id": "TYPE_A",
+      "type_name": "차분한 공감형",
+      "tts_instructions": "Calm, warm, soft-spoken Korean in their late twenties. Gentle pace, slight smile in the voice, never exaggerated.",
+      "variants": [
+        {
+          "variant_id": "A_F",
+          "gender": "female",
+          "name": "한서윤",
+          "user_call": {
+            "early": "{nickname}님",
+            "close": "{nickname} 씨"
+          },
+          "openai_voice": "shimmer",
+          "portrait": "assets/characters/A_F/portrait.png",
+          "tts_instructions": "Calm, composed and reserved Korean speaker in their late twenties. Speak slowly and deliberately with natural short pauses between sentences. Low, steady emotional expression: sincere and polite, warmth is understated, never bubbly or exaggerated. Slightly formal first-meeting tone.",
+          "voice_note": "12/01 확정: shimmer + 안정형 말투, 음높이 보정 없음 (greeting_shimmer)",
+          "name_en": "Han Seo-yun",
+          "pitch_semitones": 0.0
+        },
+        {
+          "variant_id": "A_M",
+          "gender": "male",
+          "name": "한서준",
+          "user_call": {
+            "early": "{nickname}님",
+            "close": "{nickname} 씨"
+          },
+          "openai_voice": "cedar",
+          "portrait": "assets/characters/A_M/portrait.png",
+          "tts_instructions": "Calm, composed and reserved Korean speaker in their late twenties. Speak slowly and deliberately with natural short pauses between sentences. Low, steady emotional expression: sincere and polite, warmth is understated, never bubbly or exaggerated. Slightly formal first-meeting tone.",
+          "voice_note": "11/27 확정: cedar + 안정형 말투, 음높이 보정 없음 (greeting_cedar)",
+          "name_en": "Han Seo-jun"
+        }
+      ]
+    },
+    {
+      "type_id": "TYPE_B",
+      "type_name": "유쾌한 에너지형",
+      "tts_instructions": "Bright, energetic, playful Korean in their early thirties. Lively rhythm, laughs lightly, expressive reactions.",
+      "variants": [
+        {
+          "variant_id": "B_F",
+          "gender": "female",
+          "name": "윤아린",
+          "user_call": {
+            "early": "{nickname}님",
+            "close": "{nickname} 씨"
+          },
+          "openai_voice": "shimmer",
+          "portrait": "assets/characters/B_F/portrait.png",
+          "tts_instructions": "Sweet, soft and lovely young Korean woman in her twenties with a naturally high, clear and slightly airy voice. Gentle, warm and bright at the same time: speak with a soft smile, light breathiness and a delicate, slightly nasal sweetness. Moderately quick, bouncy little rhythm with soft upward lilts at phrase ends, playful and adorable but calm and polite, never loud, never exaggerated or cartoonish.",
+          "pitch_semitones": 2,
+          "voice_note": "11/27 확정: shimmer + sweet 말투 + 음높이 +2반음 (greeting_shimmer_sweet_p2)",
+          "name_en": "Yoon A-rin"
+        },
+        {
+          "variant_id": "B_M",
+          "gender": "male",
+          "name": "윤도현",
+          "user_call": {
+            "early": "{nickname}님",
+            "close": "{nickname} 씨"
+          },
+          "openai_voice": "cedar",
+          "portrait": "assets/characters/B_M/portrait.png",
+          "tts_instructions": "A relaxed, easygoing Korean man in his late twenties talking casually to someone he just met at a cafe. Voice: low and slightly husky, a little raspy, warm. Delivery: unhurried and laid-back, words come out effortlessly; casually tosses out playful remarks as if they don't matter, with a mischievous half-smile and a hint of holding back a laugh. Sentence endings drift and trail off a little lazily. Rhythm: mostly slow and loose, sometimes short clipped phrases for comic timing. Sound like a REAL PERSON, not an announcer or voice assistant: natural breaths, tiny hesitations, slightly uneven pacing, relaxed mouth, conversational and intimate rather than projected. Never overly bright, never theatrical, never robotic.",
+          "voice_note": "12/01 확정: cedar + 즉흥형(느긋·능청·허스키) 말투, 음높이 보정 없음 (greeting_cedar_laidback)",
+          "name_en": "Yoon Do-hyun",
+          "pitch_semitones": 0.0
+        }
+      ]
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 import streamlit as st
 from session import initialize_session, prepare_page, go
 from css.ui00_design import css
-from components.common_header import account_header
+from components.ui00_header import account_header
 from views.ui01_start import render_start
 from views.ui02_signup import render_signup
 from views.ui03_login import render_login

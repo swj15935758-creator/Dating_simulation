@@ -1,5 +1,5 @@
 """MEDIA-003~005 Perso AI 더빙 클라이언트.
-용도: 캐릭터 자기소개·엔딩 영상/음성(ko 원본)을 en/ja 등으로 '사전' 더빙. 실시간 대화에는 쓰지 않는다(지연·비용).
+용도: 한국어 원본 음성·영상을 다른 언어로 '사전' 더빙. 실시간 대화에는 쓰지 않는다(지연·비용). (캐릭터 소개 음성은 만들지 않음, 12/02)
 흐름: spaces → SAS 토큰 → Azure Blob PUT → 업로드 등록(mediaSeq) → queue → translate → progress 폴링 → download.
 API 규격 출처: https://developers.perso.ai/llms.txt (2026-11 확인)."""
 from __future__ import annotations

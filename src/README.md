@@ -1,4 +1,9 @@
-# HEARTLINE 소스
+src > backend > score > test_server  스트림 화면에서 대화시 점수 변화 test
 
-실행 및 변경 사항은 프로젝트 최상위의 `통합_적용안내.md`를 확인하세요.
-점수 서버는 메인 FastAPI로 통합되어 8765 포트의 별도 실행이 필요하지 않습니다.
+"AI 점수 시스템 사용 시 각자 실행 디렉터리에 .env 파일을 생성하고 OpenAI API 키와 모델명을 설정해 주세요.
+
+OPENAI_API_KEY=본인_API_키
+
+OPENAI_MODEL=gpt-4.1-mini
+
+pip install -r requirements.txt
