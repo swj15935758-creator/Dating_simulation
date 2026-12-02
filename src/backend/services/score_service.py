@@ -1,7 +1,7 @@
 
 import requests
 
-from config.settings import SCORE_API_URL
+from backend.core.config.settings import SCORE_API_URL
 
 
 # ==========================================

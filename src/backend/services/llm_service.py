@@ -14,9 +14,9 @@ import json
 
 from openai import OpenAI
 
-from config.settings import OPENAI_API_KEY, OPENAI_MODEL
+from backend.core.config.settings import OPENAI_API_KEY, OPENAI_MODEL
 
-from prompts.prompt_builder import (
+from backend.core.prompts.prompt_builder import (
     build_opening_messages,
     build_response_messages,
     build_analysis_messages

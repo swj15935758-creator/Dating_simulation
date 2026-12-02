@@ -1,7 +1,7 @@
 
-from services.llm_service import generate_opening_dialogue
+from backend.services.llm_service import generate_opening_dialogue
 
-from core.game_manager import (
+from backend.services.game_manager import (
     get_current_episode,
     get_previous_conversation
 )

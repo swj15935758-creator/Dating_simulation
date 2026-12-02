@@ -8,11 +8,10 @@ import joblib
 # 1. 모델 경로 설정
 # ==========================================
 
-BASE_DIR = Path(__file__).resolve().parents[5]
+BASE_DIR = Path(__file__).resolve().parents[2]
 
 MODEL_PATH = (
     BASE_DIR
-    / "src"
     / "backend"
     / "score"
     / "model"
@@ -20,7 +19,6 @@ MODEL_PATH = (
     / "saved_models"
     / "empathy_response_v2.joblib"
 )
-
 
 # ==========================================
 # 2. 공감 유형 매핑

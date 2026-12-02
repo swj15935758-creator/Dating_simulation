@@ -1,18 +1,18 @@
 
-from services.llm_service import (
+from backend.services.llm_service import (
     generate_character_response,
     analyze_conversation
 )
 
-from services.empathy_service import predict_empathy_types
-from services.score_service import predict_score
+from backend.services.empathy_service import predict_empathy_types
+from backend.services.score_service import predict_score
 
-from core.game_manager import (
+from backend.services.game_manager import (
     complete_turn,
     get_current_episode
 )
 
-from config.settings import TURNS_PER_EPISODE
+from backend.core.config.settings import TURNS_PER_EPISODE
 
 
 # ==========================================
