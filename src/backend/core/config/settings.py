@@ -3,10 +3,10 @@ import os
 from pathlib import Path
 from dotenv import load_dotenv
 
-# 테스트 서버 루트 경로
-BASE_DIR = Path(__file__).resolve().parents[1]
+# src 폴더 경로
+BASE_DIR = Path(__file__).resolve().parents[3]
 
-# 테스트 서버 내부 .env 불러오기
+# src/.env 로드
 load_dotenv(BASE_DIR / ".env")
 
 # API 설정
