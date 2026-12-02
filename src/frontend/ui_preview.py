@@ -5,15 +5,15 @@ from uuid import uuid4
 import streamlit as st
 from ui_api import APIError, Unauthorized
 
-CHARACTERS = [dict(character_id=f'{t}_{s.upper()}', personality_type=t, sex=s, name=n) for t,s,n in [('A','male','서준'),('A','female','서연'),('B','male','하준'),('B','female','하린')]]
+CHARACTERS = [dict(character_id=f'{t}_{s.upper()}', personality_type=t, sex=s, name=n) for t,s,n in [('A','male','한서준'),('A','female','한서윤'),('B','male','윤도현'),('B','female','윤아린')]]
 EP = [('처음 만나는 날','오후 3시, 종로 루프탑 카페.','안녕하세요. 오늘 만나서 반가워요.'),('조금 더 가까워지기','영화를 보고 청계천을 산책합니다.','오늘 영화는 어떠셨어요?'),('서로의 마음 확인하기','저녁, 종로 포장마차 거리.','오늘 함께한 시간은 어땠어요?')]
 
 def preview_request(method,path,token=None,payload=None,files=None,data=None,key=None,audio=False):
     p=payload or {}
     s=st.session_state
     if method=='POST' and path=='/auth/login':
-        if p.get('login_id')!='preview' or p.get('password')!='preview123':
-            raise Unauthorized('개발 모드: ID preview / PW preview123 을 사용하세요.')
+        if p.get('login_id')!='test' or p.get('password')!='test123':
+            raise Unauthorized('개발 모드: ID test / PW test123 을 사용하세요.')
         s['_preview_token']='local-preview:'+uuid4().hex
         s.setdefault('_preview_games',{})
         return {'user':{'user_id':'preview','login_id':'preview','name':'UI 테스트'},'access_token':s['_preview_token']}

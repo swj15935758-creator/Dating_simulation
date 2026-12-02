@@ -1,43 +1,164 @@
-/* ending.py 전용. 크기와 위치는 width, height, margin, padding으로 조정하세요. */
+/* =========================
+   페이지 전체 설정
+========================= */
+
 .block-container {
-    /* 페이지 전체 크기 */
     width: 1000px;
     height: auto;
     margin: 0 auto;
     box-sizing: border-box;
+
     padding-top: 48px;
     padding-left: 24px;
     padding-right: 24px;
 }
 
-/* ending_result: 위치/크기/여백/색상 */
+
+/* =========================
+   엔딩 결과 컨테이너
+========================= */
+
 .st-key-ending_result {
     width: 100%;
     height: auto;
     margin: 0 auto;
-    padding: 0px;
+    padding: 0;
     border-radius: @radius@px;
-    /* background: var(--hl-surface); */
 }
-.st-key-ending_result button {
+
+
+/* =========================
+   엔딩 타이틀
+========================= */
+
+.st-key-ending_title {
     width: 100%;
-    height: 44px;
     margin: 0 auto;
 }
 
-/* ending_buttons: 위치/크기/여백/색상 */
-.st-key-ending_buttons {
+.st-key-ending_title h1 {
+    font-size: 42px;
+    font-weight: 800;
+    color: #963C58;
+    text-align: center;
+    margin: 0 0 20px 0;
+}
+
+
+/* =========================
+   엔딩 푸티지 컨테이너
+========================= */
+
+.st-key-ending_media {
+    width: 720px;
+    height: auto;
+    margin: 0 auto;
+    padding: 0;
+}
+
+
+/* =========================
+   엔딩 푸티지
+========================= */
+
+.ending-hero {
+    position: relative;
+    width: 100%;
+    height: 405px;
+    border-radius: 18px;
+    overflow: hidden;
+    margin: 0 auto;
+}
+
+.ending-hero img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+}
+
+
+.ending-description {
+    width: 100%;
+    text-align: center;
+    margin: 0 auto;
+    padding: 8px 0 24px 0;
+}
+
+
+/* 엔딩 관계명 */
+
+.ending-label {
+    width: 100%;
+
+    font-size: 16px;
+    font-weight: 500;
+    letter-spacing: 4px;
+    color: #963C58;
+
+    text-align: center;
+    margin: 0 0 12px 0;
+}
+
+
+/* 엔딩 설명 문구 */
+
+.ending-subtitle {
+    width: 100%;
+
+    font-size: 24px;
+    font-weight: 600;
+    line-height: 1.6;
+    color: #402C35;
+
+    text-align: center;
+    margin: 0;
+}
+
+
+/* =========================
+   최종 점수
+========================= */
+
+.st-key-ending_scores {
     width: 100%;
     height: auto;
     margin: 0 auto;
-    padding: 0px;
-    border-radius: @radius@px;
-    /* background: var(--hl-surface); */
-}
-.st-key-ending_buttons button {
-    width: 100%;
-    height: 44px;
-    margin: 0 auto;
+    padding: 0;
 }
 
-.st-key-ending_media { width: 720px; margin: auto; }
+
+/* =========================
+   하단 버튼 컨테이너
+========================= */
+
+.st-key-ending_buttons {
+    width: 380px;
+    height: auto;
+    margin: 24px auto 0 auto;
+    padding: 0;
+}
+
+
+/* 버튼 정렬 */
+
+.st-key-ending_buttons .stButton {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+}
+
+
+/* 개별 버튼 디자인 */
+
+.st-key-ending_buttons .stButton button {
+    width: 180px !important;
+    height: 48px;
+
+    font-size: 16px;
+    font-weight: 600;
+
+    border-radius: 16px;
+    margin: 0 auto;
+}

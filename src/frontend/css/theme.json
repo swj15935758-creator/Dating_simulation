@@ -13,24 +13,30 @@
   "backgrounds": {
     "1": "assets/backgrounds/07_EP.1_cafe.png",
     "2": "assets/backgrounds/07_EP.2_park.png",
-    "3": "assets/backgrounds/07_EP.3_phoca1.png"
+    "3": "assets/backgrounds/07_EP.3_phoca2.png"
   },
   "characters": {
-    "A_MALE": "assets/characters/game/A_MALE_default.png",
-    "A_FEMALE": "assets/characters/game/A_FEMALE_default.png",
-    "B_MALE": "assets/characters/game/B_MALE_default.png",
-    "B_FEMALE": "assets/characters/game/B_FEMALE_default.png"
+    "A_MALE": "assets/characters/game/ui07_A_MALE_default.png",
+    "A_FEMALE": "assets/characters/game/ui07_A_FEMALE_default.png",
+    "B_MALE": "assets/characters/game/ui07_B_MALE_default.png",
+    "B_FEMALE": "assets/characters/game/ui07_B_FEMALE_default.png"
+  },
+  "profiles": {
+    "A_MALE": "assets/characters/profiles/ui06_A_MALE.png",
+    "A_FEMALE": "assets/characters/profiles/ui06_A_FEMALE.png",
+    "B_MALE": "assets/characters/profiles/ui06_B_MALE.png",
+    "B_FEMALE": "assets/characters/profiles/ui06_B_FEMALE.png"
   },
   "endings": {
-    "연인 엔딩": "assets/ui09_endings/lovers.jpg",
-    "썸 엔딩": "assets/ui09_endings/romance.jpg",
-    "친구 엔딩": "assets/ui09_endings/friends.jpg",
-    "남남 엔딩": "assets/ui09_endings/strangers.jpg"
+    "연인 엔딩": "assets/ui09_endings/ui08_ending_lovers_01.png",
+    "썸 엔딩": "assets/ui09_endings/ui08_ending_romance_01.png",
+    "친구 엔딩": "assets/ui09_endings/ui08_ending_friends_01.png",
+    "남남 엔딩": "assets/ui09_endings/ui08_ending_strangers_01.png"
   },
   "bgm": {
-    "1": "assets/bgm/ep1.mp3",
-    "2": "assets/bgm/ep2.mp3",
-    "3": "assets/bgm/ep3.mp3"
+    "1": "assets/bgm/07_cafe_BGM_01.wav",
+    "2": "assets/bgm/ep2.wav",
+    "3": "assets/bgm/ep3.wav"
   },
   "voices": {
     "A_MALE": "cedar",
@@ -65,11 +71,6 @@
       5,
       1
     ]
-  },
-  "profiles": {
-    "A_MALE": "assets/characters/profiles/ui06_A_MALE.png",
-    "A_FEMALE": "assets/characters/profiles/ui06_A_FEMALE.png",
-    "B_MALE": "assets/characters/profiles/ui06_B_MALE.png",
-    "B_FEMALE": "assets/characters/profiles/ui06_B_FEMALE.png"
   }
+
 }

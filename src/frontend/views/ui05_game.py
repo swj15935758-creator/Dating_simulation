@@ -1,3 +1,4 @@
+import os
 import streamlit as st
 from uuid import uuid4
 from session import S, go, apply, clear_play
@@ -19,8 +20,100 @@ def render_game():
             scores(g)
         with st.container(key='game_progress'):
             st.progress((g['current_turn']-(n-1)*5)/5)
-    with st.container(key="game_scene"):
-        scene(T['backgrounds'][str(n)],portrait(ckey),label=g['character_name']); st.caption(g['scene_description']); bgm(n)
+    with (st.container(key="game_scene")):
+
+        # 현재 호감도
+        affection = g["affection"]
+
+        # # 미리보기 모드 전용 테스트
+        # if os.getenv("UI_PREVIEW_MODE") == "1":
+        #     affection = st.slider(
+        #         "표정 변경 테스트",
+        #         min_value=0,
+        #         max_value=100,
+        #         value=int(affection),
+        #         key="test_affection"
+        #     )
+
+        # 표정 변경 조건
+        if affection >= 70:
+            emotion = "like"
+
+        elif affection <= 19:
+            emotion = "dislike"
+
+        else:
+            emotion = "default"
+        # 게임 배경 및 캐릭터 이미지 출력
+        scene(
+            T["backgrounds"][str(n)],
+            portrait(ckey, emotion=emotion),
+            label=g["character_name"]
+        )
+
+
+        # # 개발용 화면 이동
+        # if os.getenv("UI_PREVIEW_MODE") == "1":
+        #
+        #     with st.sidebar:
+        #
+        #         st.subheader("UI 개발 테스트")
+        #
+        #         target = st.selectbox(
+        #             "이동할 화면",
+        #             [
+        #                 "EP1 게임 플레이",
+        #                 "EP1 완료 화면",
+        #                 "EP2 게임 플레이",
+        #                 "EP2 완료 화면",
+        #                 "EP3 게임 플레이",
+        #                 "연인 엔딩",
+        #                 "썸 엔딩",
+        #                 "친구 엔딩",
+        #                 "남남 엔딩"
+        #             ],
+        #             key="preview_target"
+        #         )
+        #
+        #         targets = {
+        #             "EP1 게임 플레이": (1, 0, None, 20),
+        #             "EP1 완료 화면": (1, 5, None, 45),
+        #             "EP2 게임 플레이": (2, 5, None, 45),
+        #             "EP2 완료 화면": (2, 10, None, 70),
+        #             "EP3 게임 플레이": (3, 10, None, 70),
+        #             "연인 엔딩": (3, 15, "연인 엔딩", 95),
+        #             "썸 엔딩": (3, 15, "썸 엔딩", 85),
+        #             "친구 엔딩": (3, 15, "친구 엔딩", 75),
+        #             "남남 엔딩": (3, 15, "남남 엔딩", 50)
+        #         }
+        #
+        #         if st.button(
+        #                 "선택한 화면으로 이동",
+        #                 key="preview_jump"
+        #         ):
+        #             from ui_preview import scene as preview_scene
+        #
+        #             episode, turn, ending, score = targets[target]
+        #
+        #             game = S["_preview_games"][g["game_id"]]
+        #
+        #             game.update({
+        #                 "current_episode": episode,
+        #                 "current_turn": turn,
+        #                 "affection": score,
+        #                 "trust": score,
+        #                 "status": "completed" if ending else "playing",
+        #                 "ending_type": ending,
+        #                 "turns": [],
+        #                 "user_type": None,
+        #                 "user_feedback": None
+        #             })
+
+
+                    # preview_scene(game)
+                    # S.pop("test_affection", None)
+                    # apply(game)
+        st.caption(g['scene_description']); bgm(n)
     rows=g['turns']; current=[r for r in rows if (r['turn_number']-1)//5+1==n]
     reply=current[-1]['ai_response'] if current else g.get('opening_dialogue')
     if not isinstance(reply,str) or not reply.strip():

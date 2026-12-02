@@ -2,8 +2,15 @@ import streamlit as st
 from css.ui00_design import T, asset
 
 def bgm(key):
-    p=asset(T['bgm'].get(str(key)))
-    if p and p.is_file(): st.audio(str(p))
+    p = asset(T["bgm"].get(str(key)))
+
+    if p and p.is_file():
+        with st.container(key="game_bgm"):
+            st.audio(
+                str(p),
+                autoplay=True,
+                loop=True
+            )
 
 
 

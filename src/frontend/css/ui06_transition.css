@@ -57,3 +57,45 @@
 
 .hl-scene { height: 380px; }
 .hl-scene img { height: 96%; width: 95%; transform: translate(0px, 0px); }
+
+/* 에피소드 전환 배경 이미지 */
+.transition-hero {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    border-radius: 28px;
+    margin: 12px 0 10px 0;
+}
+
+/* 이미지 */
+.transition-hero img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+/* 어두운 오버레이 */
+.transition-hero-dim {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.18);
+}
+
+/* 가운데 흰 글씨 */
+.transition-hero-text {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+
+    width: 80%;
+    text-align: center;
+
+    color: #ffffff;
+    font-size: 34px;
+    font-weight: 700;
+    line-height: 1.5;
+
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+    z-index: 2;
+}

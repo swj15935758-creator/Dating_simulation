@@ -91,3 +91,7 @@
 .st-key-game_scores [data-testid="stMetric"] { height: 80px; }
 .hl-dialog { height: 100px; padding: 20px; }
 .st-key-game_input textarea { height: 100px; }
+/* 배경음악 플레이어 숨기기 */
+.st-key-game_bgm {
+    display: none !important;
+}
