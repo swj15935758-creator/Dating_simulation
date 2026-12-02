@@ -89,12 +89,54 @@ class Database:
         return self.query(connection, 'get/get_turn_by_number.sql', (game_id, user_id, turn_number))
 
     def insert_game_turn(self, connection, game_id, user_id, personality_type, turn_number, utterance, result):
-        keys = ('ai_response', 'conversation_context', 'preference_match', 'dislike_match',
-                'empathy', 'interest', 'sincerity', 'context_match', 'repetition_count',
-                'previous_affection', 'previous_trust', 'current_affection', 'current_trust')
-        return self.query(connection, 'insert/insert_game_turn.sql',
-                          (game_id, user_id, personality_type, turn_number, utterance,
-                           *(result[key] for key in keys)))
+        keys = (
+            # 대화 기록
+            'ai_response',
+            'conversation_context',
+
+            # LLM 분석값 (6개)
+            'preference_match',
+            'dislike_match',
+            'empathy',
+            'interest',
+            'sincerity',
+            'context_match',
+
+            # AI Hub 공감 유형 분석값
+            'empathy_agreement',
+            'empathy_comfort',
+            'empathy_encouragement',
+            'empathy_advice',
+
+            # Python 분석값
+            'repetition_count',
+
+            # 이전 점수
+            'previous_affection',
+            'previous_trust',
+
+            # XGBoost 원본 예측 변화량
+            'affection_change',
+            'trust_change',
+
+            # 최종 반영 점수
+            'current_affection',
+            'current_trust'
+        )
+
+        return self.query(
+            connection,
+            'insert/insert_game_turn.sql',
+            (
+                game_id,
+                user_id,
+                personality_type,
+                turn_number,
+                utterance,
+                *(result[key] for key in keys)
+            )
+        )
+
 
     def update_game_turn(self, connection, game_id, user_id, turn_number):
         return self.query(connection, 'update/update_game_turn.sql', (game_id, user_id, turn_number))

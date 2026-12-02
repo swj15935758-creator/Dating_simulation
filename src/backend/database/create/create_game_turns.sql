@@ -9,28 +9,42 @@ CREATE TABLE game_turns (
         REFERENCES game_sessions(game_id) ON DELETE CASCADE,
                                            -- 게임 ID (게임 삭제 시 함께 삭제)
 
-    personality_type VARCHAR(10) NOT NULL,  -- 캐릭터 성격 유형 (A/B)
+    personality_type VARCHAR(10) NOT NULL, -- 캐릭터 성격 유형 (A/B)
     turn_number SMALLINT NOT NULL,         -- 현재 대화 턴 번호 (1~15)
 
     -- 대화 기록
     user_utterance VARCHAR(200) NOT NULL,   -- 사용자 발화
-    ai_response VARCHAR(300) NOT NULL,     -- AI 캐릭터 응답
-    conversation_context TEXT NOT NULL,    -- 전체 대화 문맥
+    ai_response VARCHAR(300) NOT NULL,      -- AI 캐릭터 응답
+    conversation_context TEXT NOT NULL,     -- 전체 대화 문맥
 
-    -- AI 분석 및 머신러닝 입력값
+    -- LLM 분석 및 머신러닝 입력값 (6개)
     preference_match DOUBLE PRECISION NOT NULL, -- 선호 일치도
     dislike_match DOUBLE PRECISION NOT NULL,    -- 비선호 일치도
     empathy DOUBLE PRECISION NOT NULL,          -- 공감도
     interest DOUBLE PRECISION NOT NULL,         -- 관심도
     sincerity DOUBLE PRECISION NOT NULL,        -- 진정성
     context_match DOUBLE PRECISION NOT NULL,    -- 문맥 적합도
-    repetition_count SMALLINT NOT NULL,          -- 반복 행동 횟수
 
-    -- 점수 변화 기록
-    previous_affection SMALLINT NOT NULL,  -- 이전 호감도
-    previous_trust SMALLINT NOT NULL,      -- 이전 신뢰도
-    current_affection SMALLINT NOT NULL,   -- 현재 호감도
-    current_trust SMALLINT NOT NULL,       -- 현재 신뢰도
+    -- AI Hub 공감 유형 분석값 (4개)
+    empathy_agreement DOUBLE PRECISION NOT NULL,     -- 동조 점수
+    empathy_comfort DOUBLE PRECISION NOT NULL,       -- 위로 점수
+    empathy_encouragement DOUBLE PRECISION NOT NULL, -- 격려 점수
+    empathy_advice DOUBLE PRECISION NOT NULL,        -- 조언 점수
+
+    -- Python 분석값 (1개)
+    repetition_count SMALLINT NOT NULL, -- 반복 행동 횟수
+
+    -- 이전 점수 (2개)
+    previous_affection SMALLINT NOT NULL, -- 이전 호감도
+    previous_trust SMALLINT NOT NULL,     -- 이전 신뢰도
+
+    -- XGBoost 원본 예측 변화량 (2개)
+    affection_change DOUBLE PRECISION NOT NULL, -- 호감도 예측 변화량
+    trust_change DOUBLE PRECISION NOT NULL,     -- 신뢰도 예측 변화량
+
+    -- 최종 반영 점수 (2개)
+    current_affection SMALLINT NOT NULL, -- 현재 호감도
+    current_trust SMALLINT NOT NULL,     -- 현재 신뢰도
 
     -- 동일 게임의 턴 번호 중복 방지
     UNIQUE (game_id, turn_number),
@@ -51,13 +65,19 @@ CREATE TABLE game_turns (
         AND ai_response = btrim(ai_response)
         AND ai_response ~ '[^[:space:]]'),
 
-    -- AI 분석값 범위 제한 (0~1)
+    -- LLM 분석값 범위 제한 (0~1)
     CHECK (preference_match BETWEEN 0 AND 1
         AND dislike_match BETWEEN 0 AND 1
         AND empathy BETWEEN 0 AND 1
         AND interest BETWEEN 0 AND 1
         AND sincerity BETWEEN 0 AND 1
         AND context_match BETWEEN 0 AND 1),
+
+    -- AI Hub 공감 유형 분석값 범위 제한 (0~1)
+    CHECK (empathy_agreement BETWEEN 0 AND 1
+        AND empathy_comfort BETWEEN 0 AND 1
+        AND empathy_encouragement BETWEEN 0 AND 1
+        AND empathy_advice BETWEEN 0 AND 1),
 
     -- 반복 행동 횟수 제한 (0~3)
     CHECK (repetition_count BETWEEN 0 AND 3),

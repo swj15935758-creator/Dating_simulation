@@ -3,7 +3,9 @@
 -- 파라미터 순서: game_id, user_id, personality_type, turn_number,
 -- user_utterance, ai_response, conversation_context,
 -- preference_match, dislike_match, empathy, interest, sincerity, context_match,
--- repetition_count, previous_affection, previous_trust, current_affection, current_trust
+-- empathy_agreement, empathy_comfort, empathy_encouragement, empathy_advice,
+-- repetition_count, previous_affection, previous_trust,
+-- affection_change, trust_change, current_affection, current_trust
 -- 이전 점수·유형·턴은 외부 모델 계산에 사용한 스냅샷 값 전달
 -- 게임 행 잠금 후 동일 트랜잭션에서 실행; 0행 반환/오류 시 ROLLBACK
 
@@ -12,30 +14,60 @@ WITH input AS (
            %s::text AS personality_type, %s::smallint AS turn_number,
            %s::text AS user_utterance, %s::text AS ai_response,
            %s::text AS conversation_context,
+
+           -- LLM 분석값
            %s::double precision AS preference_match,
            %s::double precision AS dislike_match,
            %s::double precision AS empathy,
            %s::double precision AS interest,
            %s::double precision AS sincerity,
            %s::double precision AS context_match,
+
+           -- AI Hub 공감 유형 분석값
+           %s::double precision AS empathy_agreement,
+           %s::double precision AS empathy_comfort,
+           %s::double precision AS empathy_encouragement,
+           %s::double precision AS empathy_advice,
+
+           -- Python 분석값
            %s::smallint AS repetition_count,
-           %s::smallint AS previous_affection, %s::smallint AS previous_trust,
-           %s::smallint AS current_affection, %s::smallint AS current_trust
+
+           -- 이전 점수
+           %s::smallint AS previous_affection,
+           %s::smallint AS previous_trust,
+
+           -- XGBoost 원본 예측 변화량
+           %s::double precision AS affection_change,
+           %s::double precision AS trust_change,
+
+           -- 최종 반영 점수
+           %s::smallint AS current_affection,
+           %s::smallint AS current_trust
 )
 
 INSERT INTO game_turns (
     game_id, personality_type, turn_number,
     user_utterance, ai_response, conversation_context,
-    preference_match, dislike_match, empathy, interest, sincerity, context_match,
-    repetition_count, previous_affection, previous_trust,
+    preference_match, dislike_match, empathy,
+    interest, sincerity, context_match,
+    empathy_agreement, empathy_comfort,
+    empathy_encouragement, empathy_advice,
+    repetition_count,
+    previous_affection, previous_trust,
+    affection_change, trust_change,
     current_affection, current_trust
 )
 
 SELECT gs.game_id, c.personality_type, i.turn_number,
        i.user_utterance, i.ai_response, i.conversation_context,
-       i.preference_match, i.dislike_match, i.empathy, i.interest,
-       i.sincerity, i.context_match, i.repetition_count,
-       i.previous_affection, i.previous_trust, i.current_affection, i.current_trust
+       i.preference_match, i.dislike_match, i.empathy,
+       i.interest, i.sincerity, i.context_match,
+       i.empathy_agreement, i.empathy_comfort,
+       i.empathy_encouragement, i.empathy_advice,
+       i.repetition_count,
+       i.previous_affection, i.previous_trust,
+       i.affection_change, i.trust_change,
+       i.current_affection, i.current_trust
 
 FROM input AS i
 
