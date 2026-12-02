@@ -7,8 +7,8 @@ import re
 from dataclasses import dataclass, field
 
 from backend.services.voice import audio_check
-from backend.core.voice_config import VoiceSettings, settings as default_settings
-from backend.core.voice_errors import VoiceMediaError
+from backend.core.config.voice_config import VoiceSettings, settings as default_settings
+from backend.core.config.voice_errors import VoiceMediaError
 from backend.integrations.voice.retry import call_with_retry
 
 # 무음/잡음에서 Whisper가 지어내는 대표 문구(실측하며 추가)
@@ -41,7 +41,7 @@ def domain_keywords(lang: str) -> list[str]:
     def _load(cfg_dir: str) -> dict:
         from pathlib import Path
         return json.loads((Path(cfg_dir) / "keyword_synonyms.json").read_text(encoding="utf-8"))
-    from backend.core.voice_config import settings
+    from backend.core.config.voice_config import settings
     syn = _load(str(settings.data_dir))
     words = [w for c, vals in syn.items() if not c.startswith("_") for v in vals.values() for w in v.get(lang, [])]
     return list(dict.fromkeys(words + character_names(lang)))

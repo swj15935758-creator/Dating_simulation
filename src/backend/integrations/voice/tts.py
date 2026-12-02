@@ -11,7 +11,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from backend.services.voice.characters import get_variant
-from backend.core.voice_config import VoiceSettings, settings as default_settings
+from backend.core.config.voice_config import VoiceSettings, settings as default_settings
 from backend.integrations.voice.retry import call_with_retry
 
 MAX_TTS_CHARS = 400  # 비용·지연 상한. 초과 시 문장 단위로 잘라 앞부분만 합성
