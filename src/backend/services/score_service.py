@@ -132,7 +132,7 @@ def predict_score(
     features: dict
 ) -> dict:
     """
-    XGBoost 서버에 13개 분석 특성을 전달하고
+    통합 서버의 XGBoost 모델에 13개 분석 특성을 전달하고
     호감도와 신뢰도 변화량을 받아온다.
 
     personality_type: 캐릭터 성격 유형 A 또는 B
@@ -148,102 +148,20 @@ def predict_score(
     # 13개 특성 검증
     validated_features = validate_features(features)
 
-    # 서버 요청 데이터 구성
-    request_data = {
+    # 같은 FastAPI 프로세스에서 기존 모델을 직접 호출한다.
+    from backend.score import score_server
+    if not score_server.MODELS:
+        score_server.load_models()
+    result = score_server.predict_score(personality_type, validated_features)
+    raw_a = result["raw_affection_change"]
+    raw_t = result["raw_trust_change"]
+    return {
         "personality_type": personality_type,
-        "features": validated_features
+        "raw_affection_change": raw_a,
+        "raw_trust_change": raw_t,
+        "affection_change": round_score(result["affection_change"]),
+        "trust_change": round_score(result["trust_change"]),
     }
-
-    try:
-
-        # XGBoost 서버에 점수 예측 요청
-        response = requests.post(
-            SCORE_API_ENDPOINT,
-            json=request_data,
-            timeout=SCORE_API_TIMEOUT
-        )
-
-        # HTTP 오류 확인
-        response.raise_for_status()
-
-        # 서버 응답 JSON 변환
-        result = response.json()
-
-        if not isinstance(result, dict):
-            raise ValueError(
-                "점수 서버 응답 형식이 올바르지 않습니다."
-            )
-
-        # 예측 결과 확인
-        if "affection_change" not in result:
-            raise ValueError(
-                "호감도 변화량이 응답에 없습니다."
-            )
-
-        if "trust_change" not in result:
-            raise ValueError(
-                "신뢰도 변화량이 응답에 없습니다."
-            )
-
-        # 원본 예측값 확인
-        raw_affection_change = float(
-            result["affection_change"]
-        )
-
-        raw_trust_change = float(
-            result["trust_change"]
-        )
-
-        # 반올림 및 -10~+10 제한
-        affection_change = round_score(
-            raw_affection_change
-        )
-
-        trust_change = round_score(
-            raw_trust_change
-        )
-
-        # 예측 결과 로그
-        print("\n========== SCORE PREDICTION ==========")
-
-        print("캐릭터 유형:", personality_type)
-
-        print("입력 특성 개수:", len(validated_features))
-
-        print("호감도 원본 예측:", raw_affection_change)
-        print("신뢰도 원본 예측:", raw_trust_change)
-
-        print("호감도 최종 변화량:", affection_change)
-        print("신뢰도 최종 변화량:", trust_change)
-
-        print("======================================\n")
-
-        return {
-            "personality_type": personality_type,
-            "affection_change": affection_change,
-            "trust_change": trust_change
-        }
-
-    except requests.exceptions.ConnectionError:
-        raise RuntimeError(
-            "XGBoost 점수 서버에 연결할 수 없습니다. "
-            "score_server_xgboost.py가 실행 중인지 확인하세요."
-        )
-
-    except requests.exceptions.Timeout:
-        raise RuntimeError(
-            "XGBoost 점수 서버 응답 시간이 초과되었습니다."
-        )
-
-    except requests.exceptions.HTTPError as e:
-        raise RuntimeError(
-            f"XGBoost 점수 서버 요청 오류: {e}"
-        )
-
-    except (KeyError, TypeError, ValueError) as e:
-        raise RuntimeError(
-            f"점수 예측 결과를 처리할 수 없습니다: {e}"
-        )
 
 
 # ==========================================
@@ -255,18 +173,5 @@ def check_score_server() -> bool:
     XGBoost 서버가 정상적으로 실행 중인지 확인한다.
     """
 
-    try:
-
-        response = requests.get(
-            SCORE_HEALTH_ENDPOINT,
-            timeout=SCORE_API_TIMEOUT
-        )
-
-        response.raise_for_status()
-
-        result = response.json()
-
-        return result.get("status") == "ok"
-
-    except requests.exceptions.RequestException:
-        return False
+    from backend.score import score_server
+    return sum(len(v) for v in score_server.MODELS.values()) == 4

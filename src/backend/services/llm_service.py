@@ -12,7 +12,6 @@
 
 import json
 
-from openai import OpenAI
 
 from backend.core.config.settings import OPENAI_API_KEY, OPENAI_MODEL
 
@@ -27,12 +26,7 @@ from backend.core.prompts.prompt_builder import (
 # OpenAI 클라이언트 생성
 # ==========================================
 
-if not OPENAI_API_KEY:
-    raise ValueError(
-        ".env에 OPENAI_API_KEY 또는 AI_API_KEY를 설정해 주세요."
-    )
-
-client = OpenAI(api_key=OPENAI_API_KEY)
+client = None
 
 
 # ==========================================
@@ -40,6 +34,12 @@ client = OpenAI(api_key=OPENAI_API_KEY)
 # ==========================================
 
 def call_gpt_json(messages: list) -> dict:
+    global client
+    if client is None:
+        if not OPENAI_API_KEY:
+            raise RuntimeError("OPENAI_API_KEY 또는 AI_API_KEY 설정 필요")
+        from openai import OpenAI
+        client = OpenAI(api_key=OPENAI_API_KEY, timeout=40, max_retries=1)
     try:
         response = client.chat.completions.create(
             model=OPENAI_MODEL,
@@ -86,7 +86,7 @@ def validate_reply(result: dict) -> str:
     if not reply.strip():
         raise ValueError("GPT가 빈 대사를 반환했습니다.")
 
-    return reply.strip()
+    return reply.strip()[:300].rstrip()
 
 
 # ==========================================

@@ -27,7 +27,7 @@ def _env(name: str, default: str = "") -> str:
 @dataclass(frozen=True)
 class VoiceSettings:
     # provider: "openai" = 실 API, "mock" = 키 없이 개발·테스트
-    provider: str = field(default_factory=lambda: _env("VOICE_PROVIDER", "mock"))
+    provider: str = field(default_factory=lambda: _env("VOICE_PROVIDER", "openai"))
     openai_api_key: str = field(default_factory=lambda: _env("OPENAI_API_KEY") or _env("AI_API_KEY"))
     stt_model: str = field(default_factory=lambda: _env("STT_MODEL", "gpt-transcribe"))
     tts_model: str = field(default_factory=lambda: _env("TTS_MODEL", "gpt-4o-mini-tts"))
@@ -61,7 +61,7 @@ class VoiceSettings:
 
     @property
     def use_mock(self) -> bool:
-        return self.provider == "mock" or not self.openai_api_key
+        return self.provider == "mock"
 
 
 settings = VoiceSettings()

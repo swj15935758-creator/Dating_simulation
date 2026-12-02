@@ -14,7 +14,9 @@ def conversation_audio_and_input(g, current):
     if current and st.button('NPC 음성 재생'):
         ok,audio=act(lambda:call('POST',gamepath(g)+'/tts',payload={'turn_number':current[-1]['turn_number']},audio=True))
         if ok: S.turn['tts']=audio
-    if S.turn.get('tts'): st.audio(S.turn['tts'],format='audio/mpeg')
+    if S.turn.get('tts'):
+        raw = S.turn['tts']
+        st.audio(raw, format='audio/wav' if raw[:4] == b'RIFF' else 'audio/mpeg')
     pending=S.turn.get('pending')
     if not pending:
         mode=st.radio('입력 방식',['voice','text'],format_func=lambda x:'음성' if x=='voice' else '텍스트',horizontal=True)
