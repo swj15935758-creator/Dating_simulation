@@ -21,9 +21,11 @@ from openai import OpenAI
 # =========================================================
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-PROJECT_ROOT = Path(__file__).resolve().parents[6]
 
-ENV_FILE = BASE_DIR / ".env"
+PROJECT_ROOT = Path(__file__).resolve().parents[3]
+SRC_DIR = PROJECT_ROOT / "src"
+
+ENV_FILE = SRC_DIR / ".env"
 DATA_DIR = BASE_DIR / "data"
 
 OUTPUT_FILE = DATA_DIR / "llm_generated_data.csv"
@@ -31,8 +33,8 @@ TEMP_FILE = DATA_DIR / "llm_generated_data.tmp"
 
 DATA_DIR.mkdir(parents=True, exist_ok=True)
 
-if str(PROJECT_ROOT) not in sys.path:
-    sys.path.insert(0, str(PROJECT_ROOT))
+if str(SRC_DIR) not in sys.path:
+    sys.path.insert(0, str(SRC_DIR))
 
 
 # AI Hub 공감 유형 분석기
