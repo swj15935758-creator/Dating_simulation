@@ -32,7 +32,7 @@ def apply(g):
 
 def prepare_page():
     if S.pop('_clear_input',False):
-        S.pop('draft_text',None)
+        S['draft_text'] = ''
         S.pop(f'recording_{S.audio_version}',None)
         S.audio_version+=1
     page=S.ui['page']

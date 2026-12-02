@@ -13,14 +13,18 @@ from components.ui07_audio import bgm, conversation_audio_and_input
 
 
 def render_game():
-    g,n,ckey=load_game('play')
+    g, n, ckey = load_game('play')
+
     with st.container(key="game_top"):
         header(f"EP{n} · {g['episode_name']}")
+
         with st.container(key='game_scores'):
             scores(g)
+
         with st.container(key='game_progress'):
-            st.progress((g['current_turn']-(n-1)*5)/5)
-    with (st.container(key="game_scene")):
+            st.progress((g['current_turn'] - (n - 1) * 5) / 5)
+
+    with st.container(key="game_scene"):
 
         # 현재 호감도
         affection = g["affection"]
@@ -44,13 +48,13 @@ def render_game():
 
         else:
             emotion = "default"
+
         # 게임 배경 및 캐릭터 이미지 출력
         scene(
             T["backgrounds"][str(n)],
             portrait(ckey, emotion=emotion),
             label=g["character_name"]
         )
-
 
         # # 개발용 화면 이동
         # if os.getenv("UI_PREVIEW_MODE") == "1":
@@ -108,29 +112,114 @@ def render_game():
         #                 "user_type": None,
         #                 "user_feedback": None
         #             })
+        #
+        #             preview_scene(game)
+        #             S.pop("test_affection", None)
+        #             apply(game)
 
+        st.caption(g['scene_description'])
+        bgm(n)
 
-                    # preview_scene(game)
-                    # S.pop("test_affection", None)
-                    # apply(game)
-        st.caption(g['scene_description']); bgm(n)
-    rows=g['turns']; current=[r for r in rows if (r['turn_number']-1)//5+1==n]
-    reply=current[-1]['ai_response'] if current else g.get('opening_dialogue')
-    if not isinstance(reply,str) or not reply.strip():
-        st.warning('오프닝 대사를 생성하지 못했습니다. 대화 시작 전 다시 시도해 주세요.')
+    # 현재 에피소드 대화 조회
+    rows = g['turns']
+
+    current = [
+        r for r in rows
+        if (r['turn_number'] - 1) // 5 + 1 == n
+    ]
+
+    # 최근 AI 응답 또는 오프닝 대사
+    reply = (
+        current[-1]['ai_response']
+        if current
+        else g.get('opening_dialogue')
+    )
+
+    # 오프닝 대사 생성 실패 처리
+    if not isinstance(reply, str) or not reply.strip():
+
+        st.warning(
+            '오프닝 대사를 생성하지 못했습니다. '
+            '대화 시작 전 다시 시도해 주세요.'
+        )
+
         if st.button('오프닝 재시도'):
-            ok_open,_=act(lambda:call('POST',gamepath(g)+'/opening',payload={'expected_episode':n},key=f"{g['game_id']}:opening:{n}"))
-            if ok_open: st.rerun()
+            ok_open, _ = act(
+                lambda: call(
+                    'POST',
+                    gamepath(g) + '/opening',
+                    payload={'expected_episode': n},
+                    key=f"{g['game_id']}:opening:{n}"
+                )
+            )
+
+            if ok_open:
+                st.rerun()
+
         st.stop()
+
+    # 캐릭터 대사 출력
     with st.container(key="game_dialogue"):
-        dialog(g['character_name'],reply)
+        dialog(g['character_name'], reply)
+
+    # 이전 대화 출력
     with st.container(key="game_records"):
-        with st.expander('이전 대화'): records(rows)
-    if st.button('플레이 이력'): S.turn.pop('tts',None); S.history={'return':'play'}; go('history')
+        with st.expander('이전 대화'):
+            records(rows)
+
+    # 플레이 이력 이동
+    if st.button('플레이 이력'):
+        S.turn.pop('tts', None)
+        S.history = {'return': 'play'}
+        go('history')
+
+    # ==========================================
+    # 사용자 입력 및 대화 전송
+    # ==========================================
     with st.container(key="game_input"):
-        text, pending = conversation_audio_and_input(g, current)
-        if len(text.strip())>200: st.error('대화는 200자 이하로 입력해 주세요.')
-        if st.button('재시도' if pending else '확인 / 전송',type='primary',disabled=not 1<=len(text.strip())<=200,use_container_width=True):
-            if not pending: pending={'user_utterance':text.strip(),'expected_turn':g['current_turn']+1,'request_id':str(uuid4())}; S.turn['pending']=pending
-            ok,new=act(lambda:call('POST',gamepath(g)+'/turns',payload=pending,key=pending['request_id']))
-            if ok: apply(new)
+
+        # 입력값, 이전 요청, 전송 버튼 상태 가져오기
+        text, pending, submitted = conversation_audio_and_input(
+            g,
+            current
+        )
+
+        # 확인 / 전송 또는 재시도 버튼 클릭
+        if submitted:
+
+            text = text.strip()
+
+            # 입력값 검증
+            if not 1 <= len(text) <= 200:
+
+                st.error(
+                    '대화는 1자 이상 200자 이하로 입력해 주세요.'
+                )
+
+            else:
+
+                # 신규 대화 요청 생성
+                if not pending:
+
+                    pending = {
+                        'user_utterance': text,
+                        'expected_turn': g['current_turn'] + 1,
+                        'request_id': str(uuid4())
+                    }
+
+                    # 요청 실패 시 동일 요청으로 재시도
+                    S.turn['pending'] = pending
+
+                # FastAPI 대화 처리 요청
+                ok, new = act(
+                    lambda: call(
+                        'POST',
+                        gamepath(g) + '/turns',
+                        payload=pending,
+                        key=pending['request_id']
+                    )
+                )
+
+                # 전송 성공 시 게임 상태 반영 및 화면 갱신
+                if ok:
+                    apply(new)

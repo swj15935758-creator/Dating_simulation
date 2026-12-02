@@ -34,7 +34,27 @@ def conversation_audio_and_input(g, current):
                 ok,r=act(lambda:call('POST','/speech/transcribe',files={'file':('recording.wav',audio.getvalue(),'audio/wav')},data={'language':g.get('language','ko')}))
                 if ok: S.draft_text=r['text']
             if b.button('취소 / 다시 녹음'): S['_clear_input']=True; st.rerun()
-        text=st.text_area('입력 내용 확인 및 수정',key='draft_text')
-    else:
-        text=pending['user_utterance']; st.write(text); st.warning('미확정 요청이 있습니다. 동일 요청을 재시도합니다.')
-    return text, pending
+            with st.form("conversation_form", clear_on_submit=False):
+                text = st.text_area(
+                    '입력 내용 확인 및 수정',
+                    key='draft_text'
+                )
+
+                submitted = st.form_submit_button(
+                    '확인 / 전송',
+                    type='primary',
+                    width='stretch'
+                )
+
+        else:
+            text = pending['user_utterance']
+            st.write(text)
+            st.warning('미확정 요청이 있습니다. 동일 요청을 재시도합니다.')
+
+            submitted = st.button(
+                '재시도',
+                type='primary',
+                width='stretch'
+            )
+
+        return text, pending, submitted
