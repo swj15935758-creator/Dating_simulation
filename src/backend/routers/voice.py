@@ -16,6 +16,7 @@ from backend.integrations.voice.perso import JobStore, PersoClient, dub_once, jo
 from backend.integrations.voice.stt import STTEngine
 from backend.integrations.voice.tts import TTSEngine
 
+
 router = APIRouter()
 _stt, _tts = STTEngine(), TTSEngine()
 _store = JobStore(settings.data_dir / "perso_jobs.json")
