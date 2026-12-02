@@ -36,3 +36,9 @@ _to_delete/
 *.bak
 **/voice_candidates/
 greeting_ko_prev.mp3
+
+# AIHub raw training data
+tests/score/data/aihub/raw/
+
+tests/score/empathy/data/processed/training.jsonl
+tests/score/empathy/data/processed_empathy/training_empathy.jsonl
