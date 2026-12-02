@@ -57,3 +57,5 @@ openpyxl
 # 12. Testing
 pytest
 pytest-asyncio
+imageio-ffmpeg
+jsonschema

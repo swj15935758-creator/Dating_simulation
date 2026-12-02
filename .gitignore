@@ -26,6 +26,19 @@ Thumbs.db
 # AI Hub 원본 및 전처리 데이터
 data/aihub/
 
+# AI Hub processed datasets
+src/backend/score/model/empathy/data/**/*.jsonl
+# Voice·Media (최지연): 녹음 원본·실험 결과·캐시·후보 음성은 올리지 않음
+.cache/
+samples/
+results/
+_to_delete/
+*.bak
+**/voice_candidates/
+greeting_ko_prev.mp3
 
-
+# AIHub raw training data
 tests/score/data/aihub/raw/
+
+tests/score/empathy/data/processed/training.jsonl
+tests/score/empathy/data/processed_empathy/training_empathy.jsonl

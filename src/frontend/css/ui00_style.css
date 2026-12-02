@@ -1,0 +1,17 @@
+:root {--hl-primary:@primary@;--hl-accent:@accent@;--hl-surface:@surface@;--hl-text:@text@;}
+.stApp {background:@background@;color:@text@;font-family:@font@;}
+.stApp h1,.stApp h2,.stApp h3 {color:var(--hl-primary);font-family:@font@;}
+.stButton button,.stFormSubmitButton button {border-radius:@radius@px;}
+.stButton button[kind="primary"],.stFormSubmitButton button[kind="primary"] {background:var(--hl-primary);color:white;border:0;}
+[data-testid="stMetric"] {background:var(--hl-surface);padding:12px;border-radius:@radius@px;}
+.hl-scene {position:relative;height:@scene_height@px;border-radius:@radius@px;overflow:hidden;background-size:cover;background-position:center;display:flex;align-items:flex-end;justify-content:center;}
+.hl-scene img {height:96%;width:95%;object-fit:contain;object-position:bottom;}
+.hl-placeholder {color:white;background:#0004;padding:12px;border-radius:12px;margin:auto;}
+.hl-dialog {background:var(--hl-surface);border-left:5px solid var(--hl-primary);padding:20px;border-radius:@radius@px;white-space:pre-wrap;}
+
+.st-key-account_header { width: 100%; margin: 0 auto; }
+/* 개별 점수 박스: 각 페이지 CSS에서 이 선택자를 덮어쓸 수 있음 */
+[data-testid="stMetric"] { height: 72px; }
+
+/* 공통: padding과 테두리를 지정한 크기에 포함 */
+.stApp *, .stApp *::before, .stApp *::after { box-sizing: border-box; }
