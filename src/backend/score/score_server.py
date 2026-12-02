@@ -1,6 +1,6 @@
 
 # ==========================================
-# XGBoost 점수 예측 서버
+# HEARTLINE XGBoost 점수 예측 서버
 # ==========================================
 # 주요 기능
 # 1. A/B 유형별 XGBoost 모델 로딩
@@ -26,8 +26,9 @@ from pydantic import BaseModel
 
 BASE_DIR = Path(__file__).resolve().parent
 
+# src/backend/score/model/xgboost/saved_models
 MODEL_DIR = (
-    BASE_DIR.parent
+    BASE_DIR
     / "model"
     / "xgboost"
     / "saved_models"
@@ -101,7 +102,7 @@ def load_models():
     """
     A/B 유형별 호감도 및 신뢰도 모델을 로딩한다.
 
-    새 학습 코드에서 저장한 bundle 구조:
+    모델 bundle 구조:
 
     {
         "model": XGBoost 모델,
