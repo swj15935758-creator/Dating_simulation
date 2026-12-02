@@ -426,6 +426,8 @@ def predict_score(
             "신뢰도 예측 결과가 유효하지 않습니다."
         )
 
+    raw_affection_change, raw_trust_change = affection_change, trust_change
+
     # 변화량 제한
     affection_change = max(
         MIN_SCORE_CHANGE,
@@ -439,6 +441,8 @@ def predict_score(
 
     return {
         "personality_type": personality_type,
+        "raw_affection_change": raw_affection_change,
+        "raw_trust_change": raw_trust_change,
         "affection_change": round(affection_change, 2),
         "trust_change": round(trust_change, 2)
     }

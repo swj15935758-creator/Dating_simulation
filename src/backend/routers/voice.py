@@ -10,8 +10,8 @@ from pydantic import BaseModel, Field
 
 from backend.services.voice.bgm import bgm_path
 from backend.services.voice.characters import variants
-from backend.core.voice_config import settings
-from backend.core.voice_errors import VoiceMediaError
+from backend.core.config.voice_config import settings
+from backend.core.config.voice_errors import VoiceMediaError
 from backend.integrations.voice.perso import JobStore, PersoClient, dub_once, job_key
 from backend.integrations.voice.stt import STTEngine
 from backend.integrations.voice.tts import TTSEngine

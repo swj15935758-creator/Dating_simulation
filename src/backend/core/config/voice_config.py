@@ -5,7 +5,7 @@ import os
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from backend.core.voice_paths import CACHE, DATA, ROOT, SRC
+from backend.core.config.voice_paths import CACHE, DATA, ROOT, SRC
 
 # .env 자동 로드: src/.env(팀 공통) → 저장소 최상위 .env. 이미 설정된 OS 환경변수가 있으면 그쪽이 우선
 try:
@@ -27,7 +27,7 @@ def _env(name: str, default: str = "") -> str:
 @dataclass(frozen=True)
 class VoiceSettings:
     # provider: "openai" = 실 API, "mock" = 키 없이 개발·테스트
-    provider: str = field(default_factory=lambda: _env("VOICE_PROVIDER", "mock"))
+    provider: str = field(default_factory=lambda: _env("VOICE_PROVIDER", "openai"))
     openai_api_key: str = field(default_factory=lambda: _env("OPENAI_API_KEY") or _env("AI_API_KEY"))
     stt_model: str = field(default_factory=lambda: _env("STT_MODEL", "gpt-transcribe"))
     tts_model: str = field(default_factory=lambda: _env("TTS_MODEL", "gpt-4o-mini-tts"))
@@ -61,7 +61,7 @@ class VoiceSettings:
 
     @property
     def use_mock(self) -> bool:
-        return self.provider == "mock" or not self.openai_api_key
+        return self.provider == "mock"
 
 
 settings = VoiceSettings()

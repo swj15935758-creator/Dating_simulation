@@ -10,7 +10,7 @@ import re
 import subprocess
 from pathlib import Path
 
-from backend.core.voice_paths import ASSETS
+from backend.core.config.voice_paths import ASSETS
 from backend.services.voice.audio_check import _ffmpeg_env, find_ffmpeg
 
 BGM_VOLUME = 0.25      # 대사 아래로 깔리는 배경음 크기 (0.2~0.3 권장)

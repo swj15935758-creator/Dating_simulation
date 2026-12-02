@@ -283,7 +283,8 @@ def build_score_features(
 
 def process_user_turn(
     state: dict,
-    user_message: str
+    user_message: str,
+    *, include_internal: bool = False
 ) -> dict:
     """
     사용자 메시지 한 건을 처리한다.
@@ -377,7 +378,7 @@ def process_user_turn(
         raise ValueError("GPT 대화 분석 결과가 올바르지 않습니다.")
 
     print("\n===== GPT 분석 결과 =====")
-    print(analysis)
+    # 내부 분석값은 DB에만 저장한다.
 
     # ======================================
     # 3단계: AI Hub 공감 유형 분석
@@ -495,7 +496,16 @@ def process_user_turn(
     # 9단계: 사용자에게 보여줄 결과
     # ======================================
 
-    return {
-        "reply": character_message,
-        "progress": turn_result["progress"]
-    }
+    result = {"reply": character_message, "progress": turn_result["progress"]}
+    if include_internal:
+        import json
+        result["db_result"] = {
+            **features,
+            "ai_response": character_message,
+            "conversation_context": json.dumps(context, ensure_ascii=False, default=str),
+            "affection_change": score_prediction["raw_affection_change"],
+            "trust_change": score_prediction["raw_trust_change"],
+            "current_affection": state["affection"],
+            "current_trust": state["trust"],
+        }
+    return result
