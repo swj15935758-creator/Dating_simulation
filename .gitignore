@@ -26,5 +26,6 @@ Thumbs.db
 # AI Hub 원본 및 전처리 데이터
 data/aihub/
 
-# AI Hub processed datasets
-src/backend/score/model/empathy/data/**/*.jsonl
+
+
+tests/score/data/aihub/raw/
