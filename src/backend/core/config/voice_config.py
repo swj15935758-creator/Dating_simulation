@@ -5,7 +5,7 @@ import os
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from backend.core.voice_paths import CACHE, DATA, ROOT, SRC
+from backend.core.config.voice_paths import CACHE, DATA, ROOT, SRC
 
 # .env 자동 로드: src/.env(팀 공통) → 저장소 최상위 .env. 이미 설정된 OS 환경변수가 있으면 그쪽이 우선
 try:

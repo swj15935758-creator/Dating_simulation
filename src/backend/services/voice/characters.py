@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
 
-from backend.core.voice_config import settings
+from backend.core.config.voice_config import settings
 
 
 @dataclass(frozen=True)

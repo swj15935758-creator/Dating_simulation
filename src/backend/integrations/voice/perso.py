@@ -14,8 +14,8 @@ from typing import Callable
 
 import httpx
 
-from backend.core.voice_config import VoiceSettings, settings as default_settings
-from backend.core.voice_errors import VoiceMediaError
+from backend.core.config.voice_config import VoiceSettings, settings as default_settings
+from backend.core.config.voice_errors import VoiceMediaError
 
 DONE, FAILED = "Completed", "Failed"
 
