@@ -47,6 +47,7 @@ class Episode(BaseModel):
     expected_episode: int = Field(ge=1,le=3)
 class TTS(BaseModel):
     turn_number: int = Field(ge=1,le=15)
+    expected_episode: int = Field(ge=1,le=3)
 
 def fail(code, detail):
     raise HTTPException(code, detail)
@@ -237,12 +238,37 @@ def analysis(gid: UUID,uid=Depends(current_user)):
     return read_game(gid,uid)
 
 @router.post('/games/{gid}/tts')
-def tts(gid: UUID,body: TTS,uid=Depends(current_user)):
+def tts(gid: UUID, body: TTS, uid=Depends(current_user)):
     from backend.routers.voice import synthesize_npc
+
     with db.transaction() as conn:
-        g,_=snapshot(conn,gid,uid)
-        row=db.get_turn_by_number(conn,gid,uid,body.turn_number)
-        if not row: fail(404,'대화 없음')
-    r=synthesize_npc(row['ai_response'],persona_key(g),_languages.get(str(gid),'ko'),row['current_affection'])
-    if not r.ok: fail(503,'음성 생성 실패: 자막으로 진행하세요.')
-    return Response(r.audio,media_type=r.mime)
+        game, _ = snapshot(conn, gid, uid)
+
+        if body.turn_number is not None:
+            turn = db.get_turn_by_number(conn, gid, uid, body.turn_number)
+            if not turn:
+                fail(404, '대화 없음')
+            text = turn['ai_response']
+            affection = turn['current_affection']
+
+        elif body.expected_episode is not None:
+            if body.expected_episode != game['current_episode']:
+                fail(409, '현재 에피소드가 아닙니다.')
+            text = _openings.get((str(gid), body.expected_episode))
+            if not text:
+                fail(404, '에피소드 시작 대사 없음')
+            affection = game['affection']
+
+        else:
+            fail(422, '턴 번호 또는 에피소드 번호가 필요합니다.')
+
+    result = synthesize_npc(
+        text,
+        persona_key(game),
+        _languages.get(str(gid), 'ko'),
+        affection
+    )
+    if not result.ok:
+        fail(503, '음성 생성 실패: 자막으로 진행하세요.')
+
+    return Response(result.audio, media_type=result.mime)
