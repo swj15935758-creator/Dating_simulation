@@ -34,9 +34,9 @@
     "남남 엔딩": "assets/ui09_endings/ui08_ending_strangers_01.png"
   },
   "bgm": {
-    "1": "assets/bgm/07_cafe_BGM_01.wav",
-    "2": "assets/bgm/ep2.wav",
-    "3": "assets/bgm/ep3.wav"
+    "1": "assets/bgm/07_cafe_BGM_01.mp3",
+    "2": "assets/bgm/ep2.mp3",
+    "3": "assets/bgm/ep3.mp3"
   },
   "voices": {
     "A_MALE": "cedar",
