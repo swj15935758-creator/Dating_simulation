@@ -1,11 +1,21 @@
 import streamlit as st
-from css.ui00_design import T, asset
 
+from css.ui00_design import T, asset
+from session import S
+from ui_actions import act, call, gamepath
+
+
+# ==========================================
+# 배경 음악
+# ==========================================
 def bgm(key):
+
     p = asset(T["bgm"].get(str(key)))
 
     if p and p.is_file():
+
         with st.container(key="game_bgm"):
+
             st.audio(
                 str(p),
                 autoplay=True,
@@ -13,48 +23,144 @@ def bgm(key):
             )
 
 
+# ==========================================
+# 캐릭터 음성 재생 및 사용자 입력
+# ==========================================
+def conversation_audio_and_input(
+    g,
+    current,
+    allow_input=True
+):
 
-from session import S
-from ui_actions import act, call, gamepath
-
-def conversation_audio_and_input(g, current):
+    # NPC 음성 재생
     if current and st.button('NPC 음성 재생'):
-        ok,audio=act(lambda:call('POST',gamepath(g)+'/tts',payload={'turn_number':current[-1]['turn_number']},audio=True))
-        if ok: S.turn['tts']=audio
+
+        ok, audio = act(
+            lambda: call(
+                'POST',
+                gamepath(g) + '/tts',
+                payload={
+                    'turn_number': current[-1]['turn_number']
+                },
+                audio=True
+            )
+        )
+
+        if ok:
+            S.turn['tts'] = audio
+
+    # 생성된 NPC 음성 출력
     if S.turn.get('tts'):
+
         raw = S.turn['tts']
-        st.audio(raw, format='audio/wav' if raw[:4] == b'RIFF' else 'audio/mpeg')
-    pending=S.turn.get('pending')
+
+        st.audio(
+            raw,
+            format=(
+                'audio/wav'
+                if raw[:4] == b'RIFF'
+                else 'audio/mpeg'
+            )
+        )
+
+    # 마지막 턴에서는 음성 재생만 허용
+    if not allow_input:
+        return '', None, False
+
+    # 미확정 요청 확인
+    pending = S.turn.get('pending')
+
+    # ==========================================
+    # 신규 대화 입력
+    # ==========================================
     if not pending:
-        mode=st.radio('입력 방식',['voice','text'],format_func=lambda x:'음성' if x=='voice' else '텍스트',horizontal=True)
-        if mode=='voice':
-            audio=st.audio_input('녹음',key=f'recording_{S.audio_version}')
-            a,b=st.columns(T['layout']['audio_buttons'])
-            if a.button('음성 인식',disabled=audio is None):
-                ok,r=act(lambda:call('POST','/speech/transcribe',files={'file':('recording.wav',audio.getvalue(),'audio/wav')},data={'language':g.get('language','ko')}))
-                if ok: S.draft_text=r['text']
-            if b.button('취소 / 다시 녹음'): S['_clear_input']=True; st.rerun()
-            with st.form("conversation_form", clear_on_submit=False):
-                text = st.text_area(
-                    '입력 내용 확인 및 수정',
-                    key='draft_text'
+
+        mode = st.radio(
+            '입력 방식',
+            ['voice', 'text'],
+            format_func=lambda x: (
+                '음성' if x == 'voice' else '텍스트'
+            ),
+            horizontal=True
+        )
+
+        # 음성 입력
+        if mode == 'voice':
+
+            audio = st.audio_input(
+                '녹음',
+                key=f'recording_{S.audio_version}'
+            )
+
+            a, b = st.columns(
+                T['layout']['audio_buttons']
+            )
+
+            if a.button(
+                '음성 인식',
+                disabled=audio is None
+            ):
+
+                ok, r = act(
+                    lambda: call(
+                        'POST',
+                        '/speech/transcribe',
+                        files={
+                            'file': (
+                                'recording.wav',
+                                audio.getvalue(),
+                                'audio/wav'
+                            )
+                        },
+                        data={
+                            'language': g.get('language', 'ko')
+                        }
+                    )
                 )
 
-                submitted = st.form_submit_button(
-                    '확인 / 전송',
-                    type='primary',
-                    width='stretch'
-                )
+                if ok:
+                    S.draft_text = r['text']
 
-        else:
-            text = pending['user_utterance']
-            st.write(text)
-            st.warning('미확정 요청이 있습니다. 동일 요청을 재시도합니다.')
+            if b.button('취소 / 다시 녹음'):
 
-            submitted = st.button(
-                '재시도',
+                S['_clear_input'] = True
+                st.rerun()
+
+        # 음성 및 텍스트 공통 입력창
+        with st.form(
+            "conversation_form",
+            clear_on_submit=False
+        ):
+
+            text = st.text_area(
+                '입력 내용 확인 및 수정',
+                key='draft_text'
+            )
+
+            submitted = st.form_submit_button(
+                '확인 / 전송',
                 type='primary',
                 width='stretch'
             )
 
-        return text, pending, submitted
+    # ==========================================
+    # 실패한 요청 재시도
+    # ==========================================
+    else:
+
+        text = pending['user_utterance']
+
+        st.write(text)
+
+        st.warning(
+            '미확정 요청이 있습니다. '
+            '동일 요청을 재시도합니다.'
+        )
+
+        submitted = st.button(
+            '재시도',
+            type='primary',
+            width='stretch'
+        )
+
+    return text, pending, submitted
