@@ -31,27 +31,52 @@ def conversation_audio_and_input(
     current,
     allow_input=True
 ):
+    episode = g['current_episode']
 
-    # NPC 음성 재생
-    if current and st.button('NPC 음성 재생'):
+    if (
+        not current
+        and g.get('opening_dialogue')
+        and S.turn.get('opening_tts_episode') != episode
+    ):
+        S.turn['opening_tts_episode'] = episode
 
         ok, audio = act(
             lambda: call(
                 'POST',
                 gamepath(g) + '/tts',
-                payload={
-                    'turn_number': current[-1]['turn_number']
-                },
+                payload={'expected_episode': episode},
                 audio=True
             )
         )
 
         if ok:
             S.turn['tts'] = audio
+            S.turn['tts_autoplay'] = True
 
-    # 생성된 NPC 음성 출력
+    if st.button('NPC 음성 재생'):
+        if current:
+            payload = {
+                'turn_number': current[-1]['turn_number']
+            }
+        else:
+            payload = {
+                'expected_episode': episode
+            }
+
+        ok, audio = act(
+            lambda: call(
+                'POST',
+                gamepath(g) + '/tts',
+                payload=payload,
+                audio=True
+            )
+        )
+
+        if ok:
+            S.turn['tts'] = audio
+            S.turn['tts_autoplay'] = True
+
     if S.turn.get('tts'):
-
         raw = S.turn['tts']
 
         st.audio(
@@ -60,10 +85,10 @@ def conversation_audio_and_input(
                 'audio/wav'
                 if raw[:4] == b'RIFF'
                 else 'audio/mpeg'
-            )
+            ),
+            autoplay=S.turn.pop('tts_autoplay', False)
         )
 
-    # 마지막 턴에서는 음성 재생만 허용
     if not allow_input:
         return '', None, False
 
