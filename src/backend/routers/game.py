@@ -46,8 +46,8 @@ class Turn(BaseModel):
 class Episode(BaseModel):
     expected_episode: int = Field(ge=1,le=3)
 class TTS(BaseModel):
-    turn_number: int = Field(ge=1,le=15)
-    expected_episode: int = Field(ge=1,le=3)
+    turn_number: int | None = Field(default=None, ge=1, le=15)
+    expected_episode: int | None = Field(default=None, ge=1, le=3)
 
 def fail(code, detail):
     raise HTTPException(code, detail)
