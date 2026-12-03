@@ -1,4 +1,3 @@
-
 from backend.core.config.settings import (
     INITIAL_AFFECTION,
     INITIAL_TRUST,
@@ -6,7 +5,8 @@ from backend.core.config.settings import (
     MAX_SCORE,
     TOTAL_EPISODES,
     TURNS_PER_EPISODE,
-    TOTAL_TURNS
+    TOTAL_TURNS,
+    ENDING_THRESHOLDS
 )
 
 from backend.core.config.episodes import get_episode
@@ -47,7 +47,7 @@ def create_game_state(persona: dict) -> dict:
         },
 
         # 에피소드 시작 선행 대사 캐시
-        # conversation_history / episode_history / 턴 수 / 점수 계산과 분리한다.
+        # 대화 기록 / 턴 수 / 점수 계산과 분리한다.
         "episode_openings": {},
 
         # 이전 대화에서 추출한 주요 정보
@@ -275,6 +275,7 @@ def get_previous_conversation(state: dict) -> list:
     previous_conversations = []
 
     for episode_number in range(1, current_episode):
+
         previous_conversations.extend(
             state["episode_history"][episode_number]
         )
@@ -286,7 +287,13 @@ def get_previous_conversation(state: dict) -> list:
 # 8. 최종 엔딩 판정
 # ==========================================
 
-def get_ending(state):
+def get_ending(state: dict) -> str:
+    """
+    최종 호감도와 신뢰도의 평균으로 엔딩을 결정한다.
+
+    엔딩 점수 기준은 settings.py의
+    ENDING_THRESHOLDS에서 관리한다.
+    """
 
     affection = state["affection"]
     trust = state["trust"]
@@ -294,15 +301,18 @@ def get_ending(state):
     # 호감도와 신뢰도의 평균 계산
     average_score = (affection + trust) / 2
 
-    # 엔딩 판정
-    if average_score >= 90:
+    # 연인 엔딩
+    if average_score >= ENDING_THRESHOLDS["연인 엔딩"]:
         return "연인 엔딩"
 
-    elif average_score >= 80:
+    # 썸 엔딩
+    elif average_score >= ENDING_THRESHOLDS["썸 엔딩"]:
         return "썸 엔딩"
 
-    elif average_score >= 70:
+    # 친구 엔딩
+    elif average_score >= ENDING_THRESHOLDS["친구 엔딩"]:
         return "친구 엔딩"
 
+    # 남남 엔딩
     else:
         return "남남 엔딩"

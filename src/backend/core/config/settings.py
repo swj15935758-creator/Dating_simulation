@@ -1,4 +1,3 @@
-
 import os
 from pathlib import Path
 from dotenv import load_dotenv
@@ -35,9 +34,10 @@ MIN_SCORE_CHANGE = -10
 MAX_SCORE_CHANGE = 10
 
 # 최종 엔딩 기준
+# 호감도와 신뢰도의 평균 점수로 판정
 ENDING_THRESHOLDS = {
-    "연인 엔딩": 90,
-    "썸 엔딩": 80,
-    "친구 엔딩": 70,
+    "연인 엔딩": 70,
+    "썸 엔딩": 55,
+    "친구 엔딩": 35,
     "남남 엔딩": 0
 }

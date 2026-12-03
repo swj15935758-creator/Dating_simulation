@@ -6,7 +6,8 @@ import streamlit as st
 from ui_api import APIError, Unauthorized
 
 CHARACTERS = [dict(character_id=f'{t}_{s.upper()}', personality_type=t, sex=s, name=n) for t,s,n in [('A','male','한서준'),('A','female','한서윤'),('B','male','윤도현'),('B','female','윤아린')]]
-EP = [('처음 만나는 날','오후 3시, 종로 루프탑 카페.','안녕하세요. 오늘 만나서 반가워요.'),('조금 더 가까워지기','영화를 보고 청계천을 산책합니다.','오늘 영화는 어떠셨어요?'),('서로의 마음 확인하기','저녁, 종로 포장마차 거리.','오늘 함께한 시간은 어땠어요?')]
+EP = [('처음 만나는 날','오후 3시, 종로 루프탑 카페.','안녕하세요. 오늘 만나서 반가워요.'),('조금 더 가까워지기','영화를 보고 청계천을 산책합니다.','오늘 영화는 어떠셨어요?'),('서로의 마음 확인하기','저녁, 종로 포장마 차 거리.','오늘 함께한 시간은 어땠어요?')]
+
 
 def preview_request(method,path,token=None,payload=None,files=None,data=None,key=None,audio=False):
     p=payload or {}
@@ -46,8 +47,23 @@ def preview_request(method,path,token=None,payload=None,files=None,data=None,key
         if g['status']!='playing' or n!=g['current_turn']+1 or n>g['current_episode']*5 or not 1<=len(text.strip())<=200: raise APIError('턴 상태 또는 입력 오류')
         g['current_turn']=n; g['affection']=min(100,g['affection']+5); g['trust']=min(100,g['trust']+4)
         g['turns'].append(dict(turn_number=n,user_utterance=text,ai_response=f'[UI 테스트] {n}번째 대화입니다. 조금 더 이야기해 주세요.',current_affection=g['affection'],current_trust=g['trust']))
+
+        # 전체 15턴 완료 및 최종 엔딩 판정
+        # 실제 백엔드 및 DB와 동일한 평균 점수 기준 적용
         if n==15:
-            g['status']='completed'; avg=(g['affection']+g['trust'])/2; g['ending_type']='연인 엔딩' if avg>=90 else '썸 엔딩' if avg>=80 else '친구 엔딩' if avg>=70 else '남남 엔딩'
+            g['status']='completed'
+
+            avg=(g['affection']+g['trust'])/2
+
+            if avg>=70:
+                g['ending_type']='연인 엔딩'
+            elif avg>=55:
+                g['ending_type']='썸 엔딩'
+            elif avg>=35:
+                g['ending_type']='친구 엔딩'
+            else:
+                g['ending_type']='남남 엔딩'
+
         return deepcopy(g)
     if method=='POST' and sub=='advance':
         if g['status']!='playing' or g['current_episode']>=3 or g['current_turn']!=g['current_episode']*5: raise APIError('에피소드 전환 불가')
@@ -57,6 +73,7 @@ def preview_request(method,path,token=None,payload=None,files=None,data=None,key
         g['user_type']='[UI 테스트] 배려형 소통가'; return deepcopy(g)
     if sub=='tts': raise APIError('미리보기에서는 실제 NPC 음성 합성을 지원하지 않습니다.')
     raise APIError('미리보기에서 지원하지 않는 요청입니다.')
+
 
 def scene(g):
     i=g['current_episode']-1
