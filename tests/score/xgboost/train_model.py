@@ -1,5 +1,6 @@
-
 # XGBoost: 여러 의사결정나무가 이전 예측의 오차를 보완하며 학습하는 트리 기반 회귀 알고리즘
+
+import sys
 
 from pathlib import Path
 from datetime import datetime
@@ -12,16 +13,34 @@ from sklearn.model_selection import train_test_split
 from sklearn.metrics import mean_absolute_error, mean_squared_error
 from xgboost import XGBRegressor
 
-
 # ==========================================
 # 1. 기본 설정
 # ==========================================
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-DATA_FILE = BASE_DIR / "data" / "llm_generated_data.csv"
-MODEL_DIR = BASE_DIR / "saved_models"
-RESULT_FILE = BASE_DIR / "results" / "training_results.csv"
+PROJECT_ROOT = Path(__file__).resolve().parents[3]
+
+DATA_FILE = (
+    BASE_DIR / "data" / "llm_generated_data_user_empathy.csv"
+)
+
+MODEL_DIR = (
+    PROJECT_ROOT
+    / "src"
+    / "backend"
+    / "score"
+    / "model"
+    / "xgboost"
+    / "saved_models"
+)
+
+RESULT_FILE = (
+    BASE_DIR / "results" / "training_results_user_empathy.csv"
+)
+
+# 사용자 발언 기반 공감 모델 사용
+USE_USER_EMPATHY = True
 
 MODEL_DIR.mkdir(parents=True, exist_ok=True)
 RESULT_FILE.parent.mkdir(parents=True, exist_ok=True)
@@ -408,7 +427,19 @@ def train_model(
 
 def main():
 
+    print("========================================")
     print("AI 연애 시뮬레이션 ML 학습 시작")
+    print("========================================")
+
+    # 현재 학습 방식 확인
+    if USE_USER_EMPATHY:
+        print("공감 분석 방식: 사용자 발언 기반")
+    else:
+        print("공감 분석 방식: 기존 캐릭터 응답 기반")
+
+    print(f"학습 데이터: {DATA_FILE}")
+    print(f"모델 저장 경로: {MODEL_DIR}")
+    print(f"평가 결과 경로: {RESULT_FILE}")
 
     df = load_data()
 
@@ -437,6 +468,29 @@ def main():
         encoding="utf-8-sig"
     )
 
+    # 모델별 최종 평가 결과 요약
+    summary = (
+        result_df.groupby(
+            ["personality_type", "model_name"],
+            as_index=False
+        )[
+            [
+                "MAE",
+                "RMSE",
+                "direction_accuracy"
+            ]
+        ]
+        .mean()
+    )
+
+    print("\n========================================")
+    print("최종 모델 평가 결과")
+    print("========================================")
+
+    print(
+        summary.round(4).to_string(index=False)
+    )
+
     print("\n========================================")
     print("모든 모델 학습 및 저장 완료!")
     print("========================================")
@@ -458,7 +512,11 @@ def main():
             "trust_model.pkl"
         )
 
-    print(f"\n학습 결과 CSV: {RESULT_FILE}")
+    print(f"\n모델 저장 경로: {MODEL_DIR}")
+    print(f"학습 결과 CSV: {RESULT_FILE}")
+
+    if USE_USER_EMPATHY:
+        print("\n기존 학습 모델은 변경하지 않았습니다.")
 
 
 if __name__ == "__main__":
