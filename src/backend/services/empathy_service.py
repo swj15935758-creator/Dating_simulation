@@ -1,4 +1,3 @@
-
 from pathlib import Path
 
 import joblib
@@ -19,6 +18,7 @@ MODEL_PATH = (
     / "saved_models"
     / "empathy_response_v2.joblib"
 )
+
 
 # ==========================================
 # 2. 공감 유형 매핑
@@ -64,6 +64,7 @@ def load_empathy_model():
         ]
 
         for key in required_keys:
+
             if key not in bundle:
                 raise ValueError(
                     f"공감 유형 모델에 '{key}' 항목이 없습니다."
@@ -72,7 +73,9 @@ def load_empathy_model():
         labels = bundle["labels"]
 
         if not isinstance(labels, list):
-            raise ValueError("공감 유형 labels 형식이 올바르지 않습니다.")
+            raise ValueError(
+                "공감 유형 labels 형식이 올바르지 않습니다."
+            )
 
         if set(labels) != set(EMPATHY_LABEL_MAP.keys()):
             raise ValueError(
@@ -92,78 +95,48 @@ def load_empathy_model():
 
 
 # ==========================================
-# 4. 대화 기록 정리
+# 4. 공감 모델 입력 텍스트 구성
 # ==========================================
 
 def build_empathy_input_text(
     context,
     user_message: str,
-    character_message: str
+    character_message: str = ""
 ) -> str:
     """
-    이전 대화 + 현재 사용자 발언 + 캐릭터 응답을
-    AI Hub 모델 입력 텍스트로 구성한다.
+    현재 사용자 발언을 AI Hub 공감 모델의
+    분석 대상 응답으로 구성한다.
+
+    신규 XGBoost 학습 데이터와 동일하게
+    이전 대화 문맥은 포함하지 않는다.
+
+    context와 character_message는
+    기존 호출 구조와의 호환성을 위해 유지한다.
     """
 
-    if isinstance(context, dict):
-        history = context.get("conversation_history", [])
+    # 사용자 발언 검증
+    if not isinstance(user_message, str):
+        raise ValueError(
+            "사용자 발언은 문자열이어야 합니다."
+        )
 
-    elif isinstance(context, list):
-        history = context
+    user_message = user_message.strip()
 
-    else:
-        history = []
+    if not user_message:
+        raise ValueError(
+            "분석할 사용자 발언이 비어 있습니다."
+        )
 
-    context_parts = []
-
-    if isinstance(history, list):
-
-        for item in history:
-
-            if not isinstance(item, dict):
-                continue
-
-            role = item.get("role")
-            text = item.get("text", item.get("content", ""))
-
-            if not isinstance(text, str) or not text.strip():
-                continue
-
-            if role in ("user", "speaker", "human"):
-                role_name = "상대방"
-
-            elif role in (
-                "assistant",
-                "listener",
-                "character",
-                "ai"
-            ):
-                role_name = "캐릭터"
-
-            else:
-                continue
-
-            context_parts.append(
-                f"{role_name}: {text.strip()}"
-            )
-
-    # 현재 사용자 발언 추가
-    if isinstance(user_message, str) and user_message.strip():
-
-        current_message = f"상대방: {user_message.strip()}"
-
-        if not context_parts or context_parts[-1] != current_message:
-            context_parts.append(current_message)
-
-    # 캐릭터 응답 추가
-    if not isinstance(character_message, str) or not character_message.strip():
-        raise ValueError("캐릭터 응답이 비어 있습니다.")
+    # 기존 AI Hub 모델의 입력 형식 유지
+    # 분석 대상만 캐릭터 응답에서 사용자 발언으로 변경
+    #
+    # 기존 700개 데이터의 공감 특징값 재계산 시
+    # 사용한 입력 형식과 동일하게 구성한다.
 
     input_text = (
         "[이전 대화]\n"
-        + "\n".join(context_parts)
         + "\n[캐릭터 응답]\n"
-        + character_message.strip()
+        + user_message
     )
 
     return input_text
@@ -176,11 +149,13 @@ def build_empathy_input_text(
 def predict_empathy_types(
     context,
     user_message,
-    character_message
+    character_message=""
 ):
     """
-    이전 대화 + 현재 사용자 발언 + 캐릭터 응답으로
+    현재 사용자 발언을 분석하여
     공감 유형 4개를 예측한다.
+
+    캐릭터가 생성한 답변은 분석에 사용하지 않는다.
 
     반환값:
     {
@@ -194,7 +169,10 @@ def predict_empathy_types(
     }
     """
 
+    # ======================================
     # 모델 불러오기
+    # ======================================
+
     bundle = load_empathy_model()
 
     vectorizer = bundle["vectorizer"]
@@ -206,9 +184,9 @@ def predict_empathy_types(
     # ======================================
 
     input_text = build_empathy_input_text(
-        context,
-        user_message,
-        character_message
+        context=context,
+        user_message=user_message,
+        character_message=character_message
     )
 
     # ======================================
