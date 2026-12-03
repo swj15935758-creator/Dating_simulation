@@ -94,3 +94,61 @@ def validate(data: bytes, cfg: VoiceSettings = default_settings) -> AudioStats:
     if stats.rms < cfg.silence_rms:
         raise VoiceMediaError("V004_SILENCE", f"rms={stats.rms:.4f}")
     return stats
+
+# ==========================================
+# STT 입력 음성 볼륨 정규화
+# ==========================================
+def normalize_audio(data: bytes) -> bytes:
+
+    # 기존 음성 디코딩 함수 재사용
+    pcm, sr = (
+        _decode_wav(data)
+        if data[:4] == b"RIFF"
+        else _decode_ffmpeg(data)
+    )
+
+    if pcm.size == 0:
+        raise VoiceMediaError("V001_EMPTY_AUDIO")
+
+    # 현재 음성 크기 계산
+    rms = float(np.sqrt(np.mean(pcm ** 2)))
+    peak = float(np.max(np.abs(pcm)))
+
+    # 무음은 증폭하지 않음
+    if rms < 1e-8 or peak < 1e-8:
+        raise VoiceMediaError("V004_SILENCE")
+
+    # 목표 음량 및 최대 증폭 배율
+    target_rms = 0.08
+    max_gain = 4.0
+
+    # 과도한 증폭 및 음성 왜곡 방지
+    gain = min(
+        max(1.0, target_rms / rms),
+        max_gain,
+        0.95 / peak
+    )
+
+    # 음량 보정
+    normalized = np.clip(pcm * gain, -0.95, 0.95)
+
+    # 16비트 PCM 변환
+    pcm16 = (normalized * 32767).astype("<i2")
+
+    # WAV 형식으로 변환
+    buffer = io.BytesIO()
+
+    with wave.open(buffer, "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(sr)
+        w.writeframes(pcm16.tobytes())
+
+    print("\n===== STT 음성 정규화 =====")
+    print(f"기존 RMS: {rms:.6f}")
+    print(f"기존 Peak: {peak:.6f}")
+    print(f"증폭 배율: {gain:.2f}배")
+    print(f"보정 RMS: {np.sqrt(np.mean(normalized ** 2)):.6f}")
+    print("==========================")
+
+    return buffer.getvalue()
