@@ -100,8 +100,8 @@ def render_character_card(character, language):
 
     # 성격 유형 키워드
     subtitle_map = {
-        "A": "신중함 · 신뢰 · 약속",
-        "B": "유머 · 자유 · 즉흥"
+        "A": "신뢰 · 진정성 · 책임감",
+        "B": "유머 · 자유 · 솔직함"
     }
 
     # 캐릭터 소개 텍스트 파일 경로
@@ -120,6 +120,58 @@ def render_character_card(character, language):
     else:
 
         intro_text = character.get("description") or "캐릭터 소개 문구 준비 영역"
+
+    # 소개 TXT: 첫 문단은 성격, 나머지는 LIKE / DISLIKE / HEART TIP
+    mbti_map = {"A_MALE": "ISTJ", "A_FEMALE": "INFJ",
+                "B_MALE": "ENTP", "B_FEMALE": "ENFP"}
+    sections = {"description": [], "LIKE": [], "DISLIKE": [], "HEART TIP": []}
+    section = "description"
+    for line in intro_text.splitlines():
+        line = line.strip()
+        if line in ("LIKE", "DISLIKE", "HEART TIP"):
+            section = line
+        else:
+            sections[section].append(line)
+
+    sections = {key: "\n".join(lines).strip().splitlines()
+                for key, lines in sections.items()}
+
+    def section_text(key):
+        # TXT의 줄바꿈 및 문단 사이 빈 줄 유지
+        return html.escape("\n".join(sections[key]).strip())
+
+    detail_html = ""
+    if sections["LIKE"] or sections["DISLIKE"] or sections["HEART KEY"]:
+        detail_html += '<div class="character-divider"></div>'
+    subtitle_icons = {
+        "LIKE": "❤️ ",
+        "DISLIKE": "💔 "
+    }
+
+    for label in ("LIKE", "DISLIKE"):
+        if sections[label]:
+            detail_html += (
+                '<div class="character-section">'
+                f'<div class="character-section-title">'
+                f'<span class="profile-subtitle-icon">{subtitle_icons[label]}</span>'
+                f'{label}</div>'
+                f'<div class="character-section-text">{section_text(label)}</div></div>'
+            )
+    if sections["HEART TIP"]:
+        tip_lines = section_text("HEART TIP").splitlines()
+        tip_lines = [line.strip() for line in tip_lines if line.strip()]
+
+        tip_first = tip_lines[0] if tip_lines else ""
+        tip_second = "\n".join(tip_lines[1:])
+
+        detail_html += (
+            '<div class="character-heart-tip">'
+            '<div class="character-section-title">'
+            '💘 HEART TIP</div>'
+            f'<div class="character-tip-first">{tip_first}</div>'
+            f'<div class="character-tip-second">{tip_second}</div>'
+            '</div>'
+        )
 
     # 프로필 이미지 경로
     img_path = profile(character_key)
@@ -162,13 +214,13 @@ def render_character_card(character, language):
                         {html.escape(subtitle_map.get(personality_type, ""))}
                     </div>
 
-                    <div class="character-name">
-                        {html.escape(character["name"])}
+                    <div class="character-name-row">
+                        <div class="character-name">{html.escape(character["name"])}</div>
+                        <span class="character-mbti">{html.escape(mbti_map.get(character_key, ""))}</span>
                     </div>
 
-                    <div class="character-desc">
-                        {html.escape(intro_text)}
-                    </div>
+                    <div class="character-desc">{section_text("description")}</div>
+                    {detail_html}
 
                 </div>
 

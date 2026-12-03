@@ -129,70 +129,98 @@
    7. 오른쪽 캐릭터 설명 영역
 ======================================== */
 
+/* 오른쪽 텍스트 영역 전용 디자인 설정 */
 .character-info {
-
+    --profile-type-size: 24px;
+    --profile-keyword-size: 16px;
+    --profile-name-size: 30px;
+    --profile-mbti-size: 16px;
+    --profile-body-size: 16px;
+    --profile-label-size: 17px;
+    --profile-letter-spacing: -0.3px; /* 자간 */
+    --profile-line-height: 1.4;       /* 줄 간격 */
+    --profile-section-gap: 14px;      /* 항목 사이 간격 */
+    --profile-name-gap: 10px;         /* 이름과 MBTI 사이 */
+    --profile-tip-padding: 14px;
     flex: 1;
-
+    min-width: 0;
     height: auto;
-
     margin: 0;
     padding: 8px 0 0 0;
-
+    overflow-wrap: anywhere;
+    font-family: @font@;
+    letter-spacing: var(--profile-letter-spacing);
+    line-height: var(--profile-line-height);
+}
+.character-info .character-type-title {
+    font-size: var(--profile-type-size);
+    font-weight: 800;
+    color: #963c58;
+    margin: 0 0 12px;
+}
+.character-info .character-subtitle {
+    font-size: var(--profile-keyword-size);
+    font-weight: 600;
+    color: #806774;
+    margin: 0 0 18px;
+}
+.character-info .character-name-row {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: var(--profile-name-gap);
+    margin: 0 0 14px;
+}
+.character-info .character-name {
+    font-size: var(--profile-name-size);
+    font-weight: 800;
+    color: #402c35;
+    margin: 0;
+}
+.character-info .character-mbti {
+    font-size: var(--profile-mbti-size);
+    font-weight: 500;
+    color: #806774;
+}
+.character-info .character-desc,
+.character-info .character-section-text {
+    font-size: var(--profile-body-size);
+    line-height: var(--profile-line-height);
+    letter-spacing: var(--profile-letter-spacing);
+    color: #5f4d55;
+    white-space: pre-line; /* TXT의 Enter 줄바꿈 유지 */
+    word-break: keep-all;  /* 한글 단어 중간 줄바꿈 방지 */
     overflow-wrap: anywhere;
 }
-
-
-/* TYPE A, TYPE B 제목 */
-
-.character-type-title {
-
-    font-size: 24px;
-    font-weight: 800;
-
+.character-info .character-divider {
+    border-top: 1px solid #e3d4dc;
+    margin: 18px 0;
+}
+.character-info .character-preference {
+    margin-bottom: var(--profile-section-gap);
+}
+.character-info .character-section-title {
+    font-size: var(--profile-label-size);
+    font-weight: 700;
     color: #963c58;
-
-    margin: 0 0 10px 0;
+    margin-bottom: 6px;
 }
-
-
-/* 성격 유형 키워드 */
-
-.character-subtitle {
-
-    font-size: 16px;
-    font-weight: 600;
-
-    color: #806774;
-
-    margin: 0 0 24px 0;
+.character-info .character-heart-tip {
+    background: #faf1f5;
+    border-radius: 12px;
+    padding: var(--profile-tip-padding);
+    margin-top: var(--profile-section-gap);
 }
-
-
-/* 캐릭터 이름 */
-
-.character-name {
-
-    font-size: 26px;
-    font-weight: 800;
-
-    color: #402c35;
-
-    margin: 0 0 16px 0;
+/* HEART TIP 본문 텍스트 설정 */
+.character-info .character-heart-tip .character-section-text {
+    font-size: 15px;         /* 글자 크기 */
+    font-weight: 400;        /* 글자 굵기 */
+    line-height: 1.5;        /* 행간 */
+    letter-spacing: -0.3px;  /* 자간 */
+    color: #5f4d55;          /* 글자 색상 */
+    text-align: left;        /* 텍스트 정렬 */
+    margin-top: 4px;         /* 제목과 본문 사이 간격 */
 }
-
-
-/* 캐릭터 소개 */
-
-.character-desc {
-
-    font-size: 15px;
-    line-height: 1.7;
-
-    color: #5f4d55;
-
-    white-space: pre-line;
-}
-
 
 /* ========================================
    8. 게임 시작 버튼
@@ -244,4 +272,33 @@
         flex-wrap: wrap;
     }
 
+}
+/* HEART TIP 첫 번째 문장 */
+.character-info .character-tip-first {
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.0;
+    letter-spacing: -0.3px;
+    color: #63394b;
+    margin: 0;
+}
+
+/* HEART TIP 두 번째 문장 */
+.character-info .character-tip-second {
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 1.5;
+    letter-spacing: -0.3px;
+    color: #806774;
+    margin-top: 5px;
+    white-space: pre-line;
+}
+/* HEART TIP 제목 설정 */
+.character-info .character-heart-tip .character-section-title {
+    font-size: 20px;
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+    color: #963c58;
 }
