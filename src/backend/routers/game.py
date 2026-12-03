@@ -2,6 +2,7 @@
 import base64
 import hashlib
 import hmac
+import logging
 import os
 import secrets
 import threading
@@ -162,7 +163,7 @@ def start(body: Start,uid=Depends(current_user)):
     _languages.setdefault(str(body.game_id),body.language)
     # Opening failure does not roll back creation; UI provides retry.
     try: ensure_opening(g,rows)
-    except Exception: pass
+    except Exception: logging.getLogger("uvicorn.error").exception("EP%s 오프닝 대사 생성 실패", g.get('current_episode'))
     return public_game(g,rows)
 
 @router.get('/games/{gid}')
@@ -222,7 +223,7 @@ def advance(gid: UUID,body: Episode,uid=Depends(current_user)):
         elif not db.advance_episode(conn,gid,uid,body.expected_episode): fail(409,'에피소드 전환 불가')
         g,rows=snapshot(conn,gid,uid)
     try: ensure_opening(g,rows)
-    except Exception: pass
+    except Exception: logging.getLogger("uvicorn.error").exception("EP%s 오프닝 대사 생성 실패", g.get('current_episode'))
     return public_game(g,rows)
 
 @router.post('/games/{gid}/analysis')
@@ -250,6 +251,7 @@ def tts(gid: UUID, body: TTS, uid=Depends(current_user)):
                 fail(404, '대화 없음')
             text = turn['ai_response']
             affection = turn['current_affection']
+            previous = turn.get('user_utterance')   # 앞 사용자 발화 → 문맥에 맞는 감정으로 읽기
 
         elif body.expected_episode is not None:
             if body.expected_episode != game['current_episode']:
@@ -258,6 +260,7 @@ def tts(gid: UUID, body: TTS, uid=Depends(current_user)):
             if not text:
                 fail(404, '에피소드 시작 대사 없음')
             affection = game['affection']
+            previous = None
 
         else:
             fail(422, '턴 번호 또는 에피소드 번호가 필요합니다.')
@@ -266,7 +269,8 @@ def tts(gid: UUID, body: TTS, uid=Depends(current_user)):
         text,
         persona_key(game),
         _languages.get(str(gid), 'ko'),
-        affection
+        affection,
+        previous_text=previous
     )
     if not result.ok:
         fail(503, '음성 생성 실패: 자막으로 진행하세요.')

@@ -94,3 +94,45 @@ def validate(data: bytes, cfg: VoiceSettings = default_settings) -> AudioStats:
     if stats.rms < cfg.silence_rms:
         raise VoiceMediaError("V004_SILENCE", f"rms={stats.rms:.4f}")
     return stats
+
+
+def onset_report(data: bytes, head_sec: float = 3.0) -> dict:
+    """녹음 앞부분 진단: 실제 목소리가 시작된 시점과, 앞 3초가 뒷부분보다 얼마나 작은지(dB).
+    앞부분이 크게 작으면(-10dB 이하) 브라우저 에코 제거·자동 음량 조절이 배경음 때문에 첫마디를 눌러버린 것"""
+    pcm, sr = _decode_wav(data) if data[:4] == b"RIFF" else _decode_ffmpeg(data)
+    win = max(int(sr * 0.05), 1)
+    n = len(pcm) // win
+    if n == 0:
+        return {"duration_sec": 0.0, "speech_start_sec": None, "head_vs_rest_db": None}
+    rms = np.sqrt(np.mean(pcm[: n * win].reshape(n, win) ** 2, axis=1)) + 1e-9
+    thr = max(np.percentile(rms, 90) * 0.15, 0.003)
+    voiced = np.nonzero(rms > thr)[0]
+    h = int(head_sec / 0.05)
+    head, rest = rms[:h], rms[h:]
+    diff = None
+    if len(rest) >= 4 and len(head):
+        diff = round(float(20 * np.log10(np.percentile(head, 90) / np.percentile(rest, 90))), 1)
+    return {"duration_sec": round(len(pcm) / sr, 2),
+            "speech_start_sec": round(float(voiced[0] * 0.05), 2) if len(voiced) else None,
+            "head_vs_rest_db": diff}
+
+
+def prepare_for_stt(data: bytes, lead_ms: int = 400, tail_sec: float = 0.3) -> bytes:
+    """STT 보내기 전 다듬기 → 16kHz 모노 wav
+    1) 동적 음량 보정(dynaudnorm): 에코 제거·자동 음량 때문에 작게 녹음된 첫 몇 초를 뒷부분 크기로 끌어올림
+    2) 앞 0.4초·뒤 0.3초 무음 추가: 녹음 시작과 동시에 말한 첫 단어를 STT가 놓치지 않게 함
+    실패하면 원본 그대로 반환"""
+    exe = find_ffmpeg()
+    if not exe or not data:
+        return data
+    fl = (f"aresample={SAMPLE_RATE},dynaudnorm=f=150:g=15:p=0.9:m=12,"
+          f"adelay={lead_ms}:all=1,apad=pad_dur={tail_sec}")
+    try:
+        proc = subprocess.run(
+            [exe, "-hide_banner", "-loglevel", "error", "-i", "pipe:0", "-af", fl,
+             "-ac", "1", "-ar", str(SAMPLE_RATE), "-c:a", "pcm_s16le", "-f", "wav", "pipe:1"],
+            input=data, capture_output=True, timeout=20, env=_ffmpeg_env(),
+        )
+        return proc.stdout if proc.returncode == 0 and len(proc.stdout) > 1000 else data
+    except Exception:  # noqa: BLE001
+        return data

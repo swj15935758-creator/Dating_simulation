@@ -20,6 +20,8 @@ class Variant:
     portrait: str
     user_call: dict
     pitch_semitones: float = 0.0  # TTS 결과 음높이 보정(반음). 속도는 유지
+    typecast_voice_id: str = ""   # 타입캐스트 커스텀 보이스(uc_...) 또는 기본 보이스(tc_...). 비어 있으면 OpenAI
+    typecast_tempo: float = 0.0   # 타입캐스트 말 속도 직접 지정(0이면 유형 기본값)
 
 
 @lru_cache
@@ -38,6 +40,8 @@ def variants() -> dict[str, Variant]:
                 v.get("tts_instructions", t["tts_instructions"]),  # 버전별 말투 지시가 있으면 우선
                 v["portrait"], v["user_call"],
                 float(v.get("pitch_semitones") or 0),
+                v.get("typecast_voice_id") or "",
+                float(v.get("typecast_tempo") or 0),
             )
     return out
 

@@ -34,6 +34,16 @@ class VoiceSettings:
     # gpt-transcribe에 게임 도메인 단어집(keyword_synonyms.json)을 키워드 힌트로 전달할지. 1단계 평가에서 +kw가 우세하면 on
     stt_keywords: bool = field(default_factory=lambda: _env("STT_KEYWORDS", "on").lower() in ("1", "on", "true", "yes"))
     tts_format: str = "mp3"
+    # 디버그: STT에 보낸 마지막 녹음을 samples/stt_debug/ 에 저장 (기본 off — 녹음 원본은 보관하지 않음)
+    stt_debug_save: bool = field(default_factory=lambda: _env("STT_DEBUG_SAVE", "off").lower() in ("1", "on", "true", "yes"))
+
+    # 캐릭터 목소리(TTS) 서비스: openai(기본) | typecast. STT는 항상 OpenAI
+    #   typecast: characters.json 에 typecast_voice_id 가 있는 캐릭터만 타입캐스트, 실패하면 OpenAI로 자동 대체
+    tts_provider: str = field(default_factory=lambda: _env("TTS_PROVIDER", "openai").lower())
+    typecast_api_key: str = field(default_factory=lambda: _env("TYPECAST_API_KEY"))
+    typecast_model: str = field(default_factory=lambda: _env("TYPECAST_MODEL", "ssfm-v30"))
+    typecast_emotion: str = field(default_factory=lambda: _env("TYPECAST_EMOTION", "auto").lower())  # auto|smart|preset
+    typecast_base_url: str = field(default_factory=lambda: _env("TYPECAST_BASE_URL", "https://api.typecast.ai"))
 
     perso_api_key: str = field(default_factory=lambda: _env("PERSO_API_KEY"))
     perso_base_url: str = field(default_factory=lambda: _env("PERSO_BASE_URL", "https://api.perso.ai"))

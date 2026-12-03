@@ -2,6 +2,7 @@
 반환 텍스트는 '후보'일 뿐이다. 사용자가 확정한 텍스트만 AI 분석·점수로 넘어간다."""
 from __future__ import annotations
 
+import logging
 import math
 import re
 from dataclasses import dataclass, field
@@ -10,6 +11,8 @@ from backend.services.voice import audio_check
 from backend.core.config.voice_config import VoiceSettings, settings as default_settings
 from backend.core.config.voice_errors import VoiceMediaError
 from backend.integrations.voice.retry import call_with_retry
+
+log = logging.getLogger("uvicorn.error")  # 서버 터미널에 바로 보이도록
 
 # 무음/잡음에서 Whisper가 지어내는 대표 문구(실측하며 추가)
 HALLUCINATION_PATTERNS = [
@@ -94,6 +97,17 @@ class STTEngine:
     def transcribe(self, audio: bytes, lang: str | None = None, filename: str = "speech.wav") -> STTResult:
         lang = normalize_lang(lang, self.cfg)
         stats = audio_check.validate(audio, self.cfg)
+        try:  # 녹음 앞부분 진단 → 서버 터미널 (첫마디 누락 원인 확인용)
+            rep = audio_check.onset_report(audio)
+            log.info("STT 녹음 %.1f초 | 목소리 시작 %s초 | 앞 3초 크기 %sdB(뒷부분 대비)",
+                     rep["duration_sec"], rep["speech_start_sec"], rep["head_vs_rest_db"])
+        except Exception:  # noqa: BLE001
+            pass
+        self._debug_save(audio, "last_raw" + (".wav" if audio[:4] == b"RIFF" else ".bin"))
+        prepared = audio_check.prepare_for_stt(audio)   # 앞부분 음량 보정 + 앞뒤 무음 여유
+        if prepared is not audio:
+            audio, filename = prepared, "speech.wav"
+        self._debug_save(audio, "last_sent.wav")
 
         if self.cfg.use_mock and self._client is None:
             text, confidence, no_speech = self.mock_text, 0.95, 0.0
@@ -101,6 +115,7 @@ class STTEngine:
             text, confidence, no_speech = self._call_api(audio, lang, filename)
 
         text = _clean(text)
+        log.info("STT 결과: %s", text[:80])
         if not text:
             raise VoiceMediaError("V004_SILENCE", "empty transcript")
         if _is_hallucination(text) or no_speech > self.cfg.no_speech_prob_max:
@@ -113,6 +128,19 @@ class STTEngine:
         if needs_review:
             warnings.append("V006_STT_LOW_CONFIDENCE")
         return STTResult(text, lang, round(stats.duration_sec, 2), confidence, needs_review, warnings)
+
+    def _debug_save(self, audio: bytes, name: str) -> None:
+        """STT_DEBUG_SAVE=on 일 때만 마지막 녹음을 samples/stt_debug/ 에 저장 (평소엔 저장 안 함)
+        last_raw: 브라우저가 보낸 원본 / last_sent: 보정 후 STT에 보낸 것"""
+        if not self.cfg.stt_debug_save:
+            return
+        try:
+            from backend.core.config.voice_paths import SAMPLES
+            d = SAMPLES / "stt_debug"
+            d.mkdir(parents=True, exist_ok=True)
+            (d / name).write_bytes(audio)
+        except Exception:  # noqa: BLE001
+            pass
 
     def _call_api(self, audio: bytes, lang: str, filename: str) -> tuple[str, float | None, float]:
         model = self.cfg.stt_model

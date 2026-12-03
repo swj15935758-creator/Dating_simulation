@@ -2,6 +2,7 @@
 음성 실패는 게임 진행을 막지 않는다: 오류는 {"ok": false, "error": {...}}로 돌려주고 화면은 자막(텍스트)으로 진행한다."""
 from __future__ import annotations
 
+import logging
 from pathlib import Path
 
 from fastapi import APIRouter, BackgroundTasks, File, Form, HTTPException, UploadFile
@@ -17,13 +18,17 @@ from backend.integrations.voice.stt import STTEngine
 from backend.integrations.voice.tts import TTSEngine
 
 
+log = logging.getLogger("uvicorn.error")  # 서버 터미널에 바로 보이도록
 router = APIRouter()
 _stt, _tts = STTEngine(), TTSEngine()
 _store = JobStore(settings.data_dir / "perso_jobs.json")
 
 
 def _err(e: VoiceMediaError, status: int = 422) -> JSONResponse:
-    return JSONResponse(status_code=status, content={"ok": False, "error": e.to_dict()})
+    """음성 오류 응답. 서버 터미널에 원인 코드를 남기고, 화면에는 사용자 안내 문구(detail)를 보여줌"""
+    log.warning("음성 처리 실패 %s %s", e.code, (e.detail or "")[:200])
+    body = {"ok": False, "error": e.to_dict(), "detail": f"{e.spec.user_message or '음성 처리에 실패했어요.'} ({e.code})"}
+    return JSONResponse(status_code=status, content=body)
 
 
 # ---------- 음성 ----------
@@ -51,6 +56,7 @@ async def speech_transcribe(file: UploadFile = File(...), language: str = Form("
     except VoiceMediaError as e:
         return _err(e, 503 if e.code == "V008_STT_API_FAIL" else 422)
     d = res.to_dict()
+    log.info("STT 완료 %s %.1f초 → %d자", d["lang"], d["duration_sec"], len(d["text"]))
     return {"text": d["text"], "language": d["lang"], "needs_review": d["needs_review"],
             "warnings": d["warnings"], "confirmed": False}
 
@@ -59,10 +65,12 @@ async def speech_transcribe(file: UploadFile = File(...), language: str = Form("
 CHARACTER_TO_VARIANT = {"A_MALE": "A_M", "A_FEMALE": "A_F", "B_MALE": "B_M", "B_FEMALE": "B_F"}
 
 
-def synthesize_npc(text: str, character_key: str, lang: str = "ko", affinity: float | None = None):
-    """게임 라우터(/games/{id}/tts)에서 호출: DB에서 꺼낸 NPC 대사 → 캐릭터 목소리 mp3 (TTSResult)"""
+def synthesize_npc(text: str, character_key: str, lang: str = "ko", affinity: float | None = None,
+                   previous_text: str | None = None):
+    """게임 라우터(/games/{id}/tts)에서 호출: DB에서 꺼낸 NPC 대사 → 캐릭터 목소리 mp3 (TTSResult)
+    previous_text: 바로 앞 사용자 발화(선택). 넘기면 타입캐스트가 문맥에 맞는 감정으로 읽음"""
     vid = CHARACTER_TO_VARIANT.get(character_key, character_key)
-    return _tts.synthesize(text, vid, lang, affinity=affinity)
+    return _tts.synthesize(text, vid, lang, affinity=affinity, previous_text=previous_text)
 
 
 class TTSIn(BaseModel):

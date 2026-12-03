@@ -53,6 +53,26 @@ def conversation_audio_and_input(
             S.turn['tts'] = audio
             S.turn['tts_autoplay'] = True
 
+    # 매 턴 캐릭터 답변이 새로 나오면 목소리 자동 재생 (같은 턴은 한 번만)
+    if current:
+        last_turn = current[-1]['turn_number']
+
+        if S.turn.get('auto_tts_turn') != last_turn:
+            S.turn['auto_tts_turn'] = last_turn
+
+            ok, audio = act(
+                lambda: call(
+                    'POST',
+                    gamepath(g) + '/tts',
+                    payload={'turn_number': last_turn},
+                    audio=True
+                )
+            )
+
+            if ok:
+                S.turn['tts'] = audio
+                S.turn['tts_autoplay'] = True
+
     if st.button('NPC 음성 재생'):
         if current:
             payload = {
@@ -112,19 +132,15 @@ def conversation_audio_and_input(
         # 음성 입력
         if mode == 'voice':
 
-            audio = st.audio_input(
-                '녹음',
-                key=f'recording_{S.audio_version}'
-            )
+            # 첫마디가 잘리지 않는 녹음기: 에코 제거 끔 + 녹음 중 배경음 일시정지 (components/ui07_mic)
+            from components.ui07_mic import ext_of, mic_recorder
 
-            a, b = st.columns(
-                T['layout']['audio_buttons']
-            )
+            lang = g.get('language', 'ko')
+            rec = mic_recorder(key=f'mic_{S.audio_version}', lang=lang)
 
-            if a.button(
-                '음성 인식',
-                disabled=audio is None
-            ):
+            # 녹음을 멈추면 바로 음성 인식 (같은 녹음을 두 번 보내지 않음)
+            if rec and rec['id'] != S.get('_last_rec_id'):
+                S['_last_rec_id'] = rec['id']
 
                 ok, r = act(
                     lambda: call(
@@ -132,13 +148,13 @@ def conversation_audio_and_input(
                         '/speech/transcribe',
                         files={
                             'file': (
-                                'recording.wav',
-                                audio.getvalue(),
-                                'audio/wav'
+                                f"recording.{ext_of(rec['mime'])}",
+                                rec['audio'],
+                                rec['mime']
                             )
                         },
                         data={
-                            'language': g.get('language', 'ko')
+                            'language': lang
                         }
                     )
                 )
@@ -146,7 +162,7 @@ def conversation_audio_and_input(
                 if ok:
                     S.draft_text = r['text']
 
-            if b.button('취소 / 다시 녹음'):
+            if st.button('취소 / 다시 녹음'):
 
                 S['_clear_input'] = True
                 st.rerun()

@@ -23,7 +23,13 @@ def request(method, path, token=None, payload=None, files=None, data=None, key=N
         raise APIError('서버 연결 또는 응답 시간 오류입니다. 같은 요청을 다시 시도해 주세요.') from e
     if r.status_code == 401: raise Unauthorized('로그인 정보를 확인해 주세요.')
     if r.status_code == 409: raise APIError('중복 또는 상태 충돌입니다. 서버 상태를 확인해 주세요.')
-    if not 200 <= r.status_code < 300: raise APIError(f'서버 요청 실패 (HTTP {r.status_code})')
+    if not 200 <= r.status_code < 300:
+        # 서버가 보낸 안내 문구(detail)가 있으면 그대로 보여줌 (예: 음성 인식 실패 이유)
+        try:
+            detail = r.json().get('detail')
+        except ValueError:
+            detail = None
+        raise APIError(detail if isinstance(detail, str) and detail else f'서버 요청 실패 (HTTP {r.status_code})')
     if audio:
         if not r.headers.get('Content-Type','').startswith('audio/'): raise APIError('음성 응답 형식 오류')
         return r.content

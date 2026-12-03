@@ -142,6 +142,20 @@ def render_game():
     # ==========================================
     if not isinstance(reply, str) or not reply.strip():
 
+        # 에피소드 시작 대사가 없으면 한 번 자동으로 다시 요청 → 캐릭터가 먼저 말을 걸도록
+        if not current and S.turn.get('opening_auto_retry') != n:
+            S.turn['opening_auto_retry'] = n
+            ok_open, new_g = act(
+                lambda: call(
+                    'POST',
+                    gamepath(g) + '/opening',
+                    payload={'expected_episode': n},
+                    key=f"{g['game_id']}:opening-auto:{n}"
+                )
+            )
+            if ok_open and isinstance(new_g, dict) and new_g.get('opening_dialogue'):
+                st.rerun()
+
         st.warning(
             '오프닝 대사를 생성하지 못했습니다. '
             '대화 시작 전 다시 시도해 주세요.'

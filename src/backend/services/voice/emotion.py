@@ -10,10 +10,11 @@ from __future__ import annotations
 import re
 
 PROSODY = (
-    "IMPORTANT DELIVERY: Do not read flatly. Use natural, expressive intonation like a real person in conversation: "
-    "vary pitch, pace and stress with the meaning of each phrase, rise naturally at the end of questions, "
-    "brighten on happy or exciting words, slow down and soften on sincere or emotional moments, "
-    "and add tiny natural pauses between thoughts."
+    "DELIVERY: Talk like a real person in a relaxed, face-to-face conversation, not like a narrator or announcer. "
+    "Start each sentence softly and naturally, as if simply continuing the conversation - do not punch, stress or "
+    "pitch up the first word, and do not take a big dramatic breath before speaking. "
+    "Let the intonation follow the meaning: rise gently at the end of questions, brighten a little on happy words, "
+    "slow down and soften on sincere moments, with tiny natural pauses between thoughts. Keep it subtle, never exaggerated."
 )
 TYPE_RANGE = {
     "A": "Emotional range: restrained and calm, but never monotone - let quiet warmth and subtle feeling come through.",
