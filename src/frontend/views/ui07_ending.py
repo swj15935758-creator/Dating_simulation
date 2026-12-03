@@ -6,7 +6,7 @@ from game_state import load_game
 from ui_actions import act, call, gamepath
 from css.ui00_design import T, uri
 from components.ui00_header import header
-from components.ui08_score import scores
+from components.ui08_score import scores, score_card
 from components.ui07_audio import bgm
 from components.ui05_history_card import show_user_type
 
@@ -192,7 +192,7 @@ def render_ending():
 
             scores(g)
 
-            st.metric(
+            score_card(
                 "최종 평균",
                 (g["affection"] + g["trust"]) / 2
             )

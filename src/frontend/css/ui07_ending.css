@@ -3,7 +3,8 @@
 ========================= */
 
 .block-container {
-    width: 1000px;
+    width: 1008px;
+    max-width: 100%;
     height: auto;
     margin: 0 auto;
     box-sizing: border-box;
@@ -50,7 +51,8 @@
 ========================= */
 
 .st-key-ending_media {
-    width: 720px;
+    width: 960px;
+    max-width: 100%;
     height: auto;
     margin: 0 auto;
     padding: 0;
@@ -64,7 +66,8 @@
 .ending-hero {
     position: relative;
     width: 100%;
-    height: 405px;
+    height: auto;
+    aspect-ratio: 16 / 9;
     border-radius: 18px;
     overflow: hidden;
     margin: 0 auto;
@@ -161,4 +164,53 @@
 
     border-radius: 16px;
     margin: 0 auto;
+}
+
+/* =========================
+   점수 카드: 제목과 숫자 중앙 정렬
+========================= */
+.st-key-ending_scores [data-testid="stMetric"] {
+    width: 100% !important;
+    height: auto !important;
+    min-height: 106px !important;
+    padding: 12px 20px !important;
+    box-sizing: border-box !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    align-items: center !important;
+    gap: 4px !important;
+}
+
+.st-key-ending_scores [data-testid="stMetricLabel"] {
+    width: 100% !important;
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+    text-align: center !important;
+}
+
+.st-key-ending_scores [data-testid="stMetricLabel"] p {
+    font-family: @font@ !important;
+    font-size: 18px !important;
+    font-weight: 500 !important;
+    line-height: 1.2 !important;
+    text-align: center !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+.st-key-ending_scores [data-testid="stMetricValue"],
+.st-key-ending_scores [data-testid="stMetricValue"] > div {
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    font-family: @font@ !important;
+    font-size: 48px !important;
+    font-weight: 500 !important;
+    line-height: 1.1 !important;
+    text-align: center !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-sizing: border-box !important;
 }
