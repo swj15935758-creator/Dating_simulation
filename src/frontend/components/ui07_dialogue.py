@@ -2,7 +2,7 @@ import html
 import streamlit as st
 
 def dialog(name, reply):
-    st.markdown(f'<div class="hl-dialog"><strong>{html.escape(name)}</strong><br>{html.escape(reply)}</div>',unsafe_allow_html=True)
+    st.markdown(f'<div class="hl-dialog"><strong class="hl-dialog-name">{html.escape(name)}</strong><div class="hl-dialog-reply">{html.escape(reply)}</div></div>',unsafe_allow_html=True)
 
 
 def records(rows):

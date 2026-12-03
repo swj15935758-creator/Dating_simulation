@@ -40,8 +40,25 @@ def render_transition():
 
     # 다음 에피소드 이동 버튼
     with st.container(key="transition_buttons"):
-
-        if st.button('다음 EP 보기', type='primary'):
+        st.html("""
+        <style>
+        .st-key-transition_buttons button,
+        .st-key-next_episode_ui button {
+            width:100% !important; min-height:64px !important;
+            height:auto !important; border-radius:16px !important;
+            margin:0 auto !important;
+        }
+        .st-key-transition_buttons button p,
+        .st-key-next_episode_ui button p {
+            font-size:22px !important; font-weight:700 !important;
+        }
+        </style>
+        """)
+        _, center, _ = st.columns([1, 1.2, 1])
+        with center:
+            next_clicked = st.button('다음 EP 보기', type='primary',
+                                     key='next_episode_ui', use_container_width=True)
+        if next_clicked:
 
             key = f"{g['game_id']}:episode:{n}"
 

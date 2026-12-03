@@ -92,10 +92,61 @@
     text-align: center;
 
     color: #ffffff;
-    font-size: 34px;
-    font-weight: 700;
-    line-height: 1.5;
+    font-size: 24px;
+    font-weight: 600;
+    line-height: 1.6;
 
     text-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
     z-index: 2;
+}
+
+.st-key-transition_top h1 { font-size: 42px; font-weight: 800; text-align: center; margin: 0 0 20px; }
+
+/* =========================
+   점수 카드: 제목과 숫자 중앙 정렬
+========================= */
+.st-key-transition_top [data-testid="stMetric"] {
+    width: 100% !important;
+    height: auto !important;
+    min-height: 106px !important;
+    padding: 12px 20px !important;
+    box-sizing: border-box !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    align-items: center !important;
+    gap: 4px !important;
+}
+
+.st-key-transition_top [data-testid="stMetricLabel"] {
+    width: 100% !important;
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+    text-align: center !important;
+}
+
+.st-key-transition_top [data-testid="stMetricLabel"] p {
+    font-family: @font@ !important;
+    font-size: 18px !important;
+    font-weight: 500 !important;
+    line-height: 1.2 !important;
+    text-align: center !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+.st-key-transition_top [data-testid="stMetricValue"],
+.st-key-transition_top [data-testid="stMetricValue"] > div {
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    font-family: @font@ !important;
+    font-size: 48px !important;
+    font-weight: 500 !important;
+    line-height: 1.1 !important;
+    text-align: center !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-sizing: border-box !important;
 }

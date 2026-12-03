@@ -5,7 +5,7 @@ import streamlit as st
 from css.ui00_design import T, asset, uri
 
 
-def scene(background, character=None, label="이미지 준비 영역"):
+def scene(background, character=None, label="이미지 준비 영역", dialogue=None):
     bg = uri(background)
     ch = uri(character)
 
@@ -18,6 +18,14 @@ def scene(background, character=None, label="이미지 준비 영역"):
         body = f'<img src="{ch}" alt="캐릭터">'
     else:
         body = f'<span class="hl-placeholder">{html.escape(label)}</span>'
+
+    if isinstance(dialogue, str) and dialogue.strip():
+        body += (
+            '<div class="hl-scene-dialogue">'
+            f'<div class="hl-scene-speaker">{html.escape(str(label))}</div>'
+            f'<div class="hl-scene-reply" tabindex="0">{html.escape(dialogue)}</div>'
+            '</div>'
+        )
 
     st.markdown(
         f'<div class="hl-scene" style="{style}">{body}</div>',
