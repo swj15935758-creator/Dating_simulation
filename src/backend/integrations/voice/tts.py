@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import io
+import logging
 import re
 import wave
 from dataclasses import dataclass
@@ -13,6 +14,8 @@ import numpy as np
 from backend.services.voice.characters import get_variant
 from backend.core.config.voice_config import VoiceSettings, settings as default_settings
 from backend.integrations.voice.retry import call_with_retry
+
+log = logging.getLogger(__name__)
 
 MAX_TTS_CHARS = 400  # 비용·지연 상한. 초과 시 문장 단위로 잘라 앞부분만 합성
 
@@ -102,19 +105,29 @@ class TTSEngine:
 
         try:
             audio = call_with_retry(_do, self.cfg.max_retries)
-            # 문장 일부가 빠진 음성(잘림) 방지: 예상 길이의 절반도 안 되면 1회 재생성, 더 긴 쪽 사용
-            if _looks_truncated(audio, speak, lang):
+        except Exception as e:  # noqa: BLE001
+            log.warning("TTS 실패 variant=%s: %s: %s", variant_id, type(e).__name__, str(e)[:200])
+            return TTSResult(text, variant_id, lang, None, mime, error_code="T001_TTS_API_FAIL")
+
+        # 문장 일부가 빠진 음성(잘림) 방지: 1회 재생성, 더 긴 쪽 사용. 재생성이 실패해도 첫 음성은 유지
+        if _looks_truncated(audio, speak, lang):
+            try:
                 retry = call_with_retry(_do, 0)
                 if _duration(retry) > _duration(audio):
                     audio = retry
-        except Exception:  # noqa: BLE001
-            return TTSResult(text, variant_id, lang, None, mime, error_code="T001_TTS_API_FAIL")
+            except Exception as e:  # noqa: BLE001
+                log.info("TTS 재생성 실패, 첫 음성 사용: %s", type(e).__name__)
 
+        shifted_ok = True
         if v.pitch_semitones:
-            audio = pitch_shift(audio, v.pitch_semitones, self.cfg.tts_format)
-        if cache:
+            shifted = pitch_shift(audio, v.pitch_semitones, self.cfg.tts_format)
+            shifted_ok = shifted is not audio  # 실패하면 원본이 그대로 돌아옴
+            audio = shifted
+        if cache and shifted_ok:  # 음높이 조정 실패본은 캐시하지 않음
             path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_bytes(audio)
+            tmp = path.with_suffix(path.suffix + ".tmp")
+            tmp.write_bytes(audio)
+            tmp.replace(path)  # 다 쓴 뒤 한 번에 교체 (깨진 파일 방지)
         return TTSResult(text, variant_id, lang, audio, mime)
 
 
