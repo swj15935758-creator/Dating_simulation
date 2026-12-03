@@ -65,11 +65,20 @@ def call_gpt_json(
         )
 
     try:
+        # 모델 공통 요청 설정
+        request_params = {
+            "model": OPENAI_MODEL,
+            "messages": messages,
+            "response_format": {"type": "json_object"}
+        }
+
+        # 기존 모델에만 Temperature 적용
+        if not OPENAI_MODEL.lower().startswith("gpt-6"):
+            request_params["temperature"] = temperature
+
+        # GPT API 호출
         response = client.chat.completions.create(
-            model=OPENAI_MODEL,
-            messages=messages,
-            response_format={"type": "json_object"},
-            temperature=temperature
+            **request_params
         )
 
         content = response.choices[0].message.content
