@@ -1,4 +1,3 @@
-
 # ==========================================
 # LLM 서비스
 # ==========================================
@@ -11,7 +10,6 @@
 # ==========================================
 
 import json
-
 
 from backend.core.config.settings import OPENAI_API_KEY, OPENAI_MODEL
 
@@ -30,41 +28,75 @@ client = None
 
 
 # ==========================================
+# 작업별 Temperature 설정
+# ==========================================
+
+# 캐릭터 대사의 자연스러움 및 표현 다양성
+RESPONSE_TEMPERATURE = 0.7
+
+# 대화 특징값 추론의 일관성
+ANALYSIS_TEMPERATURE = 0.2
+
+
+# ==========================================
 # GPT JSON 응답 처리
 # ==========================================
 
-def call_gpt_json(messages: list) -> dict:
+def call_gpt_json(
+    messages: list,
+    temperature: float = RESPONSE_TEMPERATURE
+) -> dict:
+
     global client
+
     if client is None:
+
         if not OPENAI_API_KEY:
-            raise RuntimeError("OPENAI_API_KEY 또는 AI_API_KEY 설정 필요")
+            raise RuntimeError(
+                "OPENAI_API_KEY 또는 AI_API_KEY 설정 필요"
+            )
+
         from openai import OpenAI
-        client = OpenAI(api_key=OPENAI_API_KEY, timeout=40, max_retries=1)
+
+        client = OpenAI(
+            api_key=OPENAI_API_KEY,
+            timeout=40,
+            max_retries=1
+        )
+
     try:
         response = client.chat.completions.create(
             model=OPENAI_MODEL,
             messages=messages,
             response_format={"type": "json_object"},
-            temperature=0.7
+            temperature=temperature
         )
 
         content = response.choices[0].message.content
 
         if not content:
-            raise ValueError("GPT 응답 내용이 비어 있습니다.")
+            raise ValueError(
+                "GPT 응답 내용이 비어 있습니다."
+            )
 
         result = json.loads(content)
 
         if not isinstance(result, dict):
-            raise ValueError("GPT 응답이 JSON 객체가 아닙니다.")
+            raise ValueError(
+                "GPT 응답이 JSON 객체가 아닙니다."
+            )
 
         return result
 
     except json.JSONDecodeError as e:
-        raise ValueError(f"GPT JSON 파싱 실패: {e}") from e
+        raise ValueError(
+            f"GPT JSON 파싱 실패: {e}"
+        ) from e
 
     except Exception as e:
-        raise RuntimeError(f"GPT API 호출 실패: {e}") from e
+        raise RuntimeError(
+            f"GPT API 호출 실패: {e}"
+        ) from e
 
 
 # ==========================================
@@ -72,19 +104,28 @@ def call_gpt_json(messages: list) -> dict:
 # ==========================================
 
 def validate_reply(result: dict) -> str:
+
     if not isinstance(result, dict):
-        raise ValueError("GPT 응답이 딕셔너리가 아닙니다.")
+        raise ValueError(
+            "GPT 응답이 딕셔너리가 아닙니다."
+        )
 
     if "reply" not in result:
-        raise ValueError("GPT 응답에 reply 항목이 없습니다.")
+        raise ValueError(
+            "GPT 응답에 reply 항목이 없습니다."
+        )
 
     reply = result["reply"]
 
     if not isinstance(reply, str):
-        raise ValueError("캐릭터 대사는 문자열이어야 합니다.")
+        raise ValueError(
+            "캐릭터 대사는 문자열이어야 합니다."
+        )
 
     if not reply.strip():
-        raise ValueError("GPT가 빈 대사를 반환했습니다.")
+        raise ValueError(
+            "GPT가 빈 대사를 반환했습니다."
+        )
 
     return reply.strip()[:300].rstrip()
 
@@ -103,10 +144,18 @@ def generate_opening_dialogue(
         persona=persona,
         context=context,
         episode=episode,
-        opening_dialogue_prompt=""
+
+        # 에피소드별 오프닝 프롬프트 전달
+        opening_dialogue_prompt=episode.get(
+            "opening_dialogue_prompt", ""
+        )
     )
 
-    result = call_gpt_json(messages)
+    # 캐릭터 응답 생성용 Temperature 적용
+    result = call_gpt_json(
+        messages=messages,
+        temperature=RESPONSE_TEMPERATURE
+    )
 
     return validate_reply(result)
 
@@ -124,7 +173,9 @@ def generate_character_response(
 ) -> str:
 
     if not isinstance(user_message, str) or not user_message.strip():
-        raise ValueError("사용자 메시지가 비어 있습니다.")
+        raise ValueError(
+            "사용자 메시지가 비어 있습니다."
+        )
 
     messages = build_response_messages(
         persona=persona,
@@ -134,7 +185,11 @@ def generate_character_response(
         is_final_turn=is_final_turn
     )
 
-    result = call_gpt_json(messages)
+    # 캐릭터 응답 생성용 Temperature 적용
+    result = call_gpt_json(
+        messages=messages,
+        temperature=RESPONSE_TEMPERATURE
+    )
 
     return validate_reply(result)
 
@@ -152,10 +207,14 @@ def analyze_conversation(
 ) -> dict:
 
     if not isinstance(user_message, str) or not user_message.strip():
-        raise ValueError("분석할 사용자 메시지가 없습니다.")
+        raise ValueError(
+            "분석할 사용자 메시지가 없습니다."
+        )
 
     if not isinstance(character_message, str) or not character_message.strip():
-        raise ValueError("분석할 캐릭터 메시지가 없습니다.")
+        raise ValueError(
+            "분석할 캐릭터 메시지가 없습니다."
+        )
 
     messages = build_analysis_messages(
         persona=persona,
@@ -165,18 +224,27 @@ def analyze_conversation(
         character_message=character_message
     )
 
-    result = call_gpt_json(messages)
+    # 특징값 추론용 Temperature 적용
+    result = call_gpt_json(
+        messages=messages,
+        temperature=ANALYSIS_TEMPERATURE
+    )
 
+    # 특징값 존재 여부 확인
     if "features" not in result:
-        raise ValueError("GPT 분석 결과에 features 항목이 없습니다.")
+        raise ValueError(
+            "GPT 분석 결과에 features 항목이 없습니다."
+        )
 
     features = result["features"]
 
+    # 특징값 자료형 확인
     if not isinstance(features, dict):
         raise ValueError(
             "GPT 분석 결과의 features는 딕셔너리여야 합니다."
         )
 
+    # LLM에서 추론하는 필수 특징값 6개
     required_features = [
         "preference_match",
         "dislike_match",
@@ -186,6 +254,7 @@ def analyze_conversation(
         "context_match"
     ]
 
+    # 특징값 누락 및 허용 범위 검증
     for feature in required_features:
 
         if feature not in features:
@@ -207,6 +276,7 @@ def analyze_conversation(
 
         features[feature] = float(value)
 
+    # 분석 근거 문자열 변환
     result["reason"] = str(
         result.get("reason", "")
     )
