@@ -1,4 +1,3 @@
-
 import os
 import sys
 import json
@@ -28,8 +27,8 @@ SRC_DIR = PROJECT_ROOT / "src"
 ENV_FILE = SRC_DIR / ".env"
 DATA_DIR = BASE_DIR / "data"
 
-OUTPUT_FILE = DATA_DIR / "llm_generated_data.csv"
-TEMP_FILE = DATA_DIR / "llm_generated_data.tmp"
+OUTPUT_FILE = DATA_DIR / "llm_generated_data_user_empathy.csv"
+TEMP_FILE = DATA_DIR / "llm_generated_data_user_empathy.tmp"
 
 DATA_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -38,7 +37,7 @@ if str(SRC_DIR) not in sys.path:
 
 
 # AI Hub 공감 유형 분석기
-from src.backend.score.test_server.services.empathy_service import (
+from backend.services.empathy_service import (
     predict_empathy_types
 )
 
@@ -107,6 +106,7 @@ COLUMNS = [
 
 # XGBoost 입력 Feature 13개
 # 반드시 학습 코드와 동일한 순서로 사용
+
 FEATURE_COLUMNS = [
     # LLM 6개
     "preference_match",
@@ -635,33 +635,42 @@ def generate_samples(
 
 def predict_empathy_features(
     user_message,
-    character_message
+    character_message=""
 ):
+    """
+    사용자 발언만으로 공감 특징값 4개를 추출한다.
+
+    실제 서비스와 동일한 입력 조건을 사용한다.
+    이전 대화와 캐릭터 응답은 공감 분석에 사용하지 않는다.
+    """
 
     result = predict_empathy_types(
         context={
             "conversation_history": []
         },
         user_message=user_message,
-        character_message=character_message
+        character_message=""
     )
 
     scores = result.get("scores", {})
 
     output = {}
 
-    for korean_label, feature_name in EMPATHY_FEATURE_MAP.items():
+    # empathy_service.py에서 반환하는
+    # 영어 특성명으로 공감 점수를 조회한다.
 
-        if korean_label not in scores:
+    for feature_name in EMPATHY_FEATURE_MAP.values():
+
+        if feature_name not in scores:
             raise ValueError(
-                f"AI Hub 점수 누락: {korean_label}"
+                f"AI Hub 점수 누락: {feature_name}"
             )
 
-        value = float(scores[korean_label])
+        value = float(scores[feature_name])
 
         if not math.isfinite(value) or not 0 <= value <= 1:
             raise ValueError(
-                f"AI Hub 점수 범위 오류: {korean_label}={value}"
+                f"AI Hub 점수 범위 오류: {feature_name}={value}"
             )
 
         output[feature_name] = value
@@ -820,9 +829,9 @@ def make_row(sample, personality_type):
     ]
 
     # AI Hub 실제 예측 점수
+    # 사용자 발언을 기준으로 공감 특징값 4개 추출
     empathy_features = predict_empathy_features(
-        user_message=row["user_utterance"],
-        character_message=row["character_message"]
+        user_message=row["user_utterance"]
     )
 
     row.update(empathy_features)
@@ -894,6 +903,7 @@ def generate_personality_data(
         )
 
         try:
+
             samples = generate_samples(
                 client=client,
                 model_name=model_name,
@@ -903,6 +913,7 @@ def generate_personality_data(
             )
 
         except Exception as e:
+
             print(f"LLM 생성 오류: {e}")
             continue
 
@@ -966,6 +977,7 @@ def generate_personality_data(
         print(f"신규 통과: {added_count}개")
         print(f"중복 제외: {duplicate_count}개")
         print(f"처리 오류: {error_count}개")
+
         print(
             f"현재 확보: "
             f"{len(accepted_rows)}/{target_count}"
@@ -1037,13 +1049,13 @@ def save_data(rows):
         encoding="utf-8-sig"
     )
 
-    # 기존 파일은 백업한 후 새 데이터로 교체
+    # 기존 사용자 공감 기반 CSV 백업 후 교체
     if OUTPUT_FILE.exists():
 
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
 
         backup_file = DATA_DIR / (
-            f"llm_generated_data_backup_{timestamp}.csv"
+            f"llm_generated_data_user_empathy_backup_{timestamp}.csv"
         )
 
         shutil.copy2(
@@ -1060,18 +1072,22 @@ def save_data(rows):
     print("=" * 55)
 
     print(f"전체 데이터: {len(final_df)}개")
+
     print(
         f"Type A: "
         f"{(final_df['personality_type'] == 'A').sum()}개"
     )
+
     print(
         f"Type B: "
         f"{(final_df['personality_type'] == 'B').sum()}개"
     )
+
     print(f"특성 개수: {len(FEATURE_COLUMNS)}개")
     print(f"저장 위치: {OUTPUT_FILE}")
 
     print("\n성격 유형별 데이터 수:")
+
     print(
         final_df["personality_type"]
         .value_counts()
@@ -1079,6 +1095,7 @@ def save_data(rows):
     )
 
     print("\n공감 유형 특성 통계:")
+
     print(
         final_df[
             [
@@ -1106,7 +1123,7 @@ def main():
     print(f"Type B: {TYPE_B_COUNT}개")
     print(f"배치 크기: {BATCH_SIZE}개")
     print(f"최대 생성 시도: {MAX_RETRIES}회")
-    print("AI Hub 공감 유형 분석: 활성화")
+    print("AI Hub 공감 유형 분석: 사용자 발언 기반")
     print("XGBoost 입력 특성: 13개")
 
     all_rows = []
