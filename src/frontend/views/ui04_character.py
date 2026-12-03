@@ -95,7 +95,7 @@ def render_character_card(character, language):
     # 성격 유형 제목
     title_map = {
         "A": "TYPE A · 안정형",
-        "B": "TYPE B · 자유형"
+        "B": "TYPE B · 즉흥형"
     }
 
     # 성격 유형 키워드
