@@ -1,9 +1,50 @@
 import hashlib
 import streamlit as st
+import streamlit.components.v1 as components
 
 from css.ui00_design import T, asset
 from session import S
 from ui_actions import act, call, gamepath
+# NPC 다시 듣기: 기존 audio 요소를 실제 클릭 이벤트에서 직접 재생한다.
+# 녹음기의 pausePageAudio()가 같은 audio 요소를 제어할 수 있도록 유지한다.
+_NPC_REPLAY_BRIDGE = """
+<script>
+try {
+    const doc = window.parent.document;
+    const slot = "__heartlineNpcReplayHandler";
+    if (doc[slot]) doc.removeEventListener("click", doc[slot], true);
+    let bypass = false;
+    const handler = (event) => {
+        const button = event.target.closest?.(".st-key-npc_replay_button button");
+        if (!button || button.disabled || bypass) return;
+        const audio = doc.querySelector(".st-key-npc_audio_hidden audio");
+        if (!audio || !(audio.currentSrc || audio.getAttribute("src"))) return;
+        // 직접 클릭에서 play()를 호출하여 브라우저 자동재생 제한을 피한다.
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        const fallback = () => {
+            if (!button.isConnected) return;
+            bypass = true;
+            try { button.click(); } finally { bypass = false; }
+        };
+        try {
+            audio.currentTime = 0;
+            const result = audio.play();
+            if (result && result.catch) result.catch(fallback);
+        } catch (_) { fallback(); }
+    };
+    doc[slot] = handler;
+    doc.addEventListener("click", handler, true);
+    window.addEventListener("pagehide", () => {
+        if (doc[slot] === handler) {
+            doc.removeEventListener("click", handler, true);
+            delete doc[slot];
+        }
+    });
+} catch (_) { /* iframe 접근 제한 시 Python 버튼 처리 사용 */ }
+</script>
+"""
+
 # ==========================================
 # 배경 음악
 # ==========================================
@@ -25,75 +66,54 @@ def conversation_audio_and_input(
     current,
     allow_input=True
 ):
-    # 매 턴 NPC 음성 자동 생성 및 재생
+    # 현재 대사별로 음성을 구분하여 다른 턴의 음성이 재생되지 않도록 한다.
+    episode = g['current_episode']
     if current:
         latest_turn = current[-1]['turn_number']
-        tts_key = (g['game_id'], latest_turn)
+        speech_key = (g['game_id'], 'turn', latest_turn)
+        payload = {'turn_number': latest_turn}
+    else:
+        speech_key = (g['game_id'], 'opening', episode)
+        payload = {'expected_episode': episode}
 
-        if S.turn.get('auto_tts_turn') != tts_key:
-            S.turn['auto_tts_turn'] = tts_key
-
-            ok, audio = act(
-                lambda: call(
-                    'POST',
-                    gamepath(g) + '/tts',
-                    payload={
-                        'turn_number': latest_turn
-                    },
-                    audio=True
-                )
-            )
-
-            if ok:
+    if S.turn.get('npc_speech_key') != speech_key:
+        S.turn['npc_speech_key'] = speech_key
+        S.turn.pop('tts', None)
+        S.turn.pop('tts_autoplay', None)
+        S.turn['npc_play_version'] = 0
+        if current or g.get('opening_dialogue'):
+            ok, audio = act(lambda: call(
+                'POST', gamepath(g) + '/tts', payload=payload, audio=True
+            ))
+            if ok and audio:
                 S.turn['tts'] = audio
                 S.turn['tts_autoplay'] = True
-    episode = g['current_episode']
-    if (
-        not current
-        and g.get('opening_dialogue')
-        and S.turn.get('opening_tts_episode') != episode
-    ):
-        S.turn['opening_tts_episode'] = episode
-        ok, audio = act(
-            lambda: call(
-                'POST',
-                gamepath(g) + '/tts',
-                payload={'expected_episode': episode},
-                audio=True
-            )
-        )
-        if ok:
-            S.turn['tts'] = audio
+
+    with st.container(key='npc_replay_button'):
+        replay = st.button('다시 듣기', key='npc_replay')
+    if replay:
+        # JS 브리지가 실행되지 않았거나 음성이 없을 때의 서버 측 대체 경로.
+        if not S.turn.get('tts'):
+            ok, audio = act(lambda: call(
+                'POST', gamepath(g) + '/tts', payload=payload, audio=True
+            ))
+            if ok and audio:
+                S.turn['tts'] = audio
+        if S.turn.get('tts'):
+            S.turn['npc_play_version'] = S.turn.get('npc_play_version', 0) + 1
             S.turn['tts_autoplay'] = True
-    if st.button('다시 듣기'):
-        if current:
-            payload = {
-                'turn_number': current[-1]['turn_number']
-            }
-        else:
-            payload = {
-                'expected_episode': episode
-            }
-        ok, audio = act(
-            lambda: call(
-                'POST',
-                gamepath(g) + '/tts',
-                payload=payload,
-                audio=True
-            )
-        )
-        if ok:
-            S.turn['tts'] = audio
-            S.turn['tts_autoplay'] = True
+
     if S.turn.get('tts'):
         raw = S.turn['tts']
-
         with st.container(key="npc_audio_hidden"):
-            st.audio(
-                raw,
-                format='audio/wav' if raw[:4] == b'RIFF' else 'audio/mpeg',
-                autoplay=S.turn.pop('tts_autoplay', False)
-            )
+            # 서버 측 재생 요청 시 새로운 플레이어 컨테이너를 사용한다.
+            with st.container(key=f"npc_player_{S.turn.get('npc_play_version', 0)}"):
+                st.audio(
+                    raw,
+                    format='audio/wav' if raw[:4] == b'RIFF' else 'audio/mpeg',
+                    autoplay=S.turn.pop('tts_autoplay', False)
+                )
+            components.html(_NPC_REPLAY_BRIDGE, height=0, width=0)
     if not allow_input:
         return '', None, False
 
