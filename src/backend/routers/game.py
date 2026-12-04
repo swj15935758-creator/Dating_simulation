@@ -18,6 +18,7 @@ from backend.services.game_manager import create_game_state
 from backend.services.conversation_manager import process_user_turn
 from backend.services.episode_manager import start_episode
 from backend.services.llm_service import call_gpt_json
+from backend.services.translation_service import TranslationError
 
 router = APIRouter()
 db = Database()
@@ -44,11 +45,14 @@ class Turn(BaseModel):
     expected_turn: int = Field(ge=1,le=15)
     user_utterance: str = Field(min_length=1,max_length=200)
     request_id: str | None = None
+    language: Literal['ko','en'] | None = None
 class Episode(BaseModel):
     expected_episode: int = Field(ge=1,le=3)
+    language: Literal['ko','en'] | None = None
 class TTS(BaseModel):
     turn_number: int | None = Field(default=None, ge=1, le=15)
     expected_episode: int | None = Field(default=None, ge=1, le=3)
+    language: Literal['ko','en'] | None = None
 
 def fail(code, detail):
     raise HTTPException(code, detail)
@@ -117,6 +121,14 @@ def snapshot(conn,gid,uid):
 
 def persona_key(g): return g['personality_type']+'_'+g['sex'].upper()
 
+def resolve_language(gid, language=None):
+    key = str(gid)
+    with _lock:
+        existing = _languages.get(key)
+        if existing is not None and language is not None and existing != language:
+            fail(409, '게임 시작 시 선택한 언어와 다릅니다.')
+        return _languages.setdefault(key, language or 'ko')
+
 def restore_state(g,rows):
     persona=get_character(persona_key(g))
     persona['character_name']=g['character_name']
@@ -126,6 +138,11 @@ def restore_state(g,rows):
                  affection=g['affection'],trust=g['trust'],is_finished=g['status']=='completed',
                  can_transition=g['status']=='playing' and total==ep*5)
     state['language']=_languages.get(str(g['game_id']),'ko')
+    with _lock:
+        state['episode_openings'] = {
+            episode: text for (game_id, episode), text in _openings.items()
+            if game_id == str(g['game_id'])
+        }
     for row in rows:
         n=row['turn_number']; e=(n-1)//5+1
         record={'episode':e,'turn':(n-1)%5+1,'user_message':row['user_utterance'],'character_message':row['ai_response'],'analysis':{'features':{k:row[k] for k in ('preference_match','dislike_match','empathy','interest','sincerity','context_match') if k in row}}}
@@ -160,7 +177,7 @@ def start(body: Start,uid=Depends(current_user)):
         db.insert_game(conn,body.game_id,uid,body.character_id)
         g,rows=snapshot(conn,body.game_id,uid)
         if str(g['character_id'])!=str(body.character_id): fail(409,'게임 ID 충돌')
-    _languages.setdefault(str(body.game_id),body.language)
+    resolve_language(body.game_id, body.language)
     # Opening failure does not roll back creation; UI provides retry.
     try: ensure_opening(g,rows)
     except Exception: logging.getLogger("uvicorn.error").exception("EP%s 오프닝 대사 생성 실패", g.get('current_episode'))
@@ -182,6 +199,7 @@ def ensure_opening(g,rows):
 def opening(gid: UUID,body: Episode,uid=Depends(current_user)):
     with db.transaction() as conn: g,rows=snapshot(conn,gid,uid)
     if g['status']!='playing' or g['current_episode']!=body.expected_episode or g['current_turn']!=(body.expected_episode-1)*5: fail(409,'오프닝 상태가 아닙니다.')
+    resolve_language(gid, body.language)
     ensure_opening(g,rows)
     return public_game(g,rows)
 
@@ -191,13 +209,17 @@ def turn(gid: UUID,body: Turn,uid=Depends(current_user)):
     if not text: fail(422,'대화를 입력하세요.')
     with db.transaction() as conn:
         g,rows=snapshot(conn,gid,uid)
+        resolve_language(gid, body.language)
         old=next((r for r in rows if r['turn_number']==n),None)
         if old:
             if old['user_utterance']==text: return public_game(g,rows)
             fail(409,'이미 저장된 턴입니다.')
         if g['status']!='playing' or n!=g['current_turn']+1 or n>g['current_episode']*5: fail(409,'턴 상태가 변경되었습니다.')
     # Slow model calls outside DB transaction. Compare snapshot again under row lock.
-    result=process_user_turn(restore_state(g,rows),text,include_internal=True)['db_result']
+    try:
+        result=process_user_turn(restore_state(g,rows),text,include_internal=True)['db_result']
+    except TranslationError:
+        fail(502, '분석용 한국어 번역에 실패했습니다. 같은 발언으로 다시 시도해 주세요.')
     with db.transaction() as conn:
         locked=db.lock_game(conn,gid,uid)
         if not locked: fail(404,'게임을 찾을 수 없습니다.')
@@ -218,6 +240,7 @@ def advance(gid: UUID,body: Episode,uid=Depends(current_user)):
     with db.transaction() as conn:
         locked=db.lock_game(conn,gid,uid)
         if not locked: fail(404,'게임을 찾을 수 없습니다.')
+        resolve_language(gid, body.language)
         if locked['current_episode']==body.expected_episode+1 and locked['current_turn']==body.expected_episode*5:
             pass
         elif not db.advance_episode(conn,gid,uid,body.expected_episode): fail(409,'에피소드 전환 불가')
@@ -244,6 +267,7 @@ def tts(gid: UUID, body: TTS, uid=Depends(current_user)):
 
     with db.transaction() as conn:
         game, _ = snapshot(conn, gid, uid)
+        language = resolve_language(gid, body.language)
 
         if body.turn_number is not None:
             turn = db.get_turn_by_number(conn, gid, uid, body.turn_number)
@@ -268,7 +292,7 @@ def tts(gid: UUID, body: TTS, uid=Depends(current_user)):
     result = synthesize_npc(
         text,
         persona_key(game),
-        _languages.get(str(gid), 'ko'),
+        language,
         affection,
         previous_text=previous
     )
