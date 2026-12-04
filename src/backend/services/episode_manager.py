@@ -24,7 +24,8 @@ def build_opening_context(state: dict) -> dict:
         "conversation_count": state["total_turn"],
         "affection": state["affection"],
         "trust": state["trust"],
-        "memory": state.get("memory", [])
+        "memory": state.get("memory", []),
+        **({"language": "en"} if state.get("language") == "en" else {})
     }
 
 
