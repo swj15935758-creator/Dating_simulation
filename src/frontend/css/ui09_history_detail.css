@@ -1,56 +1,50 @@
-/* history_detail.py 전용. 크기와 위치는 width, height, margin, padding으로 조정하세요. */
-.block-container {
-    /* 페이지 전체 크기 */
-    width: 1000px;
-    height: auto;
-    margin: 0 auto;
-    box-sizing: border-box;
-    padding-top: 48px;
-    padding-left: 24px;
-    padding-right: 24px;
+/* 상세 화면: 크기, 굵기, 행간, 여백 직접 조절 */
+:root {
+    --detail-width: 1000px;
+    --detail-title-size: 38px;
+    --detail-ending-size: 28px;
+    --detail-score-size: 48px;
+    --detail-score-label-size: 16px;
+    --detail-score-height: 112px;
+    --detail-font-size: 16px;
+    --detail-label-size: 13px;
+    --detail-analysis-size: 17px;
+    --detail-type-size: 28px;
+    --detail-type-weight: 750;
+    --detail-type-gap: 16px;
+    --detail-analysis-weight: 400;
+    --detail-line-height: 1.8;
+    --detail-letter-spacing: -0.3px;
+    --detail-padding: 28px;
+    --detail-gap: 20px;
+    --detail-radius: 20px;
+    --detail-border: #e4d1da;
+    --detail-panel-bg: #ffffff;
+    --detail-tint: #faf0f5;
+    --detail-muted: #806774;
+    --detail-button-width: 240px;
+    --detail-button-height: 48px;
 }
+.block-container { width: 100%; max-width: var(--detail-width); margin: 0 auto; padding: 48px 24px 40px; }
+.st-key-detail_title h1 { font-size: var(--detail-title-size); font-weight: 750; }
+.st-key-detail_summary { background: var(--detail-panel-bg); border: 1px solid var(--detail-border); border-radius: var(--detail-radius); padding: var(--detail-padding); }
+.detail-ending { text-align: center; color: var(--hl-primary); font-size: var(--detail-ending-size); font-weight: 700; padding: 4px 0 12px; }
+.detail-score { background: var(--detail-tint); border-radius: 16px; min-height: var(--detail-score-height); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
+.detail-score-label { font-size: var(--detail-score-label-size); font-weight: 600; color: var(--detail-muted); }
+.detail-score-value { font-size: var(--detail-score-size); font-weight: 600; line-height: 1.1; color: var(--hl-primary); }
+.detail-meta { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: var(--detail-gap); padding: var(--detail-gap) 0; border-bottom: 1px solid var(--detail-border); }
+.detail-label { font-size: var(--detail-label-size); color: var(--detail-muted); margin-bottom: 5px; }
+.detail-value { font-size: var(--detail-font-size); font-weight: 500; color: var(--hl-text); overflow-wrap: anywhere; }
+.detail-analysis-title { font-size: 20px; font-weight: 700; color: var(--hl-primary); margin-top: 8px; }
+.detail-analysis { background: var(--detail-tint); border-radius: 12px; padding: 18px; font-size: var(--detail-analysis-size); font-weight: var(--detail-analysis-weight); line-height: var(--detail-line-height); letter-spacing: var(--detail-letter-spacing); white-space: pre-wrap; word-break: keep-all; overflow-wrap: anywhere; }
+.detail-note { font-size: 13px; color: var(--detail-muted); margin-top: 10px; }
+.st-key-detail_records { margin-top: 10px; }
+.st-key-detail_back { margin-top: 20px; }
+.st-key-detail_back .stButton { display: flex; justify-content: center; }
+.st-key-detail_back button { width: var(--detail-button-width); height: var(--detail-button-height); }
+@media (max-width: 550px) { .detail-meta { grid-template-columns: 1fr; } .st-key-detail_summary { padding: 16px; } }
 
-/* detail_title: 위치/크기/여백/색상 */
-.st-key-detail_title {
-    width: 100%;
-    height: auto;
-    margin: 0 auto;
-    padding: 0px;
-    border-radius: @radius@px;
-    /* background: var(--hl-surface); */
-}
-.st-key-detail_title button {
-    width: 100%;
-    height: 44px;
-    margin: 0 auto;
-}
-
-/* detail_summary: 위치/크기/여백/색상 */
-.st-key-detail_summary {
-    width: 100%;
-    height: auto;
-    margin: 0 auto;
-    padding: 0px;
-    border-radius: @radius@px;
-    /* background: var(--hl-surface); */
-}
-.st-key-detail_summary button {
-    width: 100%;
-    height: 44px;
-    margin: 0 auto;
-}
-
-/* detail_records: 위치/크기/여백/색상 */
-.st-key-detail_records {
-    width: 100%;
-    height: auto;
-    margin: 0 auto;
-    padding: 0px;
-    border-radius: @radius@px;
-    /* background: var(--hl-surface); */
-}
-.st-key-detail_records button {
-    width: 100%;
-    height: 44px;
-    margin: 0 auto;
-}
+/* 유형 제목과 분석 본문을 각각 조절 */
+.detail-analysis-title { text-align: center; }
+.detail-type-name { text-align: center; color: var(--hl-primary, #963c58); font-size: var(--detail-type-size); font-weight: var(--detail-type-weight); margin-bottom: var(--detail-type-gap); }
+.detail-analysis-body { text-align: center; white-space: pre-wrap; }

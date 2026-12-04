@@ -302,3 +302,34 @@
     margin-bottom: 6px;
     color: #963c58;
 }
+
+/* ==========================================
+   상단 계정 및 로그아웃 버튼
+   ========================================== */
+
+.st-key-account_header {
+    width: 100%;
+    margin: 0;
+    padding: 0;
+}
+
+/* 로그아웃 버튼 오른쪽 정렬 */
+.st-key-header_logout [data-testid="stButton"] {
+    display: flex;
+    justify-content: flex-end;
+    width: 100%;
+}
+
+/* 로그아웃 버튼 디자인 */
+.st-key-header_logout button {
+    width: auto !important;
+    min-width: 80px;
+    height: 36px;
+
+    margin-left: auto;
+    margin-right: 0;
+
+    font-size: 13px;
+    font-weight: 400;
+    border-radius: 20px;
+}

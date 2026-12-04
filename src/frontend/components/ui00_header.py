@@ -1,14 +1,38 @@
 import streamlit as st
-from css.ui00_design import T
 from session import S, logout
 from ui_actions import act, call
 
-def header(title): st.title(title)
+
+def header(title):
+    st.title(title)
 
 
 def account_header():
+
     if S.user:
-        a,b=st.columns(T['layout']['account_header']); a.caption(S.user['name']+'님')
-        if b.button('로그아웃'):
-            ok,_=act(lambda:call('POST','/auth/logout'))
-            if ok: logout()
+
+        # 사용자 이름 / 로그아웃 버튼 배치
+        left, right = st.columns(
+            [9, 1],
+            vertical_alignment="center"
+        )
+
+        # 사용자 이름 왼쪽 정렬
+        with left:
+            st.caption(S.user["name"] + "님")
+
+        # 로그아웃 버튼 오른쪽 정렬
+        with right:
+            with st.container(key="header_logout"):
+
+                if st.button(
+                    "로그아웃",
+                    key="account_logout_btn"
+                ):
+
+                    ok, _ = act(
+                        lambda: call("POST", "/auth/logout")
+                    )
+
+                    if ok:
+                        logout()
