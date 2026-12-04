@@ -3,6 +3,7 @@ from backend.services.llm_service import (
     analyze_conversation
 )
 
+from backend.services.translation_service import build_analysis_context
 from backend.services.empathy_service import predict_empathy_types
 from backend.services.score_service import predict_score
 
@@ -485,12 +486,22 @@ def process_user_turn(
     # 이번 턴의 캐릭터 답변을 생성하기 전에
     # 사용자 발언과 직전 대화 문맥을 분석한다.
 
+    language = state.get("language", "ko")
+    analysis_context = context
+    analysis_message = user_message
+    analysis_previous_character = previous_character_message
+
+    if language == "en":
+        analysis_context, analysis_message, analysis_previous_character = build_analysis_context(
+            context, user_message, previous_character_message
+        )
+
     analysis = analyze_conversation(
         persona=persona,
-        context=context,
+        context=analysis_context,
         episode=episode,
-        user_message=user_message,
-        character_message=previous_character_message
+        user_message=analysis_message,
+        character_message=analysis_previous_character
     )
 
     if not isinstance(analysis, dict):
@@ -513,7 +524,7 @@ def process_user_turn(
             context={
                 "conversation_history": []
             },
-            user_message=user_message,
+            user_message=analysis_message,
             character_message=""
         )
 
@@ -631,6 +642,8 @@ def process_user_turn(
     # 캐릭터 응답에 전달하는 점수만 최신 값으로 변경한다.
 
     response_context = dict(context)
+    if language == "en":
+        response_context["language"] = language
 
     response_context["affection"] = expected_affection
     response_context["trust"] = expected_trust
