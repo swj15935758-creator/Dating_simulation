@@ -13,6 +13,8 @@ def load_game(page):
     if not ok:
         st.stop()
 
+    g = {**g, 'language': S.language}
+
     S.game = {
         **g,
         'user_type': g.get('user_type'),
