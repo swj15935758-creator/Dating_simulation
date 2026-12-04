@@ -9,6 +9,7 @@ def initialize_session():
         token=None,
         character=None,
         game=None,
+        language="ko",
         turn={},
         ui={"page": "start"},
         history={},
@@ -43,6 +44,7 @@ def apply(g, stay_on_play=False):
 
     S.game = {
         **g,
+        'language': S.language,
         'user_type': g.get('user_type'),
         'user_feedback': None
     }
