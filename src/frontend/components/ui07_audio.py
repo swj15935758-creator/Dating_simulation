@@ -67,6 +67,7 @@ def conversation_audio_and_input(
     allow_input=True
 ):
     # 현재 대사별로 음성을 구분하여 다른 턴의 음성이 재생되지 않도록 한다.
+    lang = S.get('language', g.get('language', 'ko'))
     episode = g['current_episode']
     if current:
         latest_turn = current[-1]['turn_number']
@@ -75,6 +76,9 @@ def conversation_audio_and_input(
     else:
         speech_key = (g['game_id'], 'opening', episode)
         payload = {'expected_episode': episode}
+
+    payload['language'] = lang
+    speech_key = (*speech_key, lang)
 
     if S.turn.get('npc_speech_key') != speech_key:
         S.turn['npc_speech_key'] = speech_key
@@ -126,7 +130,6 @@ def conversation_audio_and_input(
     with st.container(key='game_conversation_panel', border=True):
         # 첫마디가 잘리지 않는 녹음기: 에코 제거 끔 + 녹음 중 배경음 일시정지 (components/ui07_mic)
         from components.ui07_mic import ext_of, mic_recorder
-        lang = g.get('language', 'ko')
         rec = mic_recorder(key=f'mic_{S.audio_version}', lang=lang)
         _, reset_col, _ = st.columns([1, 1, 1])
         with reset_col:
