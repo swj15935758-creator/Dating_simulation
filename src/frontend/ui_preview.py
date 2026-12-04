@@ -26,13 +26,20 @@ def preview_request(method,path,token=None,payload=None,files=None,data=None,key
     if path=='/auth/logout' and method=='POST':
         s.pop('_preview_token',None); return None
     if path=='/characters' and method=='GET': return deepcopy(CHARACTERS)
-    if path=='/games' and method=='GET': return deepcopy(list(games.values()))
+    if path=='/games' and method=='GET': return deepcopy([g for g in games.values() if g["status"]=="completed"])
+    if path=='/games/history/analysis' and method=='GET':
+        n=sum(len(g['turns']) for g in games.values() if g['status']=='completed')
+        return {'turn_count': n, 'game_count':sum(g['status']=='completed' for g in games.values()), **{k: (0.5 if n else None) for k in ('preference_match','empathy','interest','sincerity','context_match','dislike_avoidance')}}
+    if path=='/games/history/analysis' and method=='POST':
+        completed=[g for g in games.values() if g['status']=='completed']
+        if not completed: raise APIError('완료된 플레이가 없습니다.')
+        return {'summary':'[UI 테스트] 전체 완료 게임의 대화 지표를 종합한 예시입니다.', 'game_count':len(completed),'turn_count':sum(len(g['turns']) for g in completed),'used_summary_count':0,'saved_summary_count':0}
     if path=='/games' and method=='POST':
         gid=p.get('game_id') or uuid4().hex
         if gid in games: return deepcopy(games[gid])
         c=next((c for c in CHARACTERS if c['character_id']==p.get('character_id')),None)
         if not c: raise APIError('캐릭터 선택 오류')
-        g=dict(game_id=gid,character_id=c['character_id'],character_name=c['name'],personality_type=c['personality_type'],sex=c['sex'],language=p.get('language','ko'),current_episode=1,current_turn=0,affection=20,trust=20,status='playing',ending_type=None,user_type=None,user_feedback=None,turns=[],started_at=datetime.now().isoformat(timespec='seconds'))
+        g=dict(game_id=gid,character_id=c['character_id'],character_name=c['name'],personality_type=c['personality_type'],sex=c['sex'],language=p.get('language','ko'),current_episode=1,current_turn=0,affection=20,trust=20,status='playing',ending_type=None,user_type=None,user_feedback=None,turns=[],started_at=datetime.now().astimezone().isoformat(timespec='seconds'))
         scene(g); games[gid]=g; return deepcopy(g)
     if path=='/speech/transcribe':
         return {'text':'[UI 테스트] 오늘 만나서 반가워요.'}
@@ -52,6 +59,7 @@ def preview_request(method,path,token=None,payload=None,files=None,data=None,key
         # 실제 백엔드 및 DB와 동일한 평균 점수 기준 적용
         if n==15:
             g['status']='completed'
+            g['completed_at']=datetime.now().astimezone().isoformat(timespec='seconds')
 
             avg=(g['affection']+g['trust'])/2
 

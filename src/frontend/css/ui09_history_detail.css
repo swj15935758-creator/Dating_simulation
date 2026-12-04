@@ -1,50 +1,537 @@
-/* 상세 화면: 크기, 굵기, 행간, 여백 직접 조절 */
-:root {
-    --detail-width: 1000px;
-    --detail-title-size: 38px;
-    --detail-ending-size: 28px;
-    --detail-score-size: 48px;
-    --detail-score-label-size: 16px;
-    --detail-score-height: 112px;
-    --detail-font-size: 16px;
-    --detail-label-size: 13px;
-    --detail-analysis-size: 17px;
-    --detail-type-size: 28px;
-    --detail-type-weight: 750;
-    --detail-type-gap: 16px;
-    --detail-analysis-weight: 400;
-    --detail-line-height: 1.8;
-    --detail-letter-spacing: -0.3px;
-    --detail-padding: 28px;
-    --detail-gap: 20px;
-    --detail-radius: 20px;
-    --detail-border: #e4d1da;
-    --detail-panel-bg: #ffffff;
-    --detail-tint: #faf0f5;
-    --detail-muted: #806774;
-    --detail-button-width: 240px;
-    --detail-button-height: 48px;
-}
-.block-container { width: 100%; max-width: var(--detail-width); margin: 0 auto; padding: 48px 24px 40px; }
-.st-key-detail_title h1 { font-size: var(--detail-title-size); font-weight: 750; }
-.st-key-detail_summary { background: var(--detail-panel-bg); border: 1px solid var(--detail-border); border-radius: var(--detail-radius); padding: var(--detail-padding); }
-.detail-ending { text-align: center; color: var(--hl-primary); font-size: var(--detail-ending-size); font-weight: 700; padding: 4px 0 12px; }
-.detail-score { background: var(--detail-tint); border-radius: 16px; min-height: var(--detail-score-height); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
-.detail-score-label { font-size: var(--detail-score-label-size); font-weight: 600; color: var(--detail-muted); }
-.detail-score-value { font-size: var(--detail-score-size); font-weight: 600; line-height: 1.1; color: var(--hl-primary); }
-.detail-meta { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: var(--detail-gap); padding: var(--detail-gap) 0; border-bottom: 1px solid var(--detail-border); }
-.detail-label { font-size: var(--detail-label-size); color: var(--detail-muted); margin-bottom: 5px; }
-.detail-value { font-size: var(--detail-font-size); font-weight: 500; color: var(--hl-text); overflow-wrap: anywhere; }
-.detail-analysis-title { font-size: 20px; font-weight: 700; color: var(--hl-primary); margin-top: 8px; }
-.detail-analysis { background: var(--detail-tint); border-radius: 12px; padding: 18px; font-size: var(--detail-analysis-size); font-weight: var(--detail-analysis-weight); line-height: var(--detail-line-height); letter-spacing: var(--detail-letter-spacing); white-space: pre-wrap; word-break: keep-all; overflow-wrap: anywhere; }
-.detail-note { font-size: 13px; color: var(--detail-muted); margin-top: 10px; }
-.st-key-detail_records { margin-top: 10px; }
-.st-key-detail_back { margin-top: 20px; }
-.st-key-detail_back .stButton { display: flex; justify-content: center; }
-.st-key-detail_back button { width: var(--detail-button-width); height: var(--detail-button-height); }
-@media (max-width: 550px) { .detail-meta { grid-template-columns: 1fr; } .st-key-detail_summary { padding: 16px; } }
 
-/* 유형 제목과 분석 본문을 각각 조절 */
-.detail-analysis-title { text-align: center; }
-.detail-type-name { text-align: center; color: var(--hl-primary, #963c58); font-size: var(--detail-type-size); font-weight: var(--detail-type-weight); margin-bottom: var(--detail-type-gap); }
-.detail-analysis-body { text-align: center; white-space: pre-wrap; }
+/* ==========================================
+   HEARTLINE 플레이 상세 화면
+   ========================================== */
+
+:root {
+    --detail-width: 1380px;
+
+    --detail-font:
+        Pretendard,
+        "Malgun Gothic",
+        "맑은 고딕",
+        "Apple SD Gothic Neo",
+        sans-serif;
+
+    --detail-primary: #963C58;
+    --detail-text: #402C35;
+    --detail-muted: #806774;
+
+    --detail-pink: #F9E4EE;
+    --detail-purple: #EEE7FA;
+    --detail-purple-text: #624197;
+
+    --detail-surface: #FFFFFF;
+    --detail-border: #E4D1DA;
+
+    --detail-radius: 18px;
+    --detail-gap: 20px;
+}
+
+
+/* ==========================================
+   1. 전체 화면 및 폰트
+   ========================================== */
+
+.block-container {
+    width: 100%;
+    max-width: var(--detail-width) !important;
+    margin: 0 auto;
+    padding: 32px 32px 40px;
+}
+
+.stApp,
+.stApp p,
+.stApp h1,
+.stApp h2,
+.stApp h3,
+.stApp button {
+    font-family: var(--detail-font);
+}
+
+.st-key-detail_title h1 {
+    font-size: 40px;
+    font-weight: 750;
+    color: var(--detail-primary);
+    letter-spacing: -0.7px;
+}
+
+.stApp h2,
+.stApp h3 {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--detail-primary);
+}
+
+
+/* ==========================================
+   2. 플레이 상세 상단 카드
+   ========================================== */
+
+.history-detail-panel {
+    background: var(--detail-surface);
+    border: 1px solid var(--detail-border);
+    border-radius: var(--detail-radius);
+    padding: 24px;
+}
+
+.history-detail-hero {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+}
+
+.history-detail-profile {
+    flex-shrink: 0;
+}
+
+.history-detail-info {
+    flex: 1;
+    min-width: 0;
+}
+
+
+/* ==========================================
+   3. 캐릭터 프로필 이미지
+   ========================================== */
+
+.history-detail-profile .history-avatar {
+    display: block;
+    width: 148px;
+    height: 178px;
+    object-fit: contain;
+    object-position: center;
+    background: #F0E2E9;
+    border-radius: 14px;
+}
+
+.history-avatar-empty {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    color: var(--detail-primary);
+    font-size: 42px;
+}
+
+
+/* ==========================================
+   4. 캐릭터 이름 및 플레이 정보
+   ========================================== */
+
+.history-detail-name {
+    color: var(--detail-text);
+    font-size: 30px;
+    font-weight: 750;
+    line-height: 1.4;
+    letter-spacing: -0.5px;
+    overflow-wrap: anywhere;
+}
+
+.history-detail-meta {
+    margin-top: 10px;
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--detail-muted);
+}
+
+.history-detail-ending {
+    display: inline-block;
+    margin-top: 16px;
+    padding: 8px 20px;
+
+    background: var(--detail-pink);
+    color: var(--detail-primary);
+
+    font-size: 20px;
+    font-weight: 700;
+
+    border-radius: 30px;
+}
+
+
+/* ==========================================
+   5. 최종 호감도 및 신뢰도 카드
+   ========================================== */
+
+.history-detail-scores {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+
+    flex: 1.15;
+    min-width: 0;
+}
+
+.history-detail-score {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+
+    min-width: 0;
+    min-height: 148px;
+    padding: 24px;
+
+    border-radius: 14px;
+}
+
+.history-detail-score.affection {
+    background: var(--detail-pink);
+    color: var(--detail-primary);
+}
+
+.history-detail-score.trust {
+    background: var(--detail-purple);
+    color: var(--detail-purple-text);
+}
+
+.history-detail-score span {
+    display: block;
+    margin-bottom: 10px;
+
+    font-size: 17px;
+    font-weight: 650;
+}
+
+.history-detail-score strong {
+    display: block;
+
+    font-size: 44px;
+    font-weight: 750;
+    line-height: 1.2;
+
+    overflow-wrap: anywhere;
+}
+
+
+/* ==========================================
+   6. 턴별 점수 변화 그래프
+   ========================================== */
+
+.st-key-detail_chart_panel {
+    background: var(--detail-surface);
+    border: 1px solid var(--detail-border);
+    border-radius: var(--detail-radius);
+
+    padding: 24px;
+    margin-top: 8px;
+}
+
+.st-key-detail_chart_panel h3 {
+    font-size: 25px;
+    font-weight: 750;
+    color: var(--detail-primary);
+}
+
+.st-key-detail_chart_panel
+[data-testid="stVegaLiteChart"] {
+    width: 100%;
+    margin-top: 12px;
+}
+
+.st-key-detail_chart_panel
+[data-testid="stCaptionContainer"] p {
+    color: var(--detail-muted);
+    font-size: 14px;
+    text-align: center;
+}
+
+
+/* ==========================================
+   7. 최고 상승 및 최대 하락 카드
+   ========================================== */
+
+.history-extreme-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.history-extreme-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+
+    padding: 22px 26px;
+    min-height: 140px;
+
+    border-radius: 14px;
+}
+
+.history-extreme-card.up {
+    background: var(--detail-pink);
+    color: var(--detail-primary);
+}
+
+.history-extreme-card.down {
+    background: var(--detail-purple);
+    color: var(--detail-purple-text);
+}
+
+.history-extreme-card span {
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.history-extreme-card strong {
+    display: block;
+    margin-top: 8px;
+
+    font-size: 36px;
+    font-weight: 750;
+    line-height: 1.3;
+}
+
+.history-extreme-card small {
+    margin-top: 6px;
+
+    font-size: 14px;
+    font-weight: 500;
+}
+
+
+/* ==========================================
+   8. 나의 대화 유형 분석 카드
+   ========================================== */
+
+.st-key-detail_user_analysis {
+    background: var(--detail-surface);
+    border: 1px solid var(--detail-border);
+    border-radius: var(--detail-radius);
+
+    padding: 14px;
+}
+
+.history-user-analysis {
+    background: #FBF6F8;
+
+    border-radius: 12px;
+    padding: 24px;
+}
+
+.history-user-analysis h3 {
+    margin: 0 0 16px;
+
+    font-size: 25px;
+    font-weight: 750;
+    color: var(--detail-primary);
+}
+
+.history-analysis-body {
+    font-size: 18px;
+    line-height: 1.9;
+    color: var(--detail-text);
+
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    word-break: keep-all;
+}
+
+.history-user-analysis small {
+    display: block;
+    margin-top: 18px;
+
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--detail-muted);
+}
+
+
+/* ==========================================
+   9. 전체 대화 기록
+   ========================================== */
+
+.st-key-detail_records {
+    background: var(--detail-surface);
+    border: 1px solid var(--detail-border);
+    border-radius: var(--detail-radius);
+
+    padding: 22px;
+}
+
+.st-key-detail_records h3 {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--detail-primary);
+}
+
+.st-key-detail_records
+[data-testid="stCaptionContainer"] p {
+    font-size: 14px;
+    color: var(--detail-muted);
+}
+
+.st-key-detail_records
+[data-testid="stMarkdownContainer"] p {
+    font-size: 16px;
+    line-height: 1.8;
+
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+
+/* ==========================================
+   10. 보기 / 닫기 버튼
+   ========================================== */
+
+[class*="st-key-analysis_toggle_"] button,
+[class*="st-key-records_toggle_"] button {
+    width: 100%;
+    min-height: 52px;
+
+    background: var(--detail-primary);
+    color: #FFFFFF;
+
+    border: none;
+    border-radius: 25px;
+
+    font-size: 16px;
+    font-weight: 700;
+
+    transition: background 0.2s ease;
+}
+
+[class*="st-key-analysis_toggle_"] button p,
+[class*="st-key-records_toggle_"] button p {
+    font-family: var(--detail-font);
+    font-size: 16px;
+    font-weight: 700;
+}
+
+[class*="st-key-analysis_toggle_"] button:hover,
+[class*="st-key-records_toggle_"] button:hover {
+    background: #7C2D47;
+    color: #FFFFFF;
+}
+
+
+/* ==========================================
+   11. 돌아가기 버튼
+   ========================================== */
+
+.st-key-detail_return button {
+    min-width: 160px;
+    min-height: 46px;
+
+    background: var(--detail-primary);
+    color: #FFFFFF;
+
+    border: none;
+    border-radius: 24px;
+
+    font-size: 15px;
+    font-weight: 650;
+}
+
+.st-key-detail_return button:hover {
+    background: #7C2D47;
+}
+
+
+/* ==========================================
+   12. 태블릿 반응형
+   ========================================== */
+
+@media (max-width: 1000px) {
+
+    .history-detail-hero {
+        flex-wrap: wrap;
+        gap: 20px;
+    }
+
+    .history-detail-scores {
+        flex: 0 0 100%;
+    }
+
+    .history-detail-name {
+        font-size: 26px;
+    }
+
+    .history-detail-score {
+        min-height: 110px;
+        padding: 20px;
+    }
+
+    .history-detail-score strong {
+        font-size: 36px;
+    }
+}
+
+
+/* ==========================================
+   13. 모바일 반응형
+   ========================================== */
+
+@media (max-width: 600px) {
+
+    .block-container {
+        padding: 24px 14px 30px;
+    }
+
+    .history-detail-panel {
+        padding: 16px;
+    }
+
+    .history-detail-hero {
+        gap: 16px;
+    }
+
+    .history-detail-profile .history-avatar {
+        width: 100px;
+        height: 130px;
+    }
+
+    .history-detail-name {
+        font-size: 22px;
+    }
+
+    .history-detail-meta {
+        font-size: 13px;
+    }
+
+    .history-detail-ending {
+        font-size: 15px;
+        padding: 6px 14px;
+    }
+
+    .history-detail-scores,
+    .history-extreme-grid {
+        gap: 10px;
+    }
+
+    .history-detail-score,
+    .history-extreme-card {
+        min-height: 110px;
+        padding: 16px;
+    }
+
+    .history-detail-score strong,
+    .history-extreme-card strong {
+        font-size: 28px;
+    }
+
+    .history-detail-score span,
+    .history-extreme-card span {
+        font-size: 14px;
+    }
+
+    .history-extreme-card small {
+        font-size: 12px;
+    }
+
+    .st-key-detail_chart_panel {
+        padding: 12px;
+    }
+
+    .history-user-analysis {
+        padding: 16px;
+    }
+
+    .history-analysis-body {
+        font-size: 15px;
+    }
+
+    .st-key-detail_records {
+        padding: 14px;
+    }
+}

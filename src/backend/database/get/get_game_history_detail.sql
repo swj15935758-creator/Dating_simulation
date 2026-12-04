@@ -2,7 +2,7 @@
 -- 본인 게임 상세 이력 및 확정 대화 조회 (턴 오름차순)
 -- 파라미터: game_id, user_id
 
-SELECT gs.game_id, gs.character_id,
+SELECT gs.game_id, gs.character_id, gs.language,
        c.name AS character_name,
        c.personality_type, c.sex,
        gs.current_episode, gs.current_turn,

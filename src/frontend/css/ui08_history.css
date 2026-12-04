@@ -1,35 +1,3 @@
-/* 목록 화면: 아래 값만 변경해도 전체 디자인 조절 가능 */
-:root {
-    --history-width: 1000px;
-    --history-title-size: 38px;
-    --history-font-size: 16px;
-    --history-heading-size: 14px;
-    --history-row-height: 76px;
-    --history-padding: 20px;
-    --history-radius: 18px;
-    --history-border: #e4d1da;
-    --history-header-bg: #f0dce5;
-    --history-row-bg: #ffffff;
-    --history-alt-bg: #faf0f5;
-    --history-muted: #806774;
-    --history-button-width: 240px;
-    --history-button-height: 48px;
-    --history-letter-spacing: -0.3px;
-}
-.block-container { width: 100%; max-width: var(--history-width); margin: 0 auto; padding: 48px 24px 40px; }
-.st-key-history_title h1 { font-size: var(--history-title-size); font-weight: 750; }
-.st-key-history_table { border: 1px solid var(--history-border); border-radius: var(--history-radius); overflow: hidden; }
-.st-key-history_table > [data-testid="stVerticalBlock"] { gap: 0; }
-.st-key-history_table_header { background: var(--history-header-bg); padding: 8px var(--history-padding); }
-[class*="st-key-history_row_"] { min-height: var(--history-row-height); padding: 12px var(--history-padding); background: var(--history-row-bg); border-top: 1px solid var(--history-border); justify-content: center; }
-[class*="st-key-history_row_1_"] { background: var(--history-alt-bg); }
-.history-cell { font-size: var(--history-font-size); color: var(--hl-text); letter-spacing: var(--history-letter-spacing); line-height: 1.5; overflow-wrap: anywhere; }
-.history-heading { font-size: var(--history-heading-size); font-weight: 700; color: var(--history-muted); }
-.history-date { color: var(--history-muted); font-weight: 600; }
-.history-character { font-weight: 600; }
-.history-ending { color: var(--hl-primary); }
-.st-key-history_table .stButton button { width: 100%; min-height: 38px; font-size: 14px; color: var(--hl-primary); background: transparent; border: 1px solid var(--history-border); border-radius: 10px; }
-.st-key-history_table .stButton button:hover { background: var(--history-header-bg); }
-.st-key-history_back { margin-top: 24px; }
-.st-key-history_back .stButton { display: flex; justify-content: center; }
-.st-key-history_back button { width: var(--history-button-width); height: var(--history-button-height); }
+/* HISTORY summary: shared dashboard styles loaded by ui00_design.css() */
+.st-key-history_table .stButton button {width:100%;min-height:38px;font-size:15px;color:var(--hl-primary);background:#fff;border:1px solid #e4d1da;border-radius:10px;}
+.st-key-history_table .stButton button:hover {background:#fae8f0;}

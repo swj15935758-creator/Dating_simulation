@@ -2,7 +2,7 @@
 -- 본인의 완료된 게임 이력 조회
 -- 파라미터: user_id
 
-SELECT gs.game_id, gs.character_id,
+SELECT gs.game_id, gs.character_id, gs.language,
        c.name AS character_name,
        c.personality_type, c.sex,
        gs.current_episode, gs.current_turn,

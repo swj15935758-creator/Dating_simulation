@@ -7,6 +7,7 @@ from views.ui02_signup import render_signup
 from views.ui03_login import render_login
 from views.ui04_character import render_characters
 from views.ui08_history import render_history
+from views.ui10_history_analysis import render_history_analysis
 from views.ui09_history_detail import render_history_detail
 from views.ui05_game import render_game
 from views.ui06_transition import render_transition
@@ -19,7 +20,7 @@ css(page)
 PAGES={
     'start':render_start, 'signup':render_signup, 'login':render_login,
     'characters':render_characters, 'history':render_history,
-    'history_detail':render_history_detail, 'play':render_game,
+    'history_detail':render_history_detail, 'history_analysis':render_history_analysis, 'play':render_game,
     'result':render_transition, 'ending':render_ending,
 }
 if page not in PAGES: go('start')

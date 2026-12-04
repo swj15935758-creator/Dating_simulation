@@ -220,13 +220,13 @@ def render_ending():
         with history_col:
 
             if st.button(
-                "플레이 이력",
+                "플레이 상세",
                 key="ending_history_btn",
                 use_container_width=True
             ):
 
-                S.history = {"return": "ending"}
-                go("history")
+                S.history = {"selected_game_id": g["game_id"], "detail_return": "characters"}
+                go("history_detail")
 
         with character_col:
 

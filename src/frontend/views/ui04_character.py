@@ -7,6 +7,7 @@ from session import S, go, apply
 from ui_actions import act, call
 from css.ui00_design import T, asset, uri
 from components.ui00_header import header
+from components.ui10_history_nav import history_nav
 from components.ui06_scene import profile
 
 
@@ -60,14 +61,8 @@ def render_characters():
         header(labels["title"])
 
     # 상단 메뉴
-    top_left, top_right = st.columns([1, 1])
-
-    with top_left:
-        if st.button(labels["history"], key="history_btn"):
-            S.history = {"return": "characters"}
-            go("history")
-
-    with top_right:
+    history_nav("characters")
+    with st.container(key="character_language_row"):
 
         language = st.radio(
             labels["language"],
