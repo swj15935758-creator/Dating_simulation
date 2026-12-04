@@ -13,7 +13,7 @@ CREATE TABLE game_sessions (
         REFERENCES characters(character_id) ON DELETE RESTRICT,
                                         -- 캐릭터 ID (참조 중인 캐릭터 삭제 제한)
 
-    language VARCHAR(2) CONSTRAINT ck_game_sessions_language CHECK (language IS NULL OR language IN ('ko', 'en')),
+    language VARCHAR(2) DEFAULT 'ko' CONSTRAINT ck_game_sessions_language CHECK (language IS NULL OR language IN ('ko', 'en')),
 
     -- 게임 진행 상태
     current_episode SMALLINT NOT NULL

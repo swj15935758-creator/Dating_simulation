@@ -9,4 +9,5 @@ SELECT COUNT(*) AS turn_count,
        AVG(1 - gt.dislike_match) AS dislike_avoidance
 FROM game_turns gt
 JOIN game_sessions gs ON gs.game_id = gt.game_id
-WHERE gs.user_id = %s AND gs.status = 'completed';
+WHERE gs.user_id = %s AND gs.status = 'completed'
+  AND (%s::uuid IS NULL OR gs.character_id = %s::uuid);

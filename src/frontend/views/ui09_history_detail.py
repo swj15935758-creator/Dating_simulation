@@ -10,7 +10,7 @@ from components.ui00_header import header
 from components.ui07_dialogue import records
 from components.ui11_history_visuals import avatar, esc
 from views.ui08_history import date_label, character_label
-from history_metrics import score_points, extremes
+from history_metrics import score_points, extremes, score_label, composite_score
 
 
 # ==========================================
@@ -66,8 +66,6 @@ def render_detail_summary(g):
 
     ending = g.get('ending_type') or '진행 중'
 
-    affection = g.get('affection', '—')
-    trust = g.get('trust', '—')
 
     st.html(
         f"""
@@ -88,6 +86,7 @@ def render_detail_summary(g):
                     <div class="history-detail-meta">
                         {esc(date)}
                         · {esc(g.get('current_turn', '—'))}턴
+                        · {esc({"ko":"한국어","en":"영어"}.get(g.get("language"),"미확인"))}
                     </div>
 
                     <div class="history-detail-ending">
@@ -102,7 +101,7 @@ def render_detail_summary(g):
 
                         <span>최종 호감도</span>
 
-                        <strong>{esc(affection)}점</strong>
+                        <strong>{esc(score_label(g.get("affection")))}</strong>
 
                     </div>
 
@@ -110,8 +109,13 @@ def render_detail_summary(g):
 
                         <span>최종 신뢰도</span>
 
-                        <strong>{esc(trust)}점</strong>
+                        <strong>{esc(score_label(g.get("trust")))}</strong>
 
+                    </div>
+
+                    <div class="history-detail-score composite">
+                        <span>최종 종합점수</span>
+                        <strong>{esc(score_label(composite_score(g.get("affection"),g.get("trust"))))}</strong>
                     </div>
 
                 </div>

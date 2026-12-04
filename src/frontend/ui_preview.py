@@ -2,6 +2,7 @@
 from copy import deepcopy
 from datetime import datetime
 from uuid import uuid4
+from urllib.parse import urlsplit, parse_qs
 import streamlit as st
 from ui_api import APIError, Unauthorized
 
@@ -10,6 +11,9 @@ EP = [('처음 만나는 날','오후 3시, 종로 루프탑 카페.','안녕하
 
 
 def preview_request(method,path,token=None,payload=None,files=None,data=None,key=None,audio=False):
+    query = parse_qs(urlsplit(path).query)
+    path = urlsplit(path).path
+    character_id = query.get("character_id", [None])[0]
     p=payload or {}
     s=st.session_state
     if method=='POST' and path=='/auth/login':
@@ -28,12 +32,13 @@ def preview_request(method,path,token=None,payload=None,files=None,data=None,key
     if path=='/characters' and method=='GET': return deepcopy(CHARACTERS)
     if path=='/games' and method=='GET': return deepcopy([g for g in games.values() if g["status"]=="completed"])
     if path=='/games/history/analysis' and method=='GET':
-        n=sum(len(g['turns']) for g in games.values() if g['status']=='completed')
-        return {'turn_count': n, 'game_count':sum(g['status']=='completed' for g in games.values()), **{k: (0.5 if n else None) for k in ('preference_match','empathy','interest','sincerity','context_match','dislike_avoidance')}}
+        completed=[g for g in games.values() if g['status']=='completed' and (character_id is None or g['character_id']==character_id)]
+        n=sum(len(g['turns']) for g in completed)
+        return {'turn_count': n, 'game_count':len(completed), **{k: (0.5 if n else None) for k in ('preference_match','empathy','interest','sincerity','context_match','dislike_avoidance')}}
     if path=='/games/history/analysis' and method=='POST':
-        completed=[g for g in games.values() if g['status']=='completed']
+        completed=[g for g in games.values() if g['status']=='completed' and (character_id is None or g['character_id']==character_id)]
         if not completed: raise APIError('완료된 플레이가 없습니다.')
-        return {'summary':'[UI 테스트] 전체 완료 게임의 대화 지표를 종합한 예시입니다.', 'game_count':len(completed),'turn_count':sum(len(g['turns']) for g in completed),'used_summary_count':0,'saved_summary_count':0}
+        return {'summary':'[UI 테스트] 상대의 이야기를 잘 이어가고 있어요. 공감 표현을 조금 더 자주 사용해 보세요.', 'game_count':len(completed),'turn_count':sum(len(g['turns']) for g in completed),'used_summary_count':0,'saved_summary_count':0}
     if path=='/games' and method=='POST':
         gid=p.get('game_id') or uuid4().hex
         if gid in games: return deepcopy(games[gid])

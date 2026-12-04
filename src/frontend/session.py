@@ -42,6 +42,7 @@ def logout():
 
 def apply(g, stay_on_play=False):
 
+    S.language = g.get("language") or S.language
     S.game = {
         **g,
         'language': S.language,

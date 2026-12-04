@@ -76,8 +76,11 @@ class Database:
     def get_games(self, connection, user_id):
         return self.query(connection, 'get/get_game_history.sql', (user_id,), many=True)
 
-    def get_history_analysis(self, connection, user_id):
-        return self.query(connection, 'get/get_history_analysis.sql', (user_id,))
+    def get_history_analysis(self, connection, user_id, character_id=None):
+        return self.query(connection, 'get/get_history_analysis.sql', (user_id, character_id, character_id))
+
+    def set_missing_game_language(self, connection, game_id, user_id, language):
+        return self.query(connection, 'update/set_missing_game_language.sql', (language, game_id, user_id))
 
     def get_turns(self, connection, game_id, user_id):
         return self.query(connection, 'get/get_game_turns.sql', (game_id, user_id), many=True)

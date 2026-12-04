@@ -447,7 +447,7 @@ def start_game(selected, language):
         pending = {
             "game_id": str(uuid4()),
             "character_id": selected["character_id"],
-            "language": S.language
+            "language": language if language in ("ko", "en") else "ko"
         }
 
         S.start_request = pending

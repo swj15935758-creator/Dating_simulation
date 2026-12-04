@@ -535,3 +535,12 @@
         padding: 14px;
     }
 }
+
+/* Fixed portrait and 100-point score cards */
+.history-detail-profile .history-avatar-frame {width:148px;height:178px;border-radius:14px;overflow:hidden;background:#f0e2e9;}
+.history-detail-profile .history-avatar-frame img {width:100%;height:100%;object-fit:contain;object-position:center;}
+.history-detail-scores {grid-template-columns:repeat(3,minmax(0,1fr));flex:1.65;}
+.history-detail-score {padding:16px;min-height:110px;}
+.history-detail-score strong {font-size:clamp(20px,2.3vw,34px);white-space:nowrap;}
+.history-detail-score.composite {background:#f3e7eb;color:#402c35;}
+@media(max-width:600px){.history-detail-scores{grid-template-columns:1fr;}.history-detail-profile .history-avatar-frame{width:100px;height:130px;}}

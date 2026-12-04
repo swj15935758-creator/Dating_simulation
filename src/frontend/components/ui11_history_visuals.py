@@ -29,8 +29,8 @@ def avatar(g, small=False):
     sex=str(g.get('sex','')).upper()
     source=portrait_uri(kind,sex,small) if kind and sex else ''
     cls='history-avatar small' if small else 'history-avatar'
-    return (f'<img class="{cls}" src="{esc(source)}" alt="{esc(g.get("character_name","캐릭터"))}">' if source
-            else f'<div class="{cls} history-avatar-empty">♡</div>')
+    return (f'<div class="history-avatar-frame {"small" if small else ""}"><img class="{cls}" src="{esc(source)}" alt="{esc(g.get("character_name","캐릭터"))}"></div>' if source
+            else f'<div class="history-avatar-frame {"small" if small else ""}"><div class="{cls} history-avatar-empty">♡</div></div>')
 
 def metric(label,value):
     return f'<div class="history-kpi"><span>{esc(label)}</span><strong>{esc(value)}</strong></div>'
