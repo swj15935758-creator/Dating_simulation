@@ -159,11 +159,18 @@ OUTPUT_RULES = """
 # 5. 전체 시스템 프롬프트 반환
 # ==========================================
 
-def get_system_prompt() -> str:
+def get_system_prompt(language: str = "ko") -> str:
+
+    output_rules = OUTPUT_RULES
+    if language == "en":
+        output_rules = output_rules.replace(
+            "캐릭터 대사는 자연스러운 한국어로 작성한다.",
+            "캐릭터 대사는 자연스러운 영어로만 작성한다. 한국어 예시와 설정은 의미와 말투만 참고한다."
+        )
 
     return "\n\n".join([
         SYSTEM_ROLE,
         COMMON_CONVERSATION_RULES,
         SCORE_RULES,
-        OUTPUT_RULES
+        output_rules
     ])
