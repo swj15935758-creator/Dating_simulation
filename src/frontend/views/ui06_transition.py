@@ -65,7 +65,7 @@ def render_transition():
             ok, new = act(lambda: call(
                 'POST',
                 gamepath(g) + '/advance',
-                payload={'expected_episode': n},
+                payload={'expected_episode': n, 'language': S.language},
                 key=key
             ))
 
