@@ -10,6 +10,7 @@
 # ==========================================
 
 import json
+import re
 
 from backend.core.config.settings import OPENAI_API_KEY, OPENAI_MODEL
 
@@ -112,7 +113,11 @@ def call_gpt_json(
 # 캐릭터 대사 검증
 # ==========================================
 
-def validate_reply(result: dict) -> str:
+class ReplyLanguageError(ValueError):
+    pass
+
+
+def validate_reply(result: dict, language: str = "ko") -> str:
 
     if not isinstance(result, dict):
         raise ValueError(
@@ -136,7 +141,30 @@ def validate_reply(result: dict) -> str:
             "GPT가 빈 대사를 반환했습니다."
         )
 
-    return reply.strip()[:300].rstrip()
+    reply = reply.strip()[:300].rstrip()
+    if language == "en" and (
+        re.search(r"[가-힣ㄱ-ㅎㅏ-ㅣ]", reply)
+        or not re.search(r"[A-Za-z]", reply)
+    ):
+        raise ReplyLanguageError("NPC could not respond in English.")
+    return reply
+
+
+def _generate_valid_reply(messages: list, language: str) -> str:
+    result = call_gpt_json(messages=messages, temperature=RESPONSE_TEMPERATURE)
+    try:
+        return validate_reply(result, language)
+    except ReplyLanguageError:
+        retry_messages = [*messages, {
+            "role": "system",
+            "content": (
+                "The reply must be entirely in natural English. "
+                "Use romanized names, not Korean script. "
+                'Return JSON {"reply":"..."} only.'
+            )
+        }]
+        result = call_gpt_json(messages=retry_messages, temperature=ANALYSIS_TEMPERATURE)
+        return validate_reply(result, language)
 
 
 # ==========================================
@@ -161,12 +189,7 @@ def generate_opening_dialogue(
     )
 
     # 캐릭터 응답 생성용 Temperature 적용
-    result = call_gpt_json(
-        messages=messages,
-        temperature=RESPONSE_TEMPERATURE
-    )
-
-    return validate_reply(result)
+    return _generate_valid_reply(messages, context.get("language", "ko"))
 
 
 # ==========================================
@@ -195,12 +218,7 @@ def generate_character_response(
     )
 
     # 캐릭터 응답 생성용 Temperature 적용
-    result = call_gpt_json(
-        messages=messages,
-        temperature=RESPONSE_TEMPERATURE
-    )
-
-    return validate_reply(result)
+    return _generate_valid_reply(messages, context.get("language", "ko"))
 
 
 # ==========================================

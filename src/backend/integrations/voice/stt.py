@@ -327,6 +327,12 @@ class STTEngine:
 
             needs_review = True
 
+        # Perso STT는 자동 언어 인식을 사용하므로 결과가 선택 언어와 다를 수 있다.
+        # 영어 모드에서 한글이 포함되면 사용자 확인을 요청하고 원문은 보존한다.
+        if lang == "en" and re.search(r"[가-힣ㄱ-ㅎㅏ-ㅣ]", text):
+            needs_review = True
+            warnings.append("STT_LANGUAGE_REVIEW")
+
         return STTResult(
             text,
             lang,
@@ -430,7 +436,7 @@ class STTEngine:
                     f"[Perso STT] mediaSeq: {media_seq}"
                 )
 
-                # 2. STT 작업 생성
+                # 2. STT 작업 생성 (공식 Perso STT API는 언어 자동 감지 방식)
                 project_seq = client.create_stt(
                     media_seq
                 )

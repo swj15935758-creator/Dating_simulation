@@ -13,6 +13,8 @@ def load_game(page):
     if not ok:
         st.stop()
 
+    # 기존 게임의 저장된 언어를 우선 사용한다.
+    S.language = g.get('language') or S.language
     g = {**g, 'language': S.language}
 
     S.game = {

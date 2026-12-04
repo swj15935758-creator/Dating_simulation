@@ -141,13 +141,20 @@ def conversation_audio_and_input(
             recording_id = (S.audio_version, rec['id'])
             if S.turn.get('stt_recording_id') != recording_id:
                 S.turn['stt_recording_id'] = recording_id
+                S.turn.pop('stt_language_warning', None)
                 ok, result = act(lambda: call('POST', '/speech/transcribe',
                     files={'file': (f"recording.{ext_of(rec['mime'])}", rec['audio'], rec['mime'])},
                     data={'language': lang}))
                 if ok:
                     S.draft_text = result['text']
+                    S.turn['stt_language_warning'] = 'STT_LANGUAGE_REVIEW' in (result.get('warnings') or [])
                 else:
                     st.warning(tr('음성 인식에 실패했습니다. 다시 녹음하거나 직접 입력해 주세요.'))
+            if S.turn.get('stt_language_warning'):
+                st.warning(tr(
+                    '영어 모드에서 한국어가 인식되었습니다. 전송 전에 인식 결과를 확인하거나 다시 녹음해 주세요.',
+                    'The recording contains Korean text in English mode. Review or record again before sending.'
+                ))
         with st.form('conversation_form', clear_on_submit=False, border=False):
             text = st.text_area(tr('입력 내용 확인 및 수정'), key='draft_text')
             submitted = st.form_submit_button(tr('확인 / 전송'), type='primary', width='stretch')
