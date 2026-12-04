@@ -65,7 +65,7 @@ def render_game():
                 lambda: call(
                     'POST',
                     gamepath(g) + '/opening',
-                    payload={'expected_episode': n},
+                    payload={'expected_episode': n, 'language': S.language},
                     key=f"{g['game_id']}:opening-auto:{n}"
                 )
             )
@@ -81,7 +81,7 @@ def render_game():
                 lambda: call(
                     'POST',
                     gamepath(g) + '/opening',
-                    payload={'expected_episode': n},
+                    payload={'expected_episode': n, 'language': S.language},
                     key=f"{g['game_id']}:opening:{n}"
                 )
             )
@@ -166,7 +166,8 @@ def render_game():
                     pending = {
                         'user_utterance': text,
                         'expected_turn': g['current_turn'] + 1,
-                        'request_id': str(uuid4())
+                        'request_id': str(uuid4()),
+                        'language': S.language
                     }
                     # 요청 실패 시 동일 요청으로 재시도
                     S.turn['pending'] = pending
