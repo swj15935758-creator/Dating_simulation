@@ -30,12 +30,16 @@ def render_characters():
 
     with top_right:
         language = st.radio(
-            "음성 인식 언어",
+            "대화 언어",
             ["ko", "en"],
             format_func=lambda x: "한국어" if x == "ko" else "영어",
             horizontal=True,
-            key="character_language"
+            index=0 if S.language == "ko" else 1,
+            key="character_language",
+            disabled=bool(S.get("start_request") or (S.game and S.game.get("status") == "playing"))
         )
+        if not S.get("start_request") and not (S.game and S.game.get("status") == "playing"):
+            S.language = language
 
     # 캐릭터 정보 조회
     ok, chars = act(
@@ -75,10 +79,10 @@ def render_characters():
         col1, col2 = st.columns([1, 1], gap="medium")
 
         with col1:
-            render_character_card(type_a, language)
+            render_character_card(type_a, S.language)
 
         with col2:
-            render_character_card(type_b, language)
+            render_character_card(type_b, S.language)
 
 
 # ==========================================
@@ -141,7 +145,7 @@ def render_character_card(character, language):
         return html.escape("\n".join(sections[key]).strip())
 
     detail_html = ""
-    if sections["LIKE"] or sections["DISLIKE"] or sections["HEART KEY"]:
+    if sections["LIKE"] or sections["DISLIKE"] or sections["HEART TIP"]:
         detail_html += '<div class="character-divider"></div>'
     subtitle_icons = {
         "LIKE": "❤️ ",
@@ -271,7 +275,7 @@ def start_game(selected, language):
         pending = {
             "game_id": str(uuid4()),
             "character_id": selected["character_id"],
-            "language": language
+            "language": S.language
         }
 
         S.start_request = pending
@@ -290,6 +294,7 @@ def start_game(selected, language):
     if ok:
 
         S.character = selected
+        S.language = pending["language"]
 
         S.pop("start_request", None)
 
