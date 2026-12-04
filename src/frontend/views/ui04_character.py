@@ -83,6 +83,8 @@ def render_characters():
         ):
             if S.language != language:
                 S.language = language
+                S.pop("character_gender_ko", None)
+                S.pop("character_gender_en", None)
                 st.rerun()
 
     # 현재 선택 언어
@@ -104,13 +106,16 @@ def render_characters():
     # 성별 선택
     with st.container(key="character_filters"):
 
+        selected_gender = S.get("selected_gender", S.get("character_gender", "male"))
         sex = st.radio(
             labels["gender"],
             ["male", "female"],
             format_func=lambda x: labels[x],
             horizontal=True,
-            key="character_gender"
+            index=1 if selected_gender == "female" else 0,
+            key=f"character_gender_{S.language}"
         )
+        S.selected_gender = sex
 
     # 성별에 해당하는 캐릭터 조회
     type_a = combos.get(("A", sex))
@@ -205,8 +210,7 @@ def render_character_card(character, language):
             f"assets/ui06_introductions/{character_key}_en.txt"
         )
 
-        if english_intro and english_intro.is_file():
-            intro_path = english_intro
+        intro_path = english_intro if english_intro and english_intro.is_file() else None
 
     # --------------------------------------
     # 캐릭터 소개 내용 불러오기
@@ -221,7 +225,7 @@ def render_character_card(character, language):
     else:
 
         intro_text = (
-            character.get("description")
+            (character.get("description") if language == "ko" else character.get("description_en"))
             or labels["description_empty"]
         )
 

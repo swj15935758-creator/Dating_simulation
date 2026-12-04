@@ -1,3 +1,4 @@
+from ui_language import english, ending_label, display_user_type, tr
 
 import re
 import streamlit as st
@@ -10,7 +11,12 @@ from components.ui00_header import header
 from components.ui07_dialogue import records
 from components.ui11_history_visuals import avatar, esc
 from views.ui08_history import date_label, character_label
+<<<<<<< HEAD
 from history_metrics import score_points, extremes, score_label, composite_score
+=======
+from history_metrics import score_points, extremes, composite_score
+from ui_language import display_score as score_label
+>>>>>>> 2eb728d (feat: 영어 UI 전환 및 성별 선택 개선, 최신 팀원 코드 통합)
 
 
 # ==========================================
@@ -20,6 +26,8 @@ from history_metrics import score_points, extremes, score_label, composite_score
 def split_analysis(value):
 
     text = str(value).strip()
+    if english():
+        return tr('대화 유형 분석'), text
 
     text = re.sub(
         r'^\[UI 테스트\]\s*',
@@ -45,10 +53,10 @@ def split_analysis(value):
 
         return (
             title,
-            body or '별도로 저장된 분석 설명이 없습니다.'
+            body or tr('별도로 저장된 분석 설명이 없습니다.')
         )
 
-    return '대화 유형 분석', text
+    return tr('대화 유형 분석'), text
 
 
 # ==========================================
@@ -64,7 +72,7 @@ def render_detail_summary(g):
         True
     )
 
-    ending = g.get('ending_type') or '진행 중'
+    ending = ending_label(g.get('ending_type')) or tr('진행 중')
 
 
     st.html(
@@ -80,13 +88,18 @@ def render_detail_summary(g):
                 <div class="history-detail-info">
 
                     <div class="history-detail-name">
-                        {esc(name)}와의 플레이
+                        {esc(tr(name + '와의 플레이', 'Game with ' + name))}
                     </div>
 
                     <div class="history-detail-meta">
                         {esc(date)}
+<<<<<<< HEAD
                         · {esc(g.get('current_turn', '—'))}턴
                         · {esc({"ko":"한국어","en":"영어"}.get(g.get("language"),"미확인"))}
+=======
+                        · {esc(g.get('current_turn', '—'))}{tr('턴', ' turns')}
+                        · {esc({"ko":tr("한국어"),"en":tr("영어")}.get(g.get("language"),tr("미확인")))}
+>>>>>>> 2eb728d (feat: 영어 UI 전환 및 성별 선택 개선, 최신 팀원 코드 통합)
                     </div>
 
                     <div class="history-detail-ending">
@@ -99,7 +112,7 @@ def render_detail_summary(g):
 
                     <div class="history-detail-score affection">
 
-                        <span>최종 호감도</span>
+                        <span>{tr('최종 호감도', 'Final Affection')}</span>
 
                         <strong>{esc(score_label(g.get("affection")))}</strong>
 
@@ -107,14 +120,18 @@ def render_detail_summary(g):
 
                     <div class="history-detail-score trust">
 
-                        <span>최종 신뢰도</span>
+                        <span>{tr('최종 신뢰도', 'Final Trust')}</span>
 
                         <strong>{esc(score_label(g.get("trust")))}</strong>
 
                     </div>
 
                     <div class="history-detail-score composite">
+<<<<<<< HEAD
                         <span>최종 종합점수</span>
+=======
+                        <span>{tr('최종 종합점수', 'Final Overall Score')}</span>
+>>>>>>> 2eb728d (feat: 영어 UI 전환 및 성별 선택 개선, 최신 팀원 코드 통합)
                         <strong>{esc(score_label(composite_score(g.get("affection"),g.get("trust"))))}</strong>
                     </div>
 
@@ -133,10 +150,10 @@ def render_detail_summary(g):
 
 def render_score_chart(points):
 
-    frame = pd.DataFrame(points).melt(
+    frame = pd.DataFrame(points).rename(columns={"호감도": tr("호감도"), "신뢰도": tr("신뢰도")}).melt(
         id_vars='turn',
-        var_name='지표',
-        value_name='점수'
+        var_name=tr('지표'),
+        value_name=tr('점수')
     )
 
     # 에피소드별 그래프 배경색
@@ -230,7 +247,7 @@ def render_score_chart(points):
 
         x=alt.X(
             'turn:Q',
-            title='턴',
+            title=tr('턴'),
             scale=alt.Scale(domain=[0, 15]),
             axis=alt.Axis(
                 values=list(range(16)),
@@ -240,8 +257,8 @@ def render_score_chart(points):
         ),
 
         y=alt.Y(
-            '점수:Q',
-            title='점수',
+            tr('점수') + ':Q',
+            title=tr('점수'),
             scale=alt.Scale(domain=[0, 100]),
             axis=alt.Axis(
                 values=[0, 20, 40, 60, 80, 100],
@@ -251,9 +268,9 @@ def render_score_chart(points):
         ),
 
         color=alt.Color(
-            '지표:N',
+            tr('지표') + ':N',
             scale=alt.Scale(
-                domain=['호감도', '신뢰도'],
+                domain=[tr('호감도'), tr('신뢰도')],
                 range=['#D45D91', '#7666AE']
             ),
             legend=alt.Legend(
@@ -266,15 +283,15 @@ def render_score_chart(points):
         tooltip=[
             alt.Tooltip(
                 'turn:Q',
-                title='턴'
+                title=tr('턴')
             ),
             alt.Tooltip(
-                '지표:N',
-                title='지표'
+                tr('지표') + ':N',
+                title=tr('지표')
             ),
             alt.Tooltip(
-                '점수:Q',
-                title='점수'
+                tr('점수') + ':Q',
+                title=tr('점수')
             )
         ]
     )
@@ -311,13 +328,13 @@ def render_extreme_cards(points):
     def get_value(value):
 
         if value is None:
-            return '없음', '해당 기록이 없습니다.'
+            return tr('없음'), tr('해당 기록이 없습니다.')
 
         change, turn, metric = value
 
         return (
-            f'{change:+d}점',
-            f'{turn}턴 · {metric}'
+            f'{change:+d}{tr("점")}',
+            tr(f'{turn}턴 · {metric}', f'Turn {turn} · {tr(metric)}')
         )
 
     up_score, up_text = get_value(up)
@@ -329,7 +346,7 @@ def render_extreme_cards(points):
 
             <div class="history-extreme-card up">
 
-                <span>↗ 최고 상승 턴</span>
+                <span>↗ {tr('최고 상승 턴', 'Greatest Increase')}</span>
 
                 <strong>{esc(up_score)}</strong>
 
@@ -339,7 +356,7 @@ def render_extreme_cards(points):
 
             <div class="history-extreme-card down">
 
-                <span>↘ 최대 하락 턴</span>
+                <span>↘ {tr('최대 하락 턴', 'Greatest Decrease')}</span>
 
                 <strong>{esc(down_score)}</strong>
 
@@ -366,13 +383,13 @@ def render_user_analysis(g, game_id, path):
         if g.get('status') != 'completed':
 
             st.caption(
-                '미완료 게임 · 분석 미제공'
+                tr('미완료 게임 · 분석 미제공')
             )
 
         elif g.get('user_type'):
 
             title, body = split_analysis(
-                g['user_type']
+                display_user_type(g)
             )
 
             st.html(
@@ -386,8 +403,7 @@ def render_user_analysis(g, game_id, path):
                     </div>
 
                     <small>
-                        해당 게임에서 관찰된 대화 패턴이며
-                        실제 성격 진단이 아닙니다.
+                        {tr('해당 게임에서 관찰된 대화 패턴이며 실제 성격 진단이 아닙니다.')}
                     </small>
 
                 </div>
@@ -404,7 +420,7 @@ def render_user_analysis(g, game_id, path):
             retry = (
                 attempted.get(str(game_id))
                 and st.button(
-                    '분석 재시도',
+                    tr('분석 재시도'),
                     key=f'retry_analysis_{game_id}'
                 )
             )
@@ -429,8 +445,7 @@ def render_user_analysis(g, game_id, path):
                     st.rerun()
 
             st.info(
-                '분석 결과가 없습니다. '
-                '재시도할 수 있습니다.'
+                tr('분석 결과가 없습니다. 재시도할 수 있습니다.')
             )
 
 
@@ -442,7 +457,7 @@ def render_history_detail():
 
     with st.container(key='detail_title'):
 
-        header('플레이 상세')
+        header(tr('플레이 상세'))
 
     game_id = S.history.get(
         'selected_game_id'
@@ -513,15 +528,13 @@ def render_history_detail():
             ):
 
                 st.subheader(
-                    '턴별 호감도·신뢰도 변화'
+                    tr('턴별 호감도·신뢰도 변화')
                 )
 
                 render_score_chart(points)
 
                 st.caption(
-                    'EP1: 1~5턴 / '
-                    'EP2: 6~10턴 / '
-                    'EP3: 11~15턴'
+                    tr('EP1: 1~5턴 / EP2: 6~10턴 / EP3: 11~15턴')
                 )
 
             render_extreme_cards(points)
@@ -529,8 +542,7 @@ def render_history_detail():
         else:
 
             st.info(
-                '대화 기록을 불러올 수 없거나 '
-                '저장된 턴이 없습니다.'
+                tr('대화 기록을 불러올 수 없거나 저장된 턴이 없습니다.')
             )
 
         # ----------------------------------
@@ -555,9 +567,9 @@ def render_history_detail():
         # ----------------------------------
 
         if st.button(
-            '나의 대화 유형 닫기'
+            tr('나의 대화 유형 닫기')
             if toggles['analysis']
-            else '나의 대화 유형 보기',
+            else tr('나의 대화 유형 보기'),
             key=f'analysis_toggle_{game_id}',
             type='primary',
             use_container_width=True
@@ -582,9 +594,9 @@ def render_history_detail():
         # ----------------------------------
 
         if st.button(
-            '전체 대화 기록 닫기'
+            tr('전체 대화 기록 닫기')
             if toggles['records']
-            else '전체 대화 기록 보기',
+            else tr('전체 대화 기록 보기'),
             key=f'records_toggle_{game_id}',
             type='primary',
             use_container_width=True
@@ -603,10 +615,10 @@ def render_history_detail():
                 border=True
             ):
 
-                st.subheader('전체 대화 기록')
+                st.subheader(tr('전체 대화 기록'))
 
                 st.caption(
-                    f'저장된 대화 {len(rows or [])}턴'
+                    tr(f'저장된 대화 {len(rows or [])}턴', f'{len(rows or [])} recorded turns')
                 )
 
                 with st.container(
@@ -626,7 +638,7 @@ def render_history_detail():
     # --------------------------------------
 
     if st.button(
-        '돌아가기',
+        tr('돌아가기'),
         key='detail_return',
         type='primary'
     ):

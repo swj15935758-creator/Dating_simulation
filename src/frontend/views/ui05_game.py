@@ -1,3 +1,4 @@
+from ui_language import character_name, scene_text, tr
 import streamlit as st
 from uuid import uuid4
 from session import S, go, apply
@@ -12,7 +13,7 @@ from components.ui07_audio import bgm, conversation_audio_and_input
 def render_game():
     g, n, ckey = load_game('play')
     with st.container(key="game_top"):
-        header(f"EP{n} · {g['episode_name']}")
+        header(f"EP{n} · {scene_text(g, 'episode_name')}")
         with st.container(key='game_scores'):
             scores(g, native=True)
         with st.container(key='game_progress'):
@@ -48,10 +49,10 @@ def render_game():
         scene(
             T["backgrounds"][str(n)],
             portrait(ckey, emotion=emotion),
-            label=g["character_name"],
+            label=character_name(g),
             dialogue=reply if isinstance(reply, str) else None
         )
-        st.caption(g['scene_description'])
+        st.caption(scene_text(g, 'scene_description'))
         bgm(n)
 
     # 오프닝 대사 생성 실패 처리
@@ -73,10 +74,9 @@ def render_game():
                 st.rerun()
 
         st.warning(
-            '오프닝 대사를 생성하지 못했습니다. '
-            '대화 시작 전 다시 시도해 주세요.'
+            tr('오프닝 대사를 생성하지 못했습니다. 대화 시작 전 다시 시도해 주세요.')
         )
-        if st.button('오프닝 재시도'):
+        if st.button(tr('오프닝 재시도')):
             ok_open, _ = act(
                 lambda: call(
                     'POST',
@@ -91,7 +91,7 @@ def render_game():
 
     # 이전 대화 출력
     with st.container(key="game_records"):
-        with st.expander('이전 대화'):
+        with st.expander(tr('이전 대화')):
             records(rows)
     # ==========================================
     # 사용자 입력 및 대화 전송
@@ -125,10 +125,10 @@ def render_game():
             # 전체 15턴 완료
             if is_game_finished:
                 st.success(
-                    '모든 대화가 완료되었습니다.'
+                    tr('모든 대화가 완료되었습니다.')
                 )
                 if st.button(
-                    '결과 보기',
+                    tr('결과 보기'),
                     key='show_ending',
                     type='primary',
                     width='stretch'
@@ -138,10 +138,10 @@ def render_game():
             # EP1 또는 EP2 완료
             else:
                 st.success(
-                    f'EP{n} 대화가 완료되었습니다.'
+                    tr(f'EP{n} 대화가 완료되었습니다.', f'Episode {n} complete.')
                 )
                 if st.button(
-                    '다음 에피소드',
+                    tr('다음 에피소드'),
                     key=f'next_episode_{n}',
                     type='primary',
                     width='stretch'
@@ -158,7 +158,7 @@ def render_game():
             # 입력값 검증
             if not 1 <= len(text) <= 200:
                 st.error(
-                    '대화는 1자 이상 200자 이하로 입력해 주세요.'
+                    tr('대화는 1자 이상 200자 이하로 입력해 주세요.')
                 )
             else:
                 # 신규 대화 요청 생성

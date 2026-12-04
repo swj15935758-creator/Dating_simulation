@@ -1,3 +1,4 @@
+from ui_language import tr
 import html
 from pathlib import Path
 import streamlit as st
@@ -5,7 +6,8 @@ import streamlit as st
 from css.ui00_design import T, asset, uri
 
 
-def scene(background, character=None, label="이미지 준비 영역", dialogue=None):
+def scene(background, character=None, label=None, dialogue=None):
+    label = label if label is not None else tr("이미지 준비 영역")
     bg = uri(background)
     ch = uri(character)
 
@@ -15,7 +17,7 @@ def scene(background, character=None, label="이미지 준비 영역", dialogue=
         style = f'background:linear-gradient(135deg,{T["primary"]},{T["accent"]})'
 
     if ch:
-        body = f'<img src="{ch}" alt="캐릭터">'
+        body = f'<img src="{ch}" alt="{tr("캐릭터")}">'
     else:
         body = f'<span class="hl-placeholder">{html.escape(label)}</span>'
 
@@ -59,4 +61,4 @@ def media(path):
         else:
             st.image(str(p), use_container_width=True)
     else:
-        st.caption("미디어 파일 준비 영역")
+        st.caption(tr('미디어 파일 준비 영역'))

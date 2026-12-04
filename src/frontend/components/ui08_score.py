@@ -1,3 +1,4 @@
+from ui_language import tr
 import html
 import streamlit as st
 from css.ui00_design import T
@@ -25,11 +26,11 @@ def scores(g, native=False):
     a, b = st.columns(T['layout']['score_columns'])
     with a:
         if native:
-            st.metric('호감도', g['affection'])
+            st.metric(tr('호감도'), g['affection'])
         else:
-            score_card('호감도', g['affection'])
+            score_card(tr('호감도'), g['affection'])
     with b:
         if native:
-            st.metric('신뢰도', g['trust'])
+            st.metric(tr('신뢰도'), g['trust'])
         else:
-            score_card('신뢰도', g['trust'])
+            score_card(tr('신뢰도'), g['trust'])

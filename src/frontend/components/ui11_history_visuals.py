@@ -1,4 +1,5 @@
 """Shared history dashboard visuals; escape text from DB before embedding HTML."""
+from ui_language import character_name
 import html
 import base64
 from io import BytesIO
@@ -29,7 +30,11 @@ def avatar(g, small=False):
     sex=str(g.get('sex','')).upper()
     source=portrait_uri(kind,sex,small) if kind and sex else ''
     cls='history-avatar small' if small else 'history-avatar'
+<<<<<<< HEAD
     return (f'<div class="history-avatar-frame {"small" if small else ""}"><img class="{cls}" src="{esc(source)}" alt="{esc(g.get("character_name","캐릭터"))}"></div>' if source
+=======
+    return (f'<div class="history-avatar-frame {"small" if small else ""}"><img class="{cls}" src="{esc(source)}" alt="{esc(character_name(g))}"></div>' if source
+>>>>>>> 2eb728d (feat: 영어 UI 전환 및 성별 선택 개선, 최신 팀원 코드 통합)
             else f'<div class="history-avatar-frame {"small" if small else ""}"><div class="{cls} history-avatar-empty">♡</div></div>')
 
 def metric(label,value):

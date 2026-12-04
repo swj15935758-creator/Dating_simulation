@@ -1,3 +1,4 @@
+from ui_language import tr
 import streamlit as st
 from session import S, logout
 from ui_actions import act, call
@@ -19,14 +20,14 @@ def account_header():
 
         # 사용자 이름 왼쪽 정렬
         with left:
-            st.caption(S.user["name"] + "님")
+            st.caption(S.user["name"] + tr("님", ""))
 
         # 로그아웃 버튼 오른쪽 정렬
         with right:
             with st.container(key="header_logout"):
 
                 if st.button(
-                    "로그아웃",
+                    tr('로그아웃'),
                     key="account_logout_btn"
                 ):
 

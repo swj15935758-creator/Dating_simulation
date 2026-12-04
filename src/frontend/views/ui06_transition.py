@@ -1,3 +1,4 @@
+from ui_language import scene_text, tr
 import html
 import streamlit as st
 from uuid import uuid4
@@ -17,7 +18,7 @@ def render_transition():
 
     # 에피소드 완료 제목 및 점수
     with st.container(key="transition_top"):
-        header(f'EP{n} 완료')
+        header(tr(f'EP{n} 완료', f'Episode {n} Complete'))
         scores(g)
 
     # 다음 에피소드 배경 및 설명
@@ -26,11 +27,11 @@ def render_transition():
         bg_path = T["backgrounds"][str(n+1)]
         bg_uri = uri(bg_path)
 
-        scene_desc = html.escape(g["next_scene_description"])
+        scene_desc = html.escape(scene_text(g, 'next_scene_description'))
 
         st.html(f"""
             <div class="transition-hero">
-                <img src="{bg_uri}" alt="에피소드 배경">
+                <img src="{bg_uri}" alt="{tr('에피소드 배경', 'Episode background')}">
                 <div class="transition-hero-dim"></div>
                 <div class="transition-hero-text">
                     {scene_desc}
@@ -56,7 +57,7 @@ def render_transition():
         """)
         _, center, _ = st.columns([1, 1.2, 1])
         with center:
-            next_clicked = st.button('다음 EP 보기', type='primary',
+            next_clicked = st.button(tr('다음 EP 보기'), type='primary',
                                      key='next_episode_ui', use_container_width=True)
         if next_clicked:
 

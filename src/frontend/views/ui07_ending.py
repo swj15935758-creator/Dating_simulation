@@ -1,3 +1,4 @@
+from ui_language import tr
 import html
 import streamlit as st
 
@@ -94,7 +95,7 @@ def render_user_analysis(g):
         attempts[game_id] = True
 
         with st.spinner(
-            '나의 대화 유형을 분석하고 있습니다...'
+            tr('나의 대화 유형을 분석하고 있습니다...')
         ):
 
             g = request_analysis()
@@ -103,13 +104,13 @@ def render_user_analysis(g):
     if not g.get('user_type'):
 
         if st.button(
-            '대화 유형 분석 재시도',
+            tr('대화 유형 분석 재시도'),
             key=f'ending_analysis_retry_{game_id}',
             width='stretch'
         ):
 
             with st.spinner(
-                '나의 대화 유형을 분석하고 있습니다...'
+                tr('나의 대화 유형을 분석하고 있습니다...')
             ):
 
                 g = request_analysis()
@@ -121,8 +122,7 @@ def render_user_analysis(g):
     if not g.get('user_type'):
 
         st.warning(
-            '대화 유형 분석 결과를 불러오지 못했습니다. '
-            '기존 점수와 엔딩은 유지됩니다.'
+            tr('대화 유형 분석 결과를 불러오지 못했습니다. 기존 점수와 엔딩은 유지됩니다.')
         )
 
 
@@ -147,6 +147,9 @@ def render_ending():
         ending_type, ""
     )
 
+    ending_subtitle = tr(ending_subtitle)
+    ending_label = tr(ending_label)
+
     with st.container(key="ending_result"):
 
         # 엔딩 타이틀
@@ -163,12 +166,12 @@ def render_ending():
 
                 st.html(f"""
                     <div class="ending-hero">
-                        <img src="{ending_uri}" alt="엔딩 이미지">
+                        <img src="{ending_uri}" alt="{tr('엔딩 이미지', 'Ending image')}">
                     </div>
                 """)
 
             else:
-                st.warning("엔딩 이미지가 준비되지 않았습니다.")
+                st.warning(tr('엔딩 이미지가 준비되지 않았습니다.'))
 
         # 엔딩 관계명 및 서브타이틀
         with st.container(key="ending_subtitle"):
@@ -193,7 +196,7 @@ def render_ending():
             scores(g)
 
             score_card(
-                "최종 평균",
+                tr('최종 평균'),
                 (g["affection"] + g["trust"]) / 2
             )
 
@@ -220,7 +223,7 @@ def render_ending():
         with history_col:
 
             if st.button(
-                "플레이 상세",
+                tr('플레이 상세'),
                 key="ending_history_btn",
                 use_container_width=True
             ):
@@ -231,7 +234,7 @@ def render_ending():
         with character_col:
 
             if st.button(
-                "캐릭터 선택",
+                tr('캐릭터 선택'),
                 key="ending_character_btn",
                 type="primary",
                 use_container_width=True

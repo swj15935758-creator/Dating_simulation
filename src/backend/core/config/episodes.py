@@ -282,3 +282,16 @@ def get_total_episodes() -> int:
     """
 
     return len(EPISODES)
+
+
+EPISODE_DISPLAY_EN = {1: {'episode_name': 'First Meeting',
+     'scene_description': 'It is 3 p.m. at a rooftop café in Jongno, Seoul. Today is your first '
+                          'date. When you arrive, your date is already seated at the café.'},
+ 2: {'episode_name': 'Getting Closer',
+     'scene_description': 'You have just watched a two-hour movie that started at 3 p.m. After the '
+                          'movie, you head to Cheonggyecheon Stream for a leisurely walk and talk '
+                          'about the film together.'},
+ 3: {'episode_name': 'Discovering Our Feelings',
+     'scene_description': 'After your walk along Cheonggyecheon Stream, you arrive at the street '
+                          'food stalls in Jongno. You sit down, order some food, and start talking '
+                          'about yourselves as evening settles in.'}}

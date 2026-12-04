@@ -78,6 +78,11 @@ function resumePageAudio() { paused.forEach(a => { try { a.play(); } catch (e) {
 window.addEventListener("message", e => {
   if (!e.data || e.data.type !== "streamlit:render") return;
   args = Object.assign(args, e.data.args || {});
+  document.documentElement.lang = args.lang === "en" ? "en" : "ko";
+  btn.title = args.lang === "en" ? "Record" : "녹음";
+  play.title = args.lang === "en" ? "Replay recording" : "녹음 다시 듣기";
+  btn.setAttribute("aria-label", btn.title);
+  play.setAttribute("aria-label", play.title);
   if (state === "idle") { btn.disabled = !!args.disabled; msg.textContent = args.disabled ? t("off") : ""; play.disabled = !!args.disabled; }
   setHeight();
 });

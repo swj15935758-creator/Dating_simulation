@@ -1,3 +1,4 @@
+from ui_language import tr
 import hashlib
 import streamlit as st
 import streamlit.components.v1 as components
@@ -94,7 +95,7 @@ def conversation_audio_and_input(
                 S.turn['tts_autoplay'] = True
 
     with st.container(key='npc_replay_button'):
-        replay = st.button('다시 듣기', key='npc_replay')
+        replay = st.button(tr('다시 듣기'), key='npc_replay')
     if replay:
         # JS 브리지가 실행되지 않았거나 음성이 없을 때의 서버 측 대체 경로.
         if not S.turn.get('tts'):
@@ -125,15 +126,15 @@ def conversation_audio_and_input(
     if pending:
         text = pending['user_utterance']
         st.write(text)
-        st.warning('미확정 요청이 있습니다. 동일 요청을 재시도합니다.')
-        return text, pending, st.button('재시도', type='primary', width='stretch')
+        st.warning(tr('미확정 요청이 있습니다. 동일 요청을 재시도합니다.'))
+        return text, pending, st.button(tr('재시도'), type='primary', width='stretch')
     with st.container(key='game_conversation_panel', border=True):
         # 첫마디가 잘리지 않는 녹음기: 에코 제거 끔 + 녹음 중 배경음 일시정지 (components/ui07_mic)
         from components.ui07_mic import ext_of, mic_recorder
         rec = mic_recorder(key=f'mic_{S.audio_version}', lang=lang)
         _, reset_col, _ = st.columns([1, 1, 1])
         with reset_col:
-            if st.button('취소 / 다시 녹음', key='game_record_reset', width='stretch'):
+            if st.button(tr('취소 / 다시 녹음'), key='game_record_reset', width='stretch'):
                 S['_clear_input'] = True
                 st.rerun()
         if rec and rec.get('audio'):
@@ -146,8 +147,8 @@ def conversation_audio_and_input(
                 if ok:
                     S.draft_text = result['text']
                 else:
-                    st.warning('음성 인식에 실패했습니다. 다시 녹음하거나 직접 입력해 주세요.')
+                    st.warning(tr('음성 인식에 실패했습니다. 다시 녹음하거나 직접 입력해 주세요.'))
         with st.form('conversation_form', clear_on_submit=False, border=False):
-            text = st.text_area('입력 내용 확인 및 수정', key='draft_text')
-            submitted = st.form_submit_button('확인 / 전송', type='primary', width='stretch')
+            text = st.text_area(tr('입력 내용 확인 및 수정'), key='draft_text')
+            submitted = st.form_submit_button(tr('확인 / 전송'), type='primary', width='stretch')
         return text, pending, submitted
