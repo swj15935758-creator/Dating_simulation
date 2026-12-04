@@ -433,7 +433,7 @@ RESPONSE_OUTPUT_FORMAT = """
 # 4. 캐릭터 유형에 맞는 응답 프롬프트 반환
 # ==========================================
 
-def get_response_prompt(personality_type: str) -> str:
+def get_response_prompt(personality_type: str, language: str = "ko") -> str:
 
     # 전달받은 성격 유형 정규화
     personality_type = personality_type.strip().upper()
@@ -445,8 +445,20 @@ def get_response_prompt(personality_type: str) -> str:
         )
 
     # 공통 응답 규칙과 유형별 응답 규칙, 출력 형식을 결합
+    response_rules = RESPONSE_RULES
+    output_format = RESPONSE_OUTPUT_FORMAT
+    if language == "en":
+        response_rules = response_rules.replace(
+            "관계와 기존 대화에 맞는 존댓말 또는 반말을 사용한다.",
+            "관계와 기존 대화에 맞는 자연스러운 영어의 격식과 친밀도를 사용한다."
+        )
+        output_format = output_format.replace(
+            "reply는 자연스러운 한국어로 작성한다.",
+            "reply는 자연스러운 영어로만 작성한다. 한국어 예시는 말투와 의미만 참고한다."
+        )
+
     return "\n\n".join([
-        RESPONSE_RULES,
+        response_rules,
         PERSONA_RESPONSE_RULES[personality_type],
-        RESPONSE_OUTPUT_FORMAT
+        output_format
     ])
