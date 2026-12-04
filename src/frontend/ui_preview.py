@@ -39,11 +39,7 @@ def preview_request(method,path,token=None,payload=None,files=None,data=None,key
     if path=='/games/history/analysis' and method=='POST':
         completed=[g for g in games.values() if g['status']=='completed' and (character_id is None or g['character_id']==character_id)]
         if not completed: raise APIError('완료된 플레이가 없습니다.')
-<<<<<<< HEAD
-        return {'summary':'[UI 테스트] 상대의 이야기를 잘 이어가고 있어요. 공감 표현을 조금 더 자주 사용해 보세요.', 'game_count':len(completed),'turn_count':sum(len(g['turns']) for g in completed),'used_summary_count':0,'saved_summary_count':0}
-=======
         return {'summary':('[UI Preview] You keep the conversation flowing. Try expressing empathy more often.' if english_display else '[UI 테스트] 상대의 이야기를 잘 이어가고 있어요. 공감 표현을 조금 더 자주 사용해 보세요.'), 'game_count':len(completed),'turn_count':sum(len(g['turns']) for g in completed),'used_summary_count':0,'saved_summary_count':0}
->>>>>>> 2eb728d (feat: 영어 UI 전환 및 성별 선택 개선, 최신 팀원 코드 통합)
     if path=='/games' and method=='POST':
         gid=p.get('game_id') or uuid4().hex
         if gid in games: return deepcopy(games[gid])

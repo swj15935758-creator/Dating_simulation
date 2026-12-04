@@ -11,12 +11,8 @@ from components.ui00_header import header
 from components.ui07_dialogue import records
 from components.ui11_history_visuals import avatar, esc
 from views.ui08_history import date_label, character_label
-<<<<<<< HEAD
-from history_metrics import score_points, extremes, score_label, composite_score
-=======
 from history_metrics import score_points, extremes, composite_score
 from ui_language import display_score as score_label
->>>>>>> 2eb728d (feat: 영어 UI 전환 및 성별 선택 개선, 최신 팀원 코드 통합)
 
 
 # ==========================================
@@ -93,13 +89,8 @@ def render_detail_summary(g):
 
                     <div class="history-detail-meta">
                         {esc(date)}
-<<<<<<< HEAD
-                        · {esc(g.get('current_turn', '—'))}턴
-                        · {esc({"ko":"한국어","en":"영어"}.get(g.get("language"),"미확인"))}
-=======
                         · {esc(g.get('current_turn', '—'))}{tr('턴', ' turns')}
                         · {esc({"ko":tr("한국어"),"en":tr("영어")}.get(g.get("language"),tr("미확인")))}
->>>>>>> 2eb728d (feat: 영어 UI 전환 및 성별 선택 개선, 최신 팀원 코드 통합)
                     </div>
 
                     <div class="history-detail-ending">
@@ -127,11 +118,7 @@ def render_detail_summary(g):
                     </div>
 
                     <div class="history-detail-score composite">
-<<<<<<< HEAD
-                        <span>최종 종합점수</span>
-=======
                         <span>{tr('최종 종합점수', 'Final Overall Score')}</span>
->>>>>>> 2eb728d (feat: 영어 UI 전환 및 성별 선택 개선, 최신 팀원 코드 통합)
                         <strong>{esc(score_label(composite_score(g.get("affection"),g.get("trust"))))}</strong>
                     </div>
 
