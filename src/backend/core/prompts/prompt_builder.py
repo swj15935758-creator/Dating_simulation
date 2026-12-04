@@ -123,8 +123,8 @@ def build_opening_messages(
     }
 
     system_parts = [
-        get_system_prompt(),
-        get_response_prompt(personality_type),
+        get_system_prompt(context.get("language", "ko")),
+        get_response_prompt(personality_type, context.get("language", "ko")),
         OPENING_RESPONSE_RULES
     ]
 
@@ -219,8 +219,8 @@ def build_response_messages(
     }
 
     system_parts = [
-        get_system_prompt(),
-        get_response_prompt(personality_type),
+        get_system_prompt(context.get("language", "ko")),
+        get_response_prompt(personality_type, context.get("language", "ko")),
         RESPONSE_TASK_RULES
     ]
 
