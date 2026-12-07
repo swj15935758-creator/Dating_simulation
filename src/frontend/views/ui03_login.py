@@ -14,7 +14,7 @@ def render_login():
         if not uid.strip() or not pw: st.error('아이디와 비밀번호를 입력하세요.')
         else:
             ok,result=act(lambda:call('POST','/auth/login',payload={'login_id':uid.strip(),'password':pw}))
-            if ok: S.user=result['user']; S.token=result['access_token']; go('characters')
+            if ok: S.user = result['user'];S.token = result['access_token']; go('guide')    
     with st.container(key="login_back"):
         if st.button('돌아가기'): go('start')
 
