@@ -4,6 +4,7 @@ from backend.services.llm_service import (
 )
 
 from backend.services.translation_service import build_analysis_context
+from backend.services.episode_manager import build_fixed_opening
 from backend.services.empathy_service import predict_empathy_types
 from backend.services.score_service import predict_score
 
@@ -53,13 +54,86 @@ ALL_FEATURES = (
 # 1. 대화에 필요한 Context 구성
 # ==========================================
 
-def build_conversation_context(state: dict) -> dict:
-    """현재 게임 상태를 GPT에 전달할 Context로 구성한다."""
+def build_question_progress(
+    current_history: list,
+    previous_history: list,
+    completed_turns: int,
+    question_rules: dict
+) -> dict:
+    """확정 NPC 대화에서 질문 진행 상황을 구성한다.
+
+    물음표 기준 질문 수는 참고값이다. 이전 EP 기반 질문인지 여부는
+    실제 대화의 의미를 확인해야 하므로 임의로 확정하지 않는다.
+    """
+    question_turns = []
+    for record in current_history:
+        message = record.get("character_message", "")
+        if isinstance(message, str) and ("?" in message or "？" in message):
+            question_turns.append(record.get("turn"))
+
+    # 한 NPC 응답에 물음표가 여러 개 있어도 질문 턴은 한 번만 센다.
+    question_count = len(question_turns)
+    allow_final_question = question_rules.get("allow_final_turn_question", False)
+    last_question_turn = TURNS_PER_EPISODE if allow_final_question else TURNS_PER_EPISODE - 1
+    remaining_question_turns = max(0, last_question_turn - completed_turns)
+
+    # 이전 EP 기반 질문 여부는 단순 키워드나 물음표로 판단할 수 없다.
+    needs_memory_review = bool(previous_history and current_history)
 
     return {
-        "conversation_history": state.get("conversation_history", []),
-        "current_episode": state["current_episode"],
+        "question_count": question_count,
+        "question_turns": question_turns,
+        "question_count_method": "question_mark_estimate",
+        "memory_question_count": None if needs_memory_review else 0,
+        "memory_question_count_needs_review": needs_memory_review,
+        "remaining_question_turns": remaining_question_turns,
+        "min_question_turns_remaining_estimate": max(
+            0, question_rules.get("min_question_turns", 0) - question_count
+        ),
+        "question_allowed_this_turn": completed_turns < last_question_turn,
+    }
+
+
+def build_conversation_context(state: dict, episode: dict = None) -> dict:
+    """현재 EP의 턴, 이전 대화 및 질문 진행 정보를 GPT에 전달한다."""
+    if episode is None:
+        episode = get_current_episode(state)
+
+    history = state.get("conversation_history", [])
+    current_episode = state["current_episode"]
+    completed_turns = state["current_turn"]
+    previous_episode_ids = {str(n) for n in range(1, current_episode)}
+
+    # 원본 대화 레코드를 참조한다. 영어 분석용 번역 시 deepcopy가
+    # 공유 참조를 유지하여 전체 기록과 EP별 기록의 번역이 일치한다.
+    previous_history = [
+        record for record in history
+        if isinstance(record, dict)
+        and str(record.get("episode")) in previous_episode_ids
+    ]
+    current_history = [
+        record for record in history
+        if isinstance(record, dict)
+        and str(record.get("episode")) == str(current_episode)
+    ]
+
+    question_rules = episode.get("question_rules", {})
+    question_progress = build_question_progress(
+        current_history, previous_history, completed_turns, question_rules
+    )
+
+    return {
+        "conversation_history": history,
+        "previous_episode_history": previous_history,
+        "current_episode_history": current_history,
+        "current_episode": current_episode,
         "conversation_count": state["total_turn"],
+        "current_episode_turn": completed_turns + 1,
+        "completed_episode_turns": completed_turns,
+        "max_episode_turns": TURNS_PER_EPISODE,
+        "date_goal": episode.get("date_goal", ""),
+        "question_rules": question_rules,
+        "question_progress": question_progress,
         "affection": state["affection"],
         "trust": state["trust"],
         "previous_behavior": state.get("previous_behavior", ""),
@@ -364,7 +438,12 @@ def get_previous_character_message(state: dict) -> str:
                     if isinstance(message, str) and message.strip():
                         return message.strip()
 
-        # 오프닝 기록이 없는 경우
+        # 서버 재시작 등으로 캐시가 비어 있으면 고정 오프닝을 다시 구성한다.
+        episode = get_current_episode(state)
+        if episode.get("fixed_opening"):
+            return build_fixed_opening(state, episode)
+
+        # 이전 버전 설정과의 호환성을 위해 기존 기본값 유지
         return "[직전 캐릭터 발언 기록 없음]"
 
     # ======================================
@@ -460,7 +539,7 @@ def process_user_turn(
     episode = get_current_episode(state)
 
     # GPT에 전달할 기존 Context
-    context = build_conversation_context(state)
+    context = build_conversation_context(state, episode)
 
     # 점수 계산 전 기존 점수 보관
     previous_affection = state["affection"]
@@ -642,6 +721,8 @@ def process_user_turn(
     # 캐릭터 응답에 전달하는 점수만 최신 값으로 변경한다.
 
     response_context = dict(context)
+    # 사용자 호칭은 응답 생성에만 전달한다. 성은 game.py에서 이미 제외했다.
+    response_context["user_name"] = (state.get("user_name") or "").strip()
     if language == "en":
         response_context["language"] = language
 
