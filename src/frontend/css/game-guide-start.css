@@ -1,0 +1,31 @@
+.st-key-guide_start {
+    display: flex;
+    justify-content: center;
+}
+
+.st-key-guide_start button {
+    width: min(90%, 378px);
+    min-height: 50px;
+    margin: 12px auto 0;
+    border: none;
+    border-radius: 18px;
+    background: #d7649a;
+    color: #fff;
+}
+
+.st-key-guide_start button p {
+    color: inherit;
+    font-size: 24px;
+    font-weight: 700;
+}
+
+.st-key-guide_start button:hover,
+.st-key-guide_start button:focus-visible {
+    background: #963c58;
+    color: #fff;
+}
+
+.st-key-guide_start button:focus-visible {
+    outline: 2px solid #963c58;
+    outline-offset: 3px;
+}
