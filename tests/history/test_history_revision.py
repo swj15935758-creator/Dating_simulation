@@ -1,4 +1,4 @@
-"""Offline regression tests: python -m unittest discover -s tests -v (from src)."""
+﻿"""Offline regression tests: python -m unittest discover -s tests -v (from src)."""
 import sys
 import unittest
 from pathlib import Path
@@ -10,7 +10,7 @@ import json
 import threading
 from contextlib import contextmanager
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2] / "src"
 sys.path.insert(0, str(ROOT / 'frontend'))
 from history_metrics import composite_score, score_label, summary, character_stats, game_points
 
@@ -52,7 +52,7 @@ class ScoreTests(unittest.TestCase):
 class RouterLogicTests(unittest.TestCase):
     """Execute the actual route function bodies with a fake DB and AI, no credentials."""
     def setUp(self):
-        source=ast.parse((ROOT/'backend/routers/game.py').read_text())
+        source=ast.parse((ROOT/'backend/routers/game.py').read_text(encoding="utf-8-sig"))
         names={'resolve_language','persist_language','history_analysis','generate_history_analysis'}
         functions=[n for n in source.body if isinstance(n,ast.FunctionDef) and n.name in names]
         for n in functions:
@@ -95,12 +95,14 @@ class RouterLogicTests(unittest.TestCase):
         self.db.set_missing_game_language.assert_called_once()
         self.assertEqual(self.ns['persist_language']('connection',dict(game_id='en',language='en',status='playing'),'user','en'),'en')
     def test_sql_user_scope_and_language(self):
-        sql=(ROOT/'backend/database/get/get_history_analysis.sql').read_text()
+        sql=(ROOT/'backend/database/get/get_history_analysis.sql').read_text(encoding="utf-8-sig")
         self.assertIn('gs.user_id = %s',sql)
         self.assertIn("gs.status = 'completed'",sql)
         self.assertIn('gs.character_id = %s::uuid',sql)
-        sql=(ROOT/'backend/database/insert/insert_game_session.sql').read_text()
+        sql=(ROOT/'backend/database/insert/insert_game_session.sql').read_text(encoding="utf-8-sig")
         self.assertIn("COALESCE(%s, 'ko')",sql)
 
 if __name__ == '__main__':
     unittest.main()
+
+
