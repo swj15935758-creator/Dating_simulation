@@ -1,0 +1,59 @@
+.block-container { max-width: 1380px !important; width: 100%; margin: 0 auto; padding: 32px 32px 36px; }
+.stApp, .stApp button, .stApp p, .stApp h1, .stApp h2, .stApp h3, .history-cell {font-family: Pretendard, "Malgun Gothic", "맑은 고딕", "Apple SD Gothic Neo", sans-serif;}
+.stApp h1 {font-size: 40px; font-weight: 750; letter-spacing:-.7px;}
+.stApp h2,.stApp h3 {font-size: 24px; font-weight: 700; letter-spacing:-.35px;}
+.history-summary-panel,.analysis-main-panel {background:#fff;border:1px solid #e4d1da;border-radius:18px;padding:24px;}
+.history-hero {display:flex;align-items:center;gap:26px;}
+.history-avatar {width:148px;height:178px;border-radius:14px;object-fit:contain;object-position:center;flex:none;background:#f0e2e9;}
+.history-avatar.small {width:52px;height:60px;border-radius:9px;}
+.history-avatar-empty {display:flex;align-items:center;justify-content:center;color:#963c58;font-size:30px;}
+.history-kpis {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));flex:1;min-width:0;}
+.history-kpi {padding:14px 16px;min-width:0;}
+.history-kpi+.history-kpi {border-left:1px solid #eadfe5;}
+.history-kpi span,.history-score-card span {display:block;color:#654755;font-size:16px;font-weight:600;line-height:1.5;}
+.history-kpi strong {display:block;font-size:clamp(23px,2.2vw,34px);font-weight:750;color:#402c35;line-height:1.5;overflow-wrap:anywhere;}
+.history-score-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:20px;}
+.history-score-card {border-radius:14px;padding:18px 24px;}
+.history-score-card.affection {background:#f9e4ee;color:#963c58;}
+.history-score-card.trust {background:#eee7fa;color:#624197;}
+.history-score-card strong {font-size:40px;font-weight:750;line-height:1.25;}
+.history-cell {font-size:15px;font-weight:500;color:#402c35;overflow-wrap:anywhere;}
+.history-heading {font-size:15px;font-weight:700;color:#806774;}
+.history-character-cell {display:flex;gap:10px;align-items:center;font-size:16px;color:#402c35;}
+.st-key-history_table,.st-key-character_stats_table {background:#fff;border-radius:16px;border:1px solid #e4d1da;}
+.st-key-history_table_header,.st-key-character_stats_header {background:#faf0f5;padding:12px 14px;}
+[class*="st-key-history_row_"],[class*="st-key-character_stats_row_"] {padding:8px 14px;background:#fff;border-top:1px solid #eadfe5;}
+[class*="st-key-history_row_1_"],[class*="st-key-character_stats_row_1_"] {background:#faf0f5;}
+.analysis-main-panel {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center;}
+.analysis-radar svg {display:block;max-height:360px;width:100%;}
+.analysis-feedback {display:grid;gap:16px;}
+.analysis-tip {padding:20px;border-radius:14px;font-size:17px;line-height:1.6;}
+.analysis-tip.good {background:#f9e4ee;}
+.analysis-tip.improve {background:#eee7fa;}
+.analysis-tip h3 {margin:0 0 8px;font-size:24px;}
+.analysis-tip.improve h3 {color:#624197;}
+.analysis-tip p {margin:8px 0 0;}
+.analysis-feedback small {color:#806774;font-size:13px;}
+.st-key-overall_analysis_card {background:#fff;border:1px solid #e4d1da;border-radius:16px;padding:18px;}
+.st-key-overall_analysis_card [data-testid="stText"] {white-space:pre-wrap;font-size:17px;}
+@media(max-width:760px) {
+ .block-container {padding:22px 12px;}
+ .history-hero {gap:12px;align-items:flex-start;}
+ .history-avatar {width:100px;height:130px;}
+ .history-kpis {grid-template-columns:repeat(2,minmax(0,1fr));}
+ .history-kpi {padding:8px;}
+ .history-kpi+.history-kpi {border-left:0;}
+ .history-kpi strong {font-size:23px;}
+ .analysis-main-panel {grid-template-columns:1fr;padding:16px;}
+ .history-character-cell {flex-wrap:wrap;}
+ .history-avatar.small {width:36px;height:44px;}
+ .history-score-card strong {font-size:30px;}
+}
+
+.history-avatar-frame {width:148px;height:178px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:14px;background:#f0e2e9;}
+.history-avatar-frame.small {width:52px;height:60px;border-radius:9px;}
+.history-avatar-frame img {width:100%;height:100%;object-fit:contain;object-position:center;}
+.history-score-card.composite {background:#f3e7eb;color:#402c35;}
+.history-score-card strong {font-size:clamp(22px,2.7vw,40px);}
+.st-key-analysis_main_card,.st-key-character_game_chart {background:#fff;border:1px solid #e4d1da;border-radius:16px;padding:18px;}
+@media(max-width:760px){.history-score-grid{grid-template-columns:1fr;}.history-avatar-frame.small{width:36px;height:44px;}.history-avatar-frame{width:100px;height:130px;}}

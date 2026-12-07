@@ -1,6 +1,8 @@
+
 # Environment variables
 .env
-!.env
+.env.*
+!.env.example
 
 # Virtual environments
 .venv/
@@ -21,6 +23,11 @@ Thumbs.db
 # Log files
 *.log
 
+# AI Hub 원본 및 전처리 데이터
+data/aihub/
+
+# AI Hub processed datasets
+src/backend/score/model/empathy/data/**/*.jsonl
 # Voice·Media (최지연): 녹음 원본·실험 결과·캐시·후보 음성은 올리지 않음
 .cache/
 samples/
@@ -30,4 +37,24 @@ _to_delete/
 **/voice_candidates/
 greeting_ko_prev.mp3
 
-.env
+# AIHub raw training data
+tests/score/data/aihub/raw/
+
+tests/score/empathy/data/processed/training.jsonl
+tests/score/empathy/data/processed_empathy/training_empathy.jsonl
+
+/docs/
+/tests/
+/tools/
+/samples/
+/src/tests/
+.idea/
+.cache/
+.venv/
+.streamlit/secrets.toml
+
+/main.py
+/git
+/제출안내.md
+/통합_적용안내.md
+/폴더사용설명및깃사용방법.md

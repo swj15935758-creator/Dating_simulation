@@ -1,3 +1,4 @@
+from ui_language import tr, error_text
 import streamlit as st
 import ui_api as api
 from session import S, logout
@@ -9,11 +10,11 @@ def call(method,path,**kwargs):
 
 def act(fn):
     try:
-        with st.spinner('처리 중…'): return True,fn()
+        with st.spinner(tr('처리 중…')): return True,fn()
     except api.Unauthorized as e:
         if S.user: logout()
-        st.error(str(e))
-    except api.APIError as e: st.error(str(e))
+        st.error(error_text(str(e)))
+    except api.APIError as e: st.error(error_text(str(e)))
     return False,None
 
 

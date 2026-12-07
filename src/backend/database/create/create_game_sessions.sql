@@ -13,6 +13,8 @@ CREATE TABLE game_sessions (
         REFERENCES characters(character_id) ON DELETE RESTRICT,
                                         -- 캐릭터 ID (참조 중인 캐릭터 삭제 제한)
 
+    language VARCHAR(2) DEFAULT 'ko' CONSTRAINT ck_game_sessions_language CHECK (language IS NULL OR language IN ('ko', 'en')),
+
     -- 게임 진행 상태
     current_episode SMALLINT NOT NULL
         DEFAULT 1,                      -- 현재 에피소드 (1~3)
@@ -79,10 +81,14 @@ CREATE TABLE game_sessions (
             AND completed_at >= started_at
 
             -- 최종 호감도와 신뢰도의 평균에 따른 엔딩 판정
+            -- 연인: 평균 70 이상
+            -- 썸: 평균 55 이상
+            -- 친구: 평균 35 이상
+            -- 남남: 평균 35 미만
             AND ending_type = CASE
-                WHEN affection + trust >= 180 THEN 'lover'
-                WHEN affection + trust >= 160 THEN 'flirting'
-                WHEN affection + trust >= 140 THEN 'friend'
+                WHEN affection + trust >= 140 THEN 'lover'
+                WHEN affection + trust >= 110 THEN 'flirting'
+                WHEN affection + trust >= 70 THEN 'friend'
                 ELSE 'stranger'
             END)
 

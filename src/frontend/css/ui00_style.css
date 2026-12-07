@@ -15,3 +15,4 @@
 
 /* 공통: padding과 테두리를 지정한 크기에 포함 */
 .stApp *, .stApp *::before, .stApp *::after { box-sizing: border-box; }
+.transition-hero-text, .ending-description, .ending-label, .ending-subtitle, .hl-dialog { font-family: @font@; }

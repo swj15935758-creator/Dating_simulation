@@ -89,5 +89,116 @@
 .hl-scene img { height: 96%; width: 95%; transform: translate(0px, 0px); }
 
 .st-key-game_scores [data-testid="stMetric"] { height: 80px; }
-.hl-dialog { height: 100px; padding: 20px; }
+.hl-dialog { width: 100%; min-height: 100px; height: auto; padding: 20px; text-align: left; overflow-wrap: anywhere; }
+.hl-dialog-name { display: block; margin-bottom: 8px; color: var(--hl-primary); }
+.hl-dialog-reply { white-space: pre-wrap; line-height: 1.6; }
 .st-key-game_input textarea { height: 100px; }
+/* 배경음악 플레이어 숨기기 */
+.st-key-game_bgm {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    overflow: hidden !important;
+    clip-path: inset(50%);
+}
+
+
+/* 2026-12-03: 게임 화면 16:9 및 통합 입력 패널 */
+.st-key-game_progress .hl-turn-count {
+    text-align: right;
+    color: var(--hl-primary);
+    font-size: 16px;
+    font-weight: 700;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+.st-key-game_scene .hl-scene {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+}
+.st-key-game_scene .hl-scene > img {
+    height: 96%;
+    width: 95%;
+    object-fit: contain;
+    object-position: center bottom;
+    transform: none;
+}
+.hl-scene-dialogue {
+    position: absolute;
+    z-index: 2;
+    left: 3%;
+    right: 3%;
+    bottom: 4%;
+    padding: clamp(10px, 1.8vw, 24px);
+    border-radius: 14px;
+    background: #35252e;
+    color: #fff;
+    font-family: @font@;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 50%;
+    opacity: 80%;
+}
+.hl-scene-speaker {
+    color: #fff;
+    font-size: clamp(14px, 1.5vw, 20px);
+    font-weight: 700;
+    flex-shrink: 0;
+}
+.hl-scene-reply {
+    color: #fff;
+    font-size: clamp(13px, 1.45vw, 20px);
+    line-height: 1.55;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    overflow-y: auto;
+    min-height: 0;
+}
+/* 녹음과 텍스트 전송은 하나의 시각적 패널로 묶음 */
+.st-key-game_conversation_panel {
+    width: 100%;
+}
+.st-key-game_conversation_panel [data-testid="stForm"] {
+    border: 0 !important;
+    padding: 0 !important;
+}
+.st-key-game_record_reset button {
+    width: 100% !important;
+    min-height: 44px;
+    height: auto !important;
+    white-space: normal;
+}
+/* Streamlit AudioInput의 파형 행 안에서 조작 버튼 그룹만 우측으로 이동.
+   파형과 시간 표시 방향은 그대로 유지. */
+.st-key-game_conversation_panel [data-testid="stAudioInput"]
+    div:has(> [data-testid="stAudioInputWaveformTimeCode"])
+    > div:has([data-testid="stAudioInputActionButton"]) {
+    order: 10;
+    flex-shrink: 0;
+}
+.st-key-game_conversation_panel [data-testid="stAudioInputActionButton"] {
+    width: auto !important;
+    height: auto !important;
+    min-width: 28px;
+}
+@media (max-width: 600px) {
+    .hl-scene-dialogue { max-height: 55%; gap: 3px; padding: 8px 10px; }
+    .st-key-game_progress .hl-turn-count { font-size: 13px; }
+}
+/* NPC 음성 재생바 숨기기 */
+.st-key-npc_audio_hidden {
+    position: absolute !important;
+    width: 0 !important;
+    height: 0 !important;
+    overflow: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}

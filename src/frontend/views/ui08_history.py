@@ -1,28 +1,96 @@
+from ui_language import character_name, ending_label, tr
+import html
+from datetime import datetime, timedelta, timezone
 import streamlit as st
 from session import S, go
 from ui_actions import act, call
-from components.common_header import header
-from components.common_score import scores
-from components.common_history_card import show_user_type
+from components.ui00_header import header
+
+# 목록 열 비율: 날짜 / 캐릭터 / 엔딩 / 버튼
+COLUMNS = [2, 3, 2, 1.7]
+KST = timezone(timedelta(hours=9))
+
+
+def parse_date(value):
+    if not value:
+        return None
+    try:
+        dt = datetime.fromisoformat(str(value).replace('Z', '+00:00'))
+        return dt if dt.tzinfo else None
+    except (ValueError, TypeError):
+        return None
+
+
+def date_label(value, with_time=False):
+    dt = parse_date(value)
+    if dt is None:
+        return '—'
+    return dt.astimezone(KST).strftime('%Y/%m/%d %H:%M' if with_time else '%Y/%m/%d')
+
+
+def character_label(g):
+    kind = g.get('personality_type')
+    sex = {'male': tr('남'), 'female': tr('여'), 'm': tr('남'), 'f': tr('여')}.get(str(g.get('sex', '')).lower())
+    prefix = f'Type {kind}' if kind else ''
+    if sex:
+        prefix += f' ({sex})'
+    return f"{prefix} {character_name(g)}".strip()
+
+
+def cell(value, cls=''):
+    st.html(f'<div class="history-cell {cls}">{html.escape(str(value))}</div>')
+
 
 def render_history():
-    with st.container(key="history_title"):
-        header('플레이 이력')
-    with st.container(key="history_list"):
-        refresh=st.button('이력 새로고침')
-        if refresh or 'list' not in S.history:
-            ok,games=act(lambda:call('GET','/games'))
-            if ok: S.history['list']=games
-        if 'list' in S.history:
-            games=S.history['list']
-            if not games: st.info('저장된 게임이 없습니다.')
-            for g in sorted(games,key=lambda x:(x['started_at'],str(x['game_id'])),reverse=True):
-                with st.container(border=True):
-                    st.write(f"{g['character_name']} · {g['started_at']} · {g['status']} · {g['current_turn']}/15")
-                    scores(g)
-                    if g['status']=='completed': st.write(g['ending_type'])
-                    show_user_type(g)
-                    if st.button('상세 보기',key='history_'+str(g['game_id'])):
-                        S.history['selected_game_id']=g['game_id']; go('history_detail')
-    with st.container(key="history_back"):
-        if st.button('돌아가기'): go(S.history.get('return','characters'))
+    from history_metrics import completed_games, summary, composite_score
+    from ui_language import display_score as score_label
+    from components.ui10_history_nav import history_nav
+    from components.ui11_history_visuals import avatar, metric, score_card, fmt, esc
+    with st.container(key='history_title'):
+        header('My ♥ diary')
+    history_nav('history')
+    ok, games = act(lambda: call('GET', '/games'))
+    if ok:
+        games = completed_games(games)
+        S.history['list'] = games
+        data = summary(games)
+        metrics = ''.join(metric(label,value) for label,value in [
+            (tr('플레이어'),(S.user or {}).get('name','—')),
+            (tr('총 플레이 수'),f"{data['count']}{tr('회')}"),
+            (tr('연인 비율'),fmt(data['lover_rate'],'%'))])
+        st.html('<div class="history-summary-panel"><div class="history-hero">'
+                + '<div class="history-kpis">'+metrics+'</div></div>'
+                +'<div class="history-score-grid">'
+                +score_card(tr('평균 호감도'),score_label(data['affection']),'affection')
+                +score_card(tr('평균 신뢰도'),score_label(data['trust']),'trust')
+                +score_card(tr('평균 종합점수', 'Average Overall Score'),score_label(data['composite']),'composite')+'</div></div>')
+        st.subheader(tr('최근 플레이 기록'))
+        if not games:
+            st.info(tr('저장된 완료 게임이 없습니다.'))
+        else:
+            scroll = len(games)>5
+            if scroll: st.caption(tr('마우스 휠 또는 스크롤바로 이전 기록을 확인하세요.'))
+            widths=[1.85,2.0,0.9,1.25,1.0,1.0,1.1,.8]
+            opts={'border':True,'key':'history_table'}
+            if scroll: opts['height']=460
+            with st.container(**opts):
+                with st.container(key='history_table_header'):
+                    for col,label in zip(st.columns(widths),[tr(label) for label in ['일시','캐릭터','언어','엔딩','호감도','신뢰도','종합점수','상세']]):
+                        with col: cell(label,'history-heading')
+                for i,g in enumerate(games):
+                    with st.container(key=f'history_row_{i%2}_{g["game_id"]}'):
+                        cols=st.columns(widths,vertical_alignment='center')
+                        with cols[0]: cell(date_label(g.get('completed_at') or g.get('started_at'),True),'history-date')
+                        with cols[1]:
+                            st.html('<div class="history-character-cell">'+avatar(g,True)+'<strong>'+esc(character_name(g))+'</strong></div>')
+                        vals=[{'ko':tr('한국어'),'en':tr('영어')}.get(g.get('language'),tr('미확인')),ending_label(g.get('ending_type')) or '—',score_label(g.get('affection')),score_label(g.get('trust')),score_label(composite_score(g.get('affection'),g.get('trust')))]
+                        for col,value in zip(cols[2:7],vals):
+                            with col: cell(value)
+                        with cols[-1]:
+                            if st.button(tr('보기'),key='history_'+str(g['game_id']),use_container_width=True):
+                                S.history['selected_game_id']=g['game_id']
+                                S.history['detail_return']='history'
+                                go('history_detail')
+    if S.history.get('return') not in (None,'characters'):
+        if st.button(tr('돌아가기'),key='history_return',type='primary'):
+            go(S.history['return'])

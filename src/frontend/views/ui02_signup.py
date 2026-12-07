@@ -3,7 +3,7 @@ import streamlit as st
 from session import S, go
 from ui_actions import act, call
 from css.ui00_design import asset
-from components.common_header import header
+from components.ui00_header import header
 
 
 def render_signup():

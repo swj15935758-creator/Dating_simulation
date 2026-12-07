@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "Segoe UI", "Malgun Gothic", sans-serif; color: #806774; }
+  .wrap { display: flex; align-items: center; gap: 12px; padding: 10px 14px; min-height: 56px; border: 1px solid #d8cdd2; border-radius: 8px; background: #fff; }
+  .meter { position: relative; flex: 1; min-width: 0; height: 16px; overflow: hidden; }
+  .meter::before, .bar::before { content: ""; position: absolute; inset: 0; background: radial-gradient(circle, currentColor 2px, transparent 2.5px) left center / 9px 9px repeat-x; }
+  .meter::before { color: #eee7eb; }
+  .bar { position: absolute; left: 0; top: 0; height: 100%; width: 0; overflow: hidden; color: #963c58; transition: width .05s; }
+  .time { font: 12px ui-monospace, monospace; white-space: nowrap; }
+  button { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 6px; border: 0; background: transparent; color: #806774; cursor: pointer; flex: none; padding: 5px; }
+  button svg { width: 18px; height: 18px; }
+  button:hover { background: #faf1f5; color: #963c58; }
+  button.rec { background: #fbe0ec; color: #963c58; animation: pulse 1s infinite; }
+  button:disabled { opacity: .35; cursor: default; animation: none; }
+  button[hidden] { display: none; }
+  @keyframes pulse { 50% { box-shadow: 0 0 0 4px rgba(150,60,88,.15); } }
+  .msg { font-size: 12px; line-height: 1.4; padding: 3px 2px 0; }
+  .msg:empty { display: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="meter" aria-hidden="true"><div class="bar" id="bar"></div></div>
+  <span class="time" id="time">00:00</span>
+  <button id="play" title="녹음 다시 듣기" aria-label="녹음 다시 듣기" hidden><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button>
+  <button id="btn" title="녹음" aria-label="녹음"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-3 0h6"/></svg></button>
+</div>
+<div class="msg" id="msg" role="status"></div>
+<audio id="preview" hidden preload="metadata"></audio>
+<script>
+// Streamlit 컴포넌트 프로토콜 (npm 없이 postMessage로 직접 통신)
+const send = (type, data) => window.parent.postMessage(Object.assign({isStreamlitMessage: true, type}, data), "*");
+const setValue = v => send("streamlit:setComponentValue", {value: v, dataType: "json"});
+const setHeight = () => send("streamlit:setFrameHeight", {height: document.body.scrollHeight + 4});
+
+let args = {lang: "ko", max_ms: 30000, disabled: false};
+const T = {
+  ko: {idle: "🎤를 누르고 말한 뒤, 다시 누르면 인식합니다.", rec: "녹음 중… 말을 마치면 🎤를 다시 누르세요",
+       send: "인식하는 중…", short: "너무 짧아요. 다시 눌러 말해 주세요.",
+       deny: "마이크 권한이 필요합니다. 주소창 왼쪽 🔒에서 마이크를 허용해 주세요.", off: "응답을 기다리는 중…"},
+  en: {idle: "Press 🎤, speak, then press it again.", rec: "Recording… press 🎤 again when you finish",
+       send: "Recognizing…", short: "Too short. Please try again.",
+       deny: "Microphone permission is needed (click 🔒 in the address bar).", off: "Waiting for the reply…"},
+};
+const t = k => (T[args.lang] || T.ko)[k];
+const btn = document.getElementById("btn"), msg = document.getElementById("msg"), bar = document.getElementById("bar");
+let state = "idle", stream, ctx, rec, chunks = [], t0 = 0, timer, paused = [];
+const time = document.getElementById("time"), play = document.getElementById("play"), preview = document.getElementById("preview");
+let previewUrl = null;
+const formatTime = ms => `${String(Math.floor(ms / 60000)).padStart(2, "0")}:${String(Math.floor(ms / 1000) % 60).padStart(2, "0")}`;
+play.onclick = async () => {
+  if (state !== "idle" || !previewUrl) return;
+  if (!preview.paused) { preview.pause(); return; }
+  try { preview.currentTime = 0; await preview.play(); } catch (e) { msg.textContent = args.lang === "en" ? "Playback unavailable" : "녹음 재생에 실패했습니다."; setHeight(); }
+};
+preview.onplay = () => { play.style.color = "#963c58"; };
+preview.onpause = preview.onended = () => { play.style.color = ""; };
+function clearPreview() {
+  preview.pause(); preview.removeAttribute("src"); preview.load();
+  if (previewUrl) URL.revokeObjectURL(previewUrl);
+  previewUrl = null; play.hidden = true; time.textContent = "00:00";
+}
+window.addEventListener("pagehide", () => { if (previewUrl) URL.revokeObjectURL(previewUrl); });
+
+// 녹음하는 동안 화면의 배경음·캐릭터 음성 잠시 멈춤 → 끝나면 다시 재생
+function pausePageAudio() {
+  paused = [];
+  try {
+    window.parent.document.querySelectorAll("audio, video").forEach(a => { if (!a.paused) { a.pause(); paused.push(a); } });
+  } catch (e) { /* 다른 출처라 접근 불가하면 건너뜀 */ }
+}
+function resumePageAudio() { paused.forEach(a => { try { a.play(); } catch (e) {} }); paused = []; }
+
+window.addEventListener("message", e => {
+  if (!e.data || e.data.type !== "streamlit:render") return;
+  args = Object.assign(args, e.data.args || {});
+  document.documentElement.lang = args.lang === "en" ? "en" : "ko";
+  btn.title = args.lang === "en" ? "Record" : "녹음";
+  play.title = args.lang === "en" ? "Replay recording" : "녹음 다시 듣기";
+  btn.setAttribute("aria-label", btn.title);
+  play.setAttribute("aria-label", play.title);
+  if (state === "idle") { btn.disabled = !!args.disabled; msg.textContent = args.disabled ? t("off") : ""; play.disabled = !!args.disabled; }
+  setHeight();
+});
+
+async function start() {
+  if (args.disabled) return;
+  preview.pause();
+  try {
+    // 에코 제거·잡음 제거·자동 음량 끔: 배경음 때문에 목소리(특히 첫마디)가 지워지는 것 방지
+    stream = await navigator.mediaDevices.getUserMedia({audio: {
+      echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1}});
+  } catch (err) { msg.textContent = t("deny"); return; }
+  clearPreview();
+  pausePageAudio();
+  ctx = new (window.AudioContext || window.webkitAudioContext)();
+  const an = ctx.createAnalyser(); an.fftSize = 2048; ctx.createMediaStreamSource(stream).connect(an);
+  const buf = new Float32Array(an.fftSize);
+  const mime = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg"]
+    .find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || "";
+  rec = new MediaRecorder(stream, mime ? {mimeType: mime} : undefined);
+  chunks = []; rec.ondataavailable = e => e.data.size && chunks.push(e.data);
+  rec.onstop = finish;
+  rec.start(200);
+  t0 = performance.now(); state = "rec";
+  btn.classList.add("rec"); msg.textContent = t("rec"); setHeight();
+  timer = setInterval(() => {
+    time.textContent = formatTime(performance.now() - t0);
+    an.getFloatTimeDomainData(buf);
+    let s = 0; for (const v of buf) s += v * v;
+    bar.style.width = Math.min(100, Math.sqrt(s / buf.length) * 600) + "%";
+    if (performance.now() - t0 > args.max_ms) stop();
+  }, 50);
+}
+
+function stop() {
+  if (state !== "rec") return;
+  state = "send"; clearInterval(timer);
+  if (rec && rec.state !== "inactive") rec.stop();
+}
+
+async function finish() {
+  const ms = Math.round(performance.now() - t0);
+  stream.getTracks().forEach(tr => tr.stop()); try { ctx.close(); } catch (e) {}
+  resumePageAudio();
+  btn.classList.remove("rec"); bar.style.width = "0"; time.textContent = formatTime(ms);
+  if (!chunks.length || ms < 600) { state = "idle"; msg.textContent = t("short"); setHeight(); return; }
+  msg.textContent = t("send");
+  const blob = new Blob(chunks, {type: rec.mimeType || "audio/webm"});
+  previewUrl = URL.createObjectURL(blob); preview.src = previewUrl; play.hidden = false;
+  const b64 = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result.split(",")[1]); fr.readAsDataURL(blob); });
+  setValue({audio: b64, mime: blob.type, ms, id: Date.now()});
+  state = "idle";
+  msg.textContent = ""; setHeight();
+}
+
+btn.onclick = () => { if (state === "idle") start(); else if (state === "rec") stop(); };
+send("streamlit:componentReady", {apiVersion: 1});
+setHeight();
+</script>
+</body>
+</html>
