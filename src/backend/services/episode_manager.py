@@ -1,32 +1,33 @@
-
-from backend.services.llm_service import generate_opening_dialogue
-
-from backend.services.game_manager import (
-    get_current_episode,
-    get_previous_conversation
-)
+from backend.services.game_manager import get_current_episode
 
 
 # ==========================================
-# 1. GPT에 전달할 에피소드 시작 Context 구성
+# 1. 고정 오프닝 대사 생성
 # ==========================================
 
-def build_opening_context(state: dict) -> dict:
-    """
-    에피소드 시작 시 GPT에 전달할 대화 Context를 구성한다.
-    이전 에피소드가 있다면 이전 대화 기록도 전달한다.
-    """
+def build_fixed_opening(state: dict, episode: dict) -> str:
+    """episodes.py의 고정 대사에 캐릭터 이름과 사용자 호칭을 적용한다."""
+    language = state.get("language") or "ko"
+    template = episode["fixed_opening"][language]
+    character_name = state["persona"]["character_name"]
+    user_name = (state.get("user_name") or "").strip()
 
-    return {
-        "conversation_history": state["conversation_history"],
-        "previous_conversation": get_previous_conversation(state),
-        "current_episode": state["current_episode"],
-        "conversation_count": state["total_turn"],
-        "affection": state["affection"],
-        "trust": state["trust"],
-        "memory": state.get("memory", []),
-        **({"language": "en"} if state.get("language") == "en" else {})
-    }
+    # EP1에서 이름이 없으면 호칭 없이 자연스럽게 질문한다.
+    if not user_name:
+        if language == "ko":
+            template = template.replace("{user_name}씨는", "평소에는")
+            template = template.replace("{user_name} 씨는", "평소에는")
+        elif language == "en":
+            template = template.replace(", {user_name}", "")
+
+    # 한국어 호칭 '씨'는 이름과 띄어 쓴다.
+    if language == "ko":
+        template = template.replace("{user_name}씨", "{user_name} 씨")
+
+    return template.format(
+        character_name=character_name,
+        user_name=user_name
+    )
 
 
 # ==========================================
@@ -38,7 +39,7 @@ def start_episode(state: dict, movie_info: dict = None) -> dict:
     현재 에피소드의 장면 정보와 오프닝 대사를 준비한다.
 
     장면 설명은 episodes.py의 고정 문구를 사용한다.
-    오프닝 대사는 GPT가 캐릭터 성격과 대화 기록을 참고해 생성한다.
+    오프닝 대사는 episodes.py의 fixed_opening 문구를 사용한다.
 
     오프닝 대사는 실제 턴 수와 점수 계산에 포함하지 않는다.
     """
@@ -69,33 +70,12 @@ def start_episode(state: dict, movie_info: dict = None) -> dict:
         opening_dialogue = opening_cache[episode_number]
 
     else:
-        # GPT에 전달할 Context 구성
-        context = build_opening_context(state)
-
-        # GPT가 캐릭터의 첫 대사 생성
-        result = generate_opening_dialogue(
-            persona=state["persona"],
-            context=context,
-            episode=episode
-        )
-
-        # GPT 응답 확인
-        print("\n===== GPT 오프닝 응답 확인 =====")
-        print("응답 자료형:", type(result))
-        print("응답 내용:", repr(result))
-        print("================================\n")
-
-        # GPT 응답은 문자열로 반환된다.
-        opening_dialogue = result
+        # GPT를 호출하지 않고 고정 첫 대사 생성
+        opening_dialogue = build_fixed_opening(state, episode)
 
         # 오프닝 대사 유효성 검사
-        if not isinstance(opening_dialogue, str):
-            raise ValueError(
-                f"GPT 오프닝 응답이 문자열이 아닙니다: {result}"
-            )
-
-        if not opening_dialogue.strip():
-            raise ValueError("GPT 오프닝 대사가 비어 있습니다.")
+        if not isinstance(opening_dialogue, str) or not opening_dialogue.strip():
+            raise ValueError("고정 오프닝 대사가 비어 있거나 올바르지 않습니다.")
 
         # 생성한 오프닝 대사는 별도 캐시에만 저장한다.
         # conversation_history / episode_history / 턴 수 / 점수에는 추가하지 않는다.

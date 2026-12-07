@@ -183,7 +183,7 @@ CHARACTER_TYPES = {
 # ==========================================
 # 2. 개별 캐릭터 설정
 # ==========================================
-# 이름, 성별, MBTI 및 성격 유형 관리
+# 이름, 성별, MBTI, 성격 유형 및 개별 취향 관리
 # 캐릭터 나이 정보는 사용하지 않음
 
 CHARACTERS = {
@@ -194,7 +194,15 @@ CHARACTERS = {
         "character_name": "서준",
         "gender": "남성",
         "mbti": "ISTJ",
-        "personality_type": "A"
+        "personality_type": "A",
+
+        # 캐릭터별 구체적인 취향
+        "preferences": {
+            "movie_genres": ["드라마", "미스터리"],
+            "food": ["한식", "초밥"],
+            "music": ["발라드", "재즈"],
+            "hobbies": ["영화 감상", "독서", "산책"]
+        }
     },
 
     # Type A 여성 캐릭터
@@ -203,7 +211,15 @@ CHARACTERS = {
         "character_name": "서연",
         "gender": "여성",
         "mbti": "INFJ",
-        "personality_type": "A"
+        "personality_type": "A",
+
+        # 캐릭터별 구체적인 취향
+        "preferences": {
+            "movie_genres": ["로맨스", "드라마"],
+            "food": ["파스타", "한식"],
+            "music": ["어쿠스틱", "발라드"],
+            "hobbies": ["영화 감상", "카페 탐방", "독서"]
+        }
     },
 
     # Type B 남성 캐릭터
@@ -212,7 +228,15 @@ CHARACTERS = {
         "character_name": "하준",
         "gender": "남성",
         "mbti": "ENTP",
-        "personality_type": "B"
+        "personality_type": "B",
+
+        # 캐릭터별 구체적인 취향
+        "preferences": {
+            "movie_genres": ["액션", "SF"],
+            "food": ["매운 음식", "고기 요리"],
+            "music": ["힙합", "록"],
+            "hobbies": ["영화 감상", "여행", "운동"]
+        }
     },
 
     # Type B 여성 캐릭터
@@ -221,7 +245,15 @@ CHARACTERS = {
         "character_name": "하린",
         "gender": "여성",
         "mbti": "ENFP",
-        "personality_type": "B"
+        "personality_type": "B",
+
+        # 캐릭터별 구체적인 취향
+        "preferences": {
+            "movie_genres": ["코미디", "애니메이션"],
+            "food": ["떡볶이", "디저트"],
+            "music": ["팝", "K-POP"],
+            "hobbies": ["영화 감상", "사진 촬영", "맛집 탐방"]
+        }
     }
 }
 

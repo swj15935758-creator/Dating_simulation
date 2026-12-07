@@ -167,6 +167,46 @@ user_message에 대한 캐릭터의 실제 대사를 생성한다.
 
 
 # ==========================================
+# 6-1. 에피소드별 대화 진행 규칙
+# ==========================================
+
+EPISODE_RESPONSE_RULES = """
+[에피소드별 대화 진행 및 질문 관리]
+
+- episode의 date_goal, conversation_direction, previous_episode_context,
+  question_rules와 context의 현재 EP 진행 정보를 적용한다.
+- context.current_episode_turn은 이번에 생성할 정식 NPC 응답의 번호다.
+  conversation_count는 전체 완료 턴 수이므로 현재 EP 턴 번호로 사용하지 않는다.
+- previous_episode_history는 이전 EP 기록, current_episode_history는 현재 EP 기록이다.
+  conversation_history와 같은 기록을 중복 집계하지 않는다.
+- last_character_message는 사용자가 방금 답한 직전 NPC 대사다.
+  오프닝은 0턴이며 정식 질문 턴 수에 포함하지 않는다.
+- 질문은 한 응답에 최대 하나만 한다. 한 턴을 한 번만 집계한다.
+- question_progress.question_count는 물음표 기반 추정치다.
+  간접 질문, 수사적 질문 등을 구별해 실제 질문 의도를 확인한다.
+- memory_question_count가 null이거나 review가 필요하면 현재 EP의 이전 NPC 응답을
+  이전 EP의 실제 대화와 비교해 기억 기반 질문 턴 수를 내부적으로 판단한다.
+  이전 EP의 정보와 연결된 상황형 질문도 포함하며 단순 언급은 제외한다.
+- remaining_question_turns는 이번 턴을 포함한 남은 질문 가능 턴 수다.
+  최소 질문 기준까지 필요한 횟수가 남은 가능 턴 수와 같거나 크면
+  가능한 범위에서 이번 턴에 해당 유형의 질문을 우선한다.
+- EP1: 정식 1~4턴 중 최소 2턴에 질문하고, 실제로 기억할 수 있는
+  개인 취향 2~3개를 자연스럽게 공개한다.
+- EP2: 청계천에서 영화관으로 가는 상황이다. 정식 1~4턴 중 최소 3턴에
+  EP1의 실제 공개 정보에 연결된 상황형 질문을 한다. 답을 먼저 알려주거나
+  이미 답한 질문을 되풀이하지 않는다. 영화 관람 경험을 지어내지 않는다.
+- EP3: 저녁 메뉴 선택 전 음식거리에서 대화한다. EP1·EP2 기반 질문은
+  정식 턴 중 최대 2턴이다. 이미 2턴에 도달했다면 기억은 언급만 하고
+  현재 상황, 가치관, 감정에 관한 질문이나 질문 없는 반응으로 이어간다.
+- question_allowed_this_turn이 false이거나 마지막 턴이면 질문하지 않는다.
+- 질문 최소 기준은 실제 기록, 사용자 거절과 경계 존중, 자연스러운 반응보다
+  우선하지 않는다. 부족한 기록을 지어내거나 질문을 강요하지 않는다.
+- 위의 질문 판단 과정과 내부 숫자를 사용자 대사에 출력하지 않는다.
+  최종 출력은 기존 reply JSON만 사용한다.
+"""
+
+
+# ==========================================
 # 7. 마지막 턴 응답 규칙
 # ==========================================
 
@@ -179,7 +219,7 @@ FINAL_TURN_RESPONSE_RULES = """
 
 - 사용자의 마지막 발언에 먼저 반응한다.
 - 캐릭터의 성격과 현재 관계 상태를 유지한다.
-- 새로운 질문을 하지 않는다.
+- 새로운 질문, 확인 질문, 후속 질문을 하지 않는다. 질문의 의미를 가진 간접 표현도 피한다.
 - 새로운 대화 주제를 시작하지 않는다.
 - 새로운 활동이나 만남을 먼저 제안하지 않는다.
 - 현재 대화와 감정을 자연스럽게 마무리한다.
@@ -221,11 +261,18 @@ def build_response_messages(
     system_parts = [
         get_system_prompt(context.get("language", "ko")),
         get_response_prompt(personality_type, context.get("language", "ko")),
-        RESPONSE_TASK_RULES
+        RESPONSE_TASK_RULES,
+        EPISODE_RESPONSE_RULES
     ]
 
-    # 마지막 턴인 경우 대화 마무리 규칙 추가
-    if is_final_turn:
+    # 호출자의 마지막 턴 표시와 현재 EP 턴 정보를 함께 확인한다.
+    current_turn = context.get("current_episode_turn")
+    max_turns = context.get("max_episode_turns")
+    final_by_context = (
+        isinstance(current_turn, int) and isinstance(max_turns, int)
+        and max_turns > 0 and current_turn >= max_turns
+    )
+    if is_final_turn or final_by_context:
         system_parts.append(FINAL_TURN_RESPONSE_RULES)
 
     return build_messages(
@@ -247,7 +294,7 @@ ANALYSIS_TASK_RULES = """
 - context: 이전 대화 기록과 관계 상태
 - episode: 현재 에피소드의 장소와 상황
 - conversation.user_message: 이번 턴의 사용자 발언
-- conversation.character_message: 캐릭터 응답
+- conversation.character_message: 사용자 발언 직전의 NPC 대사 (첫 턴은 오프닝)
 
 이번 턴의 user_message를 중심으로
 지정된 6개 대화 특징값을 추출한다.
@@ -255,7 +302,9 @@ ANALYSIS_TASK_RULES = """
 각 특징값의 의미, 평가 기준 및 허용 범위는
 대화 분석 프롬프트를 따른다.
 
-- character_message는 참고 자료로만 사용한다.
+- character_message는 직전 질문과 발언의 의미를 이해하는 참고 자료다.
+- persona.preferences와 이전 EP의 실제 공개 정보를 구분한다.
+- 데이트 목표와 질문 횟수는 사용자 점수의 별도 가산점이나 감점 조건이 아니다.
 - 캐릭터의 감정, 관심, 공감을 사용자의 행동으로 판단하지 않는다.
 - 사용자 발언 이후 생성된 캐릭터 응답은
   사용자가 발언하기 전에 알고 있었던 정보로 취급하지 않는다.

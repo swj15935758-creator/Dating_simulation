@@ -116,7 +116,29 @@ def snapshot(conn,gid,uid):
     if not g: fail(404,'게임을 찾을 수 없습니다.')
     c=db.get_character(conn,g['character_id'])
     if not c: fail(409,'캐릭터 정보가 없습니다.')
-    g={**g,'sex':c['sex']}
+    # 로그인한 사용자 정보 조회
+    user = db.get_user(conn, uid)
+
+    if not user:
+        fail(401, '사용자 정보가 없습니다.')
+
+    # DB에서 사용자의 전체 이름 가져오기
+    full_name = (user.get('name') or '').strip()
+
+    # 한글 이름인 경우 첫 글자(성) 제외
+    if len(full_name) >= 2 and all(
+        '가' <= ch <= '힣' for ch in full_name
+    ):
+        user_name = full_name[1:]
+    else:
+        user_name = full_name
+
+    # 캐릭터 성별과 사용자 호칭 추가
+    g = {
+        **g,
+        'sex': c['sex'],
+        'user_name': user_name
+    }
     return g,db.get_turns(conn,gid,uid)
 
 def persona_key(g): return g['personality_type']+'_'+g['sex'].upper()
@@ -148,6 +170,9 @@ def restore_state(g,rows):
     persona=get_character(persona_key(g))
     persona['character_name']=g['character_name']
     state=create_game_state(persona)
+
+    # 고정 오프닝에서 사용할 사용자 이름
+    state['user_name'] = g.get('user_name', '')
     ep,total=g['current_episode'],g['current_turn']
     state.update(current_episode=ep,total_turn=total,current_turn=total-(ep-1)*5,
                  affection=g['affection'],trust=g['trust'],is_finished=g['status']=='completed',
@@ -169,9 +194,13 @@ def public_turn(row):
 
 def public_game(g,rows=None):
     out=dict(g); out.pop('user_id',None); out.pop('user_feedback',None)
+    # 사용자 이름은 내부 대사 생성에만 사용한다.
+    out.pop('user_name', None)
     ep=get_episode(g['current_episode']); gid=str(g['game_id']); n=g['current_episode']
     out.update(episode_name=ep['episode_name'],scene_description=ep['scene_description'],
                episode_name_en=EPISODE_DISPLAY_EN[n]['episode_name'], scene_description_en=EPISODE_DISPLAY_EN[n]['scene_description'],
+               date_goal=ep.get('date_goal', ''),
+               date_goal_en=EPISODE_DISPLAY_EN[n].get('date_goal', ''),
                next_scene_description_en=EPISODE_DISPLAY_EN[n+1]['scene_description'] if n<3 else '',
                next_scene_description=get_episode(n+1)['scene_description'] if n<3 else '',
                opening_dialogue=_openings.get((gid,n)),language=g.get('language') or _languages.get(gid),
