@@ -8,7 +8,16 @@ from collections import Counter
 from pathlib import Path
 
 
-# 예상 데이터 수: 실제 결과와 비교하기 위한 참고값
+# ==================================================
+# 1. 경로 및 기본 설정
+# ==================================================
+
+BASE_DIR = Path(__file__).resolve().parent
+
+DATA_DIR = BASE_DIR / "data"
+OUTPUT_DIR = DATA_DIR / "processed"
+
+# 예상 데이터 수
 EXPECTED = {
     "Training": {
         "conversations": 25456,
@@ -23,17 +32,27 @@ EXPECTED = {
 VALID_ROLES = {"speaker", "listener"}
 
 
+# ==================================================
+# 2. JSON 디코딩
+# ==================================================
+
 def decode_json(raw_data):
     """JSON 파일의 인코딩을 순서대로 시도한다."""
 
     for encoding in ("utf-8-sig", "utf-8", "cp949"):
+
         try:
             return json.loads(raw_data.decode(encoding))
+
         except (UnicodeDecodeError, json.JSONDecodeError):
             continue
 
     raise ValueError("JSON 디코딩 실패")
 
+
+# ==================================================
+# 3. 원본 데이터 정규화
+# ==================================================
 
 def normalize_conversation(data, split_name, source_file):
     """원본 JSON에서 필요한 정보만 추출한다."""
@@ -66,7 +85,7 @@ def normalize_conversation(data, split_name, source_file):
 
         empathy = utterance.get("listener_empathy")
 
-        # null과 다중 라벨을 그대로 보존
+        # null과 다중 라벨 보존
         if empathy is not None and not isinstance(empathy, list):
             empathy = None
 
@@ -85,20 +104,27 @@ def normalize_conversation(data, split_name, source_file):
         "split": split_name,
         "source_file": source_file,
         "conversation_id": info.get("id"),
+
         "info": {
             "situation": info.get("situation"),
             "relation": info.get("relation"),
             "speaker_emotion": info.get("speaker_emotion"),
             "listener_behavior": info.get("listener_behavior"),
             "speaker_relation": info.get("speaker_relation"),
+
             "evaluation": {
                 "avg_rating": evaluation.get("avg_rating"),
                 "grade": evaluation.get("grade"),
             },
         },
+
         "utterances": normalized_utterances,
     }
 
+
+# ==================================================
+# 4. 데이터 검증
+# ==================================================
 
 def validate_conversation(record):
     """대화 구조를 검사하고 경고 목록을 반환한다."""
@@ -139,17 +165,24 @@ def validate_conversation(record):
         utterance_id = utterance.get("utterance_id")
 
         if utterance_id:
+
             try:
                 int(str(utterance_id).rsplit(".", 1)[1])
+
             except (IndexError, ValueError):
+
                 warnings.append(
                     f"발화 {index}: utterance_id 형식 확인 필요"
                 )
 
     if utterances[0].get("role") != "speaker":
-        warnings.append("첫 발화가 speaker가 아님")
+
+        warnings.append(
+            "첫 발화가 speaker가 아님"
+        )
 
     if utterances[-1].get("terminate") is not True:
+
         warnings.append(
             "마지막 발화의 terminate가 true가 아님"
         )
@@ -157,10 +190,14 @@ def validate_conversation(record):
     return warnings
 
 
+# ==================================================
+# 5. ZIP 내부 라벨링 데이터 탐색
+# ==================================================
+
 def find_label_zip_files(outer_zip, split_name):
     """
     ZIP 내부 상위 폴더 깊이에 관계없이
-    Training/Validation의 02.라벨링데이터 ZIP을 찾는다.
+    Training/Validation의 라벨링 데이터 ZIP을 찾는다.
     """
 
     result = []
@@ -177,16 +214,23 @@ def find_label_zip_files(outer_zip, split_name):
                 and parts[index + 1] == "02.라벨링데이터"
                 and parts[-1].lower().endswith(".zip")
             ):
+
                 result.append(name)
                 break
 
     return sorted(result)
 
 
+# ==================================================
+# 6. Training / Validation 데이터 처리
+# ==================================================
+
 def process_split(outer_zip, split_name, output_dir):
     """Training 또는 Validation 데이터 처리."""
 
-    output_path = output_dir / f"{split_name.lower()}.jsonl"
+    output_path = (
+        output_dir / f"{split_name.lower()}.jsonl"
+    )
 
     conversation_count = 0
     utterance_count = 0
@@ -206,24 +250,31 @@ def process_split(outer_zip, split_name, output_dir):
 
     label_zip_files = find_label_zip_files(
         outer_zip,
-        split_name
+        split_name,
     )
 
     print(f"\n[{split_name}]")
     print(f"라벨링 ZIP 파일: {len(label_zip_files)}개")
 
     if not label_zip_files:
-        print("[주의] 라벨링 ZIP 파일을 하나도 찾지 못했습니다.")
 
-        # 실제 ZIP 내부 경로 일부 출력
-        print("ZIP 내부 경로 예시:")
+        print("\nZIP 내부 경로 예시:")
 
         for name in outer_zip.namelist()[:20]:
             print(" ", name)
 
-    with output_path.open("w", encoding="utf-8") as output_file:
+        raise FileNotFoundError(
+            f"{split_name} 라벨링 ZIP을 찾을 수 없습니다."
+        )
 
-        for zip_index, zip_name in enumerate(label_zip_files, 1):
+    # 임시 파일에 저장 후 정상 처리 시 교체
+    temp_path = output_path.with_suffix(".jsonl.tmp")
+
+    with temp_path.open("w", encoding="utf-8") as output_file:
+
+        for zip_index, zip_name in enumerate(
+            label_zip_files, 1
+        ):
 
             print(
                 f"\rZIP 처리 중: {zip_index}/"
@@ -233,6 +284,7 @@ def process_split(outer_zip, split_name, output_dir):
             )
 
             try:
+
                 nested_bytes = outer_zip.read(zip_name)
 
                 with zipfile.ZipFile(
@@ -246,15 +298,19 @@ def process_split(outer_zip, split_name, output_dir):
                     ]
 
                     if not json_files:
+
                         warning_count += 1
+
                         print(
                             f"\n[JSON 없음] {zip_name}"
                         )
+
                         continue
 
                     for json_name in json_files:
 
                         try:
+
                             raw_data = nested_zip.read(json_name)
                             data = decode_json(raw_data)
 
@@ -265,6 +321,7 @@ def process_split(outer_zip, split_name, output_dir):
                             )
 
                             warnings = validate_conversation(record)
+
                             warning_count += len(warnings)
 
                             conversation_id = record.get(
@@ -274,12 +331,14 @@ def process_split(outer_zip, split_name, output_dir):
                             if conversation_id is not None:
 
                                 if conversation_id in seen_ids:
+
                                     warning_count += 1
 
                                     print(
                                         f"\n[중복 ID] "
                                         f"{conversation_id}"
                                     )
+
                                 else:
                                     seen_ids.add(conversation_id)
 
@@ -287,7 +346,7 @@ def process_split(outer_zip, split_name, output_dir):
                             output_file.write(
                                 json.dumps(
                                     record,
-                                    ensure_ascii=False
+                                    ensure_ascii=False,
                                 ) + "\n"
                             )
 
@@ -297,7 +356,10 @@ def process_split(outer_zip, split_name, output_dir):
                                 record["utterances"]
                             )
 
-                            relation = record["info"].get("relation")
+                            relation = record["info"].get(
+                                "relation"
+                            )
+
                             emotion = record["info"].get(
                                 "speaker_emotion"
                             )
@@ -321,9 +383,11 @@ def process_split(outer_zip, split_name, output_dir):
                                 )
 
                                 if empathy is None:
+
                                     listener_null_count += 1
 
                                 else:
+
                                     listener_labeled_count += 1
 
                                     for label in set(empathy):
@@ -346,7 +410,26 @@ def process_split(outer_zip, split_name, output_dir):
                     f"\n[ZIP 오류] {zip_name}: {e}"
                 )
 
+    if conversation_count == 0:
+
+        temp_path.unlink(missing_ok=True)
+
+        raise ValueError(
+            f"{split_name}에서 유효한 데이터를 추출하지 못했습니다."
+        )
+
+    if error_count > 0:
+
+        raise RuntimeError(
+            f"{split_name} 처리 중 오류 {error_count}개가 발생했습니다. "
+            f"기존 출력 파일은 유지했습니다. 임시 파일: {temp_path}"
+        )
+
+    # 정상적으로 생성된 파일만 최종 경로로 이동
+    temp_path.replace(output_path)
+
     print("\nZIP 처리 완료")
+    print(f"저장 완료: {output_path}")
 
     result = {
         "split": split_name,
@@ -367,6 +450,10 @@ def process_split(outer_zip, split_name, output_dir):
     return result
 
 
+# ==================================================
+# 7. 메인 실행
+# ==================================================
+
 def main():
 
     parser = argparse.ArgumentParser(
@@ -375,49 +462,75 @@ def main():
 
     parser.add_argument(
         "zip_path",
-        help="046.공감형 대화.zip 파일 경로"
+        help="046.공감형 대화.zip 파일 경로",
     )
 
     parser.add_argument(
         "--output-dir",
-        default="src/backend/score/model/empathy/data/processed",
-        help="가공 데이터 저장 폴더"
+        default=str(OUTPUT_DIR),
+        help="가공 데이터 저장 폴더",
     )
 
     args = parser.parse_args()
 
-    zip_path = Path(args.zip_path)
-    output_dir = Path(args.output_dir)
+    zip_path = Path(args.zip_path).expanduser().resolve()
+    output_dir = Path(args.output_dir).resolve()
 
-    if not zip_path.exists():
+    print("=" * 60)
+    print("HEARTLINE AI Hub 공감형 대화 데이터 로더")
+    print("=" * 60)
+
+    print(f"\n스크립트 위치: {BASE_DIR}")
+    print(f"원본 ZIP 파일: {zip_path}")
+    print(f"데이터 저장 경로: {output_dir}")
+
+    if not zip_path.is_file():
+
         raise FileNotFoundError(
             f"ZIP 파일을 찾을 수 없습니다: {zip_path}"
         )
 
     if not zipfile.is_zipfile(zip_path):
+
         raise ValueError(
             "올바른 ZIP 파일이 아닙니다."
         )
 
     output_dir.mkdir(
         parents=True,
-        exist_ok=True
+        exist_ok=True,
     )
-
-    print("=" * 60)
-    print("AI Hub 공감형 대화 데이터 로더 시작")
-    print("=" * 60)
 
     results = {}
 
     with zipfile.ZipFile(zip_path, "r") as outer_zip:
 
-        print(f"원본 ZIP 파일: {zip_path}")
         print(
-            f"원본 ZIP 내부 항목: "
+            f"\n원본 ZIP 내부 항목: "
             f"{len(outer_zip.namelist()):,}개"
         )
 
+        # 두 데이터가 모두 존재하는지 먼저 확인
+        for split_name in ("Training", "Validation"):
+
+            label_files = find_label_zip_files(
+                outer_zip,
+                split_name,
+            )
+
+            print(
+                f"{split_name} 라벨링 ZIP: "
+                f"{len(label_files)}개"
+            )
+
+            if not label_files:
+
+                raise FileNotFoundError(
+                    f"{split_name} 라벨링 데이터를 "
+                    "찾을 수 없습니다."
+                )
+
+        # 데이터 처리
         for split_name in ("Training", "Validation"):
 
             results[split_name] = process_split(
@@ -453,7 +566,7 @@ def main():
     )
 
     summary = {
-        "source_zip": str(zip_path.resolve()),
+        "source_zip": str(zip_path),
         "total_conversations": total_conversations,
         "total_utterances": total_utterances,
         "total_listener_utterances": total_listener,
@@ -512,6 +625,18 @@ def main():
         print(f"경고: {result['warnings']:,}")
         print(f"오류: {result['errors']:,}")
 
+        if (
+            result["conversations"]
+            != result["expected"]["conversations"]
+            or result["utterances"]
+            != result["expected"]["utterances"]
+        ):
+
+            print(
+                "[주의] 기존 예상 데이터 수와 다릅니다. "
+                "원본 ZIP 구성을 확인하세요."
+            )
+
     print("\n[전체]")
     print(f"대화 수: {total_conversations:,}")
     print(f"발화 수: {total_utterances:,}")
@@ -523,6 +648,10 @@ def main():
     print(f"- {output_dir / 'training.jsonl'}")
     print(f"- {output_dir / 'validation.jsonl'}")
     print(f"- {summary_path}")
+
+    print("\n" + "=" * 60)
+    print("AI Hub 데이터 전처리 완료")
+    print("=" * 60)
 
     print(
         "\n기존 HEARTLINE 학습 데이터와 모델은 "

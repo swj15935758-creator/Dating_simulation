@@ -1,5 +1,5 @@
 {
-    "source_zip": "D:\\aihuman9\\Dating_simulation\\data\\aihub\\raw\\046.공감형 대화.zip",
+    "source_zip": "D:\\aihuman9\\Dating_simulation\\tests\\score\\data\\aihub\\raw\\046.공감형 대화.zip",
     "total_conversations": 28638,
     "total_utterances": 425367,
     "total_listener_utterances": 204356,
@@ -14,8 +14,8 @@
             "listener_labeled": 145356,
             "listener_null": 36446,
             "empathy_distribution": {
-                "격려": 53476,
                 "동조": 74244,
+                "격려": 53476,
                 "조언": 47350,
                 "위로": 52777
             },
@@ -38,7 +38,7 @@
             },
             "warnings": 0,
             "errors": 0,
-            "output_file": "src\\backend\\score\\model\\empathy\\data\\processed\\training.jsonl",
+            "output_file": "D:\\aihuman9\\Dating_simulation\\tests\\score\\empathy\\data\\processed\\training.jsonl",
             "expected": {
                 "conversations": 25456,
                 "utterances": 378563
@@ -53,8 +53,8 @@
             "listener_null": 3580,
             "empathy_distribution": {
                 "격려": 6978,
-                "동조": 10324,
                 "위로": 6462,
+                "동조": 10324,
                 "조언": 6667
             },
             "relation_distribution": {
@@ -76,7 +76,7 @@
             },
             "warnings": 0,
             "errors": 0,
-            "output_file": "src\\backend\\score\\model\\empathy\\data\\processed\\validation.jsonl",
+            "output_file": "D:\\aihuman9\\Dating_simulation\\tests\\score\\empathy\\data\\processed\\validation.jsonl",
             "expected": {
                 "conversations": 3182,
                 "utterances": 46804

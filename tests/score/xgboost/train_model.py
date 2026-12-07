@@ -22,7 +22,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 
 DATA_FILE = (
-    BASE_DIR / "data" / "llm_generated_data_user_empathy.csv"
+    BASE_DIR / "data" / "llm_generated_data_user_empathy_recalculated.csv"
 )
 
 MODEL_DIR = (

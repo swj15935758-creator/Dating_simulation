@@ -23,16 +23,42 @@ from sklearn.metrics import (
 # 1. 경로 및 설정
 # ==================================================
 
-BASE_DIR = Path(__file__).resolve().parents[6]
+# 프로젝트 루트: Dating_simulation
+BASE_DIR = Path(__file__).resolve().parents[3]
 
-DATA_DIR = BASE_DIR / "src" / "backend" / "score" / "model" / "empathy" / "data" / "processed_empathy"
-MODEL_DIR = BASE_DIR / "src" / "backend" / "score" / "model" / "empathy" / "saved_models"
-RESULT_DIR = BASE_DIR / "src" / "backend" / "score" / "model" / "empathy" / "results"
+# AI Hub 전처리 학습 데이터 경로
+DATA_DIR = (
+    BASE_DIR
+    / "tests"
+    / "score"
+    / "empathy"
+    / "data"
+    / "processed_empathy"
+)
+
+# 실제 서비스에서 사용하는 모델 저장 경로
+MODEL_DIR = (
+    BASE_DIR
+    / "src"
+    / "backend"
+    / "score"
+    / "model"
+    / "empathy"
+    / "saved_models"
+)
+
+# 학습 및 평가 결과 저장 경로
+RESULT_DIR = (
+    BASE_DIR
+    / "tests"
+    / "score"
+    / "empathy"
+    / "results"
+)
 
 TRAIN_PATH = DATA_DIR / "training_empathy.jsonl"
 VALIDATION_PATH = DATA_DIR / "validation_empathy.jsonl"
 
-# 기존 Baseline과 완전히 별도 저장
 MODEL_PATH = MODEL_DIR / "empathy_response_v2.joblib"
 METRICS_PATH = RESULT_DIR / "empathy_response_v2_metrics.json"
 
@@ -50,7 +76,7 @@ RANDOM_STATE = 42
 
 def build_input_text(record):
     """
-    이전 대화 문맥 + 실제 캐릭터 응답을 입력으로 구성한다.
+    이전 대화 문맥 + 실제 응답을 입력으로 구성한다.
     """
 
     context_parts = []
@@ -66,7 +92,9 @@ def build_input_text(record):
         if not isinstance(text, str) or not text.strip():
             continue
 
-        role_name = "상대방" if role == "speaker" else "캐릭터"
+        role_name = (
+            "상대방" if role == "speaker" else "캐릭터"
+        )
 
         context_parts.append(
             f"{role_name}: {text.strip()}"
@@ -78,6 +106,7 @@ def build_input_text(record):
         speaker_text = record.get("speaker_text", "")
 
         if isinstance(speaker_text, str) and speaker_text.strip():
+
             context_parts.append(
                 f"상대방: {speaker_text.strip()}"
             )
@@ -122,7 +151,9 @@ def load_dataset(path):
                 record = json.loads(line)
 
             except json.JSONDecodeError:
+
                 print(f"[JSON 오류] {line_number}번째 줄")
+
                 skipped += 1
                 continue
 
@@ -170,16 +201,33 @@ def main():
     print("HEARTLINE AI Hub 공감 유형 분류 V2")
     print("=" * 60)
 
+    # 학습 및 저장 경로 확인
+    print(f"\n프로젝트 경로: {BASE_DIR}")
+    print(f"학습 데이터: {TRAIN_PATH}")
+    print(f"검증 데이터: {VALIDATION_PATH}")
+    print(f"모델 저장 경로: {MODEL_PATH}")
+    print(f"평가 결과 경로: {METRICS_PATH}")
+
     if not TRAIN_PATH.exists():
-        raise FileNotFoundError(TRAIN_PATH)
+        raise FileNotFoundError(
+            f"학습 데이터가 없습니다: {TRAIN_PATH}"
+        )
 
     if not VALIDATION_PATH.exists():
-        raise FileNotFoundError(VALIDATION_PATH)
+        raise FileNotFoundError(
+            f"검증 데이터가 없습니다: {VALIDATION_PATH}"
+        )
 
     # 데이터 로드
     X_train_text, y_train_labels = load_dataset(TRAIN_PATH)
 
     X_val_text, y_val_labels = load_dataset(VALIDATION_PATH)
+
+    if not X_train_text:
+        raise ValueError("유효한 학습 데이터가 없습니다.")
+
+    if not X_val_text:
+        raise ValueError("유효한 검증 데이터가 없습니다.")
 
     print("\n데이터 로드 완료")
     print(f"Training: {len(X_train_text):,}")

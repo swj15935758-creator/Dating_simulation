@@ -10,8 +10,8 @@
     "splits": {
         "Training": {
             "split": "Training",
-            "input_file": "src\\backend\\score\\model\\empathy\\data\\processed\\training.jsonl",
-            "output_file": "src\\backend\\score\\model\\empathy\\data\\processed_empathy\\training_empathy.jsonl",
+            "input_file": "D:\\aihuman9\\Dating_simulation\\tests\\score\\empathy\\data\\processed\\training.jsonl",
+            "output_file": "D:\\aihuman9\\Dating_simulation\\tests\\score\\empathy\\data\\processed_empathy\\training_empathy.jsonl",
             "conversations": 25456,
             "empathy_pairs": 145356,
             "labeled_listener_count": 145356,
@@ -61,8 +61,8 @@
         },
         "Validation": {
             "split": "Validation",
-            "input_file": "src\\backend\\score\\model\\empathy\\data\\processed\\validation.jsonl",
-            "output_file": "src\\backend\\score\\model\\empathy\\data\\processed_empathy\\validation_empathy.jsonl",
+            "input_file": "D:\\aihuman9\\Dating_simulation\\tests\\score\\empathy\\data\\processed\\validation.jsonl",
+            "output_file": "D:\\aihuman9\\Dating_simulation\\tests\\score\\empathy\\data\\processed_empathy\\validation_empathy.jsonl",
             "conversations": 3182,
             "empathy_pairs": 18974,
             "labeled_listener_count": 18974,

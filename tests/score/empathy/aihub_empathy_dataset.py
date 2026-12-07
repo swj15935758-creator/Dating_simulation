@@ -6,6 +6,16 @@ from collections import Counter
 from pathlib import Path
 
 
+# ==================================================
+# 1. 경로 및 기본 설정
+# ==================================================
+
+BASE_DIR = Path(__file__).resolve().parent
+
+DATA_DIR = BASE_DIR / "data"
+INPUT_DIR = DATA_DIR / "processed"
+OUTPUT_DIR = DATA_DIR / "processed_empathy"
+
 # AI Hub 공감 라벨
 EMPATHY_LABELS = ["동조", "격려", "위로", "조언"]
 
@@ -18,6 +28,10 @@ EXPECTED = {
 # 입력에 포함할 직전 대화 발화 수
 DEFAULT_CONTEXT_TURNS = 6
 
+
+# ==================================================
+# 2. JSONL 데이터 로드
+# ==================================================
 
 def load_jsonl(path):
     """JSONL 파일을 한 줄씩 읽는다."""
@@ -40,6 +54,10 @@ def load_jsonl(path):
                     f"{line_number}번째 줄: {e}"
                 )
 
+
+# ==================================================
+# 3. 공감 대화 쌍 추출
+# ==================================================
 
 def extract_empathy_pairs(record, context_turns):
     """
@@ -75,7 +93,7 @@ def extract_empathy_pairs(record, context_turns):
             if isinstance(label, str)
         ]
 
-        # Listener보다 앞에 있는 가장 최근 Speaker 발화 탐색
+        # 가장 최근 Speaker 발화 탐색
         previous_speaker = None
 
         for previous in reversed(utterances[:index]):
@@ -127,12 +145,16 @@ def extract_empathy_pairs(record, context_turns):
             "speaker_text": previous_speaker.get("text"),
             "response_text": response_text,
             "labels": labels,
+
             "metadata": {
-                "relation": record.get("info", {}).get("relation"),
+                "relation": record.get("info", {}).get(
+                    "relation"
+                ),
                 "speaker_emotion": record.get("info", {}).get(
                     "speaker_emotion"
                 ),
             },
+
             "source": {
                 "speaker_utterance_id": previous_speaker.get(
                     "utterance_id"
@@ -148,7 +170,16 @@ def extract_empathy_pairs(record, context_turns):
     return pairs, skipped_no_speaker
 
 
-def process_split(input_path, output_path, split_name, context_turns):
+# ==================================================
+# 4. Training / Validation 데이터 처리
+# ==================================================
+
+def process_split(
+    input_path,
+    output_path,
+    split_name,
+    context_turns
+):
     """Training 또는 Validation 데이터 처리."""
 
     conversation_count = 0
@@ -208,7 +239,9 @@ def process_split(input_path, output_path, split_name, context_turns):
                     else "라벨 없음([])"
                 )
 
-                label_combination_distribution[combination] += 1
+                label_combination_distribution[
+                    combination
+                ] += 1
 
                 metadata = pair["metadata"]
 
@@ -250,6 +283,10 @@ def process_split(input_path, output_path, split_name, context_turns):
     }
 
 
+# ==================================================
+# 5. 메인 실행
+# ==================================================
+
 def main():
 
     parser = argparse.ArgumentParser(
@@ -258,13 +295,13 @@ def main():
 
     parser.add_argument(
         "--input-dir",
-        default="src/backend/score/model/empathy/data/processed",
+        default=str(INPUT_DIR),
         help="기존 JSONL 데이터 폴더",
     )
 
     parser.add_argument(
         "--output-dir",
-        default="src/backend/score/model/empathy/data/processed_empathy",
+        default=str(OUTPUT_DIR),
         help="공감 학습 데이터 저장 폴더",
     )
 
@@ -285,6 +322,30 @@ def main():
     input_dir = Path(args.input_dir)
     output_dir = Path(args.output_dir)
 
+    print("=" * 60)
+    print("HEARTLINE AI Hub 공감 학습 데이터 생성")
+    print("=" * 60)
+
+    print(f"\n입력 폴더: {input_dir.resolve()}")
+    print(f"출력 폴더: {output_dir.resolve()}")
+
+    # 입력 파일 존재 여부 사전 확인
+    for name in (
+        "training.jsonl",
+        "validation.jsonl"
+    ):
+
+        path = input_dir / name
+
+        if not path.is_file():
+
+            raise FileNotFoundError(
+                f"입력 파일을 찾을 수 없습니다: "
+                f"{path.resolve()}\n"
+                "먼저 aihub_loader.py로 원본 데이터를 "
+                "전처리하세요."
+            )
+
     output_dir.mkdir(
         parents=True,
         exist_ok=True,
@@ -299,7 +360,8 @@ def main():
         )
 
         output_path = (
-            output_dir / f"{split_name.lower()}_empathy.jsonl"
+            output_dir
+            / f"{split_name.lower()}_empathy.jsonl"
         )
 
         if not input_path.exists():
@@ -384,22 +446,31 @@ def main():
             print(f"  {label}: {count:,}")
 
         if result["unknown_labels"]:
+
             print("\n확인되지 않은 라벨:")
             print(result["unknown_labels"])
 
     print("\n" + "=" * 60)
     print(f"전체 공감 학습 데이터: {total_pairs:,}개")
+    print("=" * 60)
 
     print("\n저장 파일:")
+
     print(
         f"- {output_dir / 'training_empathy.jsonl'}"
     )
+
     print(
         f"- {output_dir / 'validation_empathy.jsonl'}"
     )
+
     print(f"- {summary_path}")
 
-    print("\n기존 HEARTLINE 학습 데이터와 모델은 수정하지 않았습니다.")
+    print(
+        "\n기존 HEARTLINE 학습 데이터와 모델은 "
+        "수정하지 않았습니다."
+    )
+
     print("이번 단계에서는 데이터 추출만 수행했습니다.")
 
 
