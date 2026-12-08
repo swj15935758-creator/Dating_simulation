@@ -521,7 +521,7 @@ def render_history_detail():
                 render_score_chart(points)
 
                 st.caption(
-                    tr('EP1: 1~5턴 / EP2: 6~10턴 / EP3: 11~15턴')
+                    tr('EP1: 1–5턴 / EP2: 6–10턴 / EP3: 11–15턴')
                 )
 
             render_extreme_cards(points)
