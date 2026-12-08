@@ -532,120 +532,50 @@ def render_history_detail():
                 tr('대화 기록을 불러올 수 없거나 저장된 턴이 없습니다.')
             )
 
-        # ----------------------------------
-        # 게임별 펼치기 / 닫기 상태 관리
-        # ----------------------------------
+        # 대화 유형 분석은 상세 화면에서 항상 표시
+        with st.container(key='detail_analysis_heading'):
+            st.subheader(tr('나의 대화 유형', 'My Conversation Type'))
+        render_user_analysis(g, game_id, path)
 
-        toggles = S.history.setdefault(
-            'toggles',
-            {}
+        # 게임별 전체 대화 기록 펼치기 상태
+        toggles = S.history.setdefault('toggles', {}).setdefault(
+            str(game_id), {'records': False}
         )
 
-        toggles = toggles.setdefault(
-            str(game_id),
-            {
-                'analysis': False,
-                'records': False
-            }
-        )
-
-        # ----------------------------------
-        # 나의 대화 유형
-        # ----------------------------------
-
-        if st.button(
-            tr('나의 대화 유형 닫기')
-            if toggles['analysis']
-            else tr('나의 대화 유형 보기'),
-            key=f'analysis_toggle_{game_id}',
-            type='primary',
-            use_container_width=True
-        ):
-
-            toggles['analysis'] = (
-                not toggles['analysis']
-            )
-
-            st.rerun()
-
-        if toggles['analysis']:
-
-            render_user_analysis(
-                g,
-                game_id,
-                path
-            )
-
-        # ----------------------------------
-        # 전체 대화 기록
-        # ----------------------------------
-
-        if st.button(
-            tr('전체 대화 기록 닫기')
-            if toggles['records']
-            else tr('전체 대화 기록 보기'),
-            key=f'records_toggle_{game_id}',
-            type='primary',
-            use_container_width=True
-        ):
-
-            toggles['records'] = (
-                not toggles['records']
-            )
-
-            st.rerun()
-
-        if toggles['records']:
-
-            with st.container(
-                key='detail_records',
-                border=True
+    # 하단 이동 버튼: 왼쪽 돌아가기 / 오른쪽 전체 대화 기록
+    with st.container(key='detail_footer_actions'):
+        left, spacer, right = st.columns([1.3, 3, 2], vertical_alignment='center')
+        with left:
+            if st.button(
+                tr('← 돌아가기', '← Back'),
+                key='detail_return',
+                type='secondary',
+                use_container_width=True
             ):
+                target = S.history.get('detail_return', 'history')
+                S.history.pop('toggles', None)
+                S.history.pop('analysis_attempts', None)
+                if target == 'characters':
+                    from session import clear_play
+                    clear_play()
+                go(target)
 
-                st.subheader(tr('전체 대화 기록'))
+        with right:
+            if ok and st.button(
+                tr('전체 대화 기록 닫기 ↑', 'Close Conversation History ↑')
+                if toggles['records'] else
+                tr('전체 대화 기록 보기 ↓', 'View Conversation History ↓'),
+                key=f'records_toggle_{game_id}',
+                type='primary',
+                use_container_width=True
+            ):
+                toggles['records'] = not toggles['records']
+                st.rerun()
 
-                st.caption(
-                    tr(f'저장된 대화 {len(rows or [])}턴', f'{len(rows or [])} recorded turns')
-                )
-
-                with st.container(
-                    height=500,
-                    border=False
-                ):
-
-                    records(
-                        sorted(
-                            rows or [],
-                            key=lambda r: r['turn_number']
-                        )
-                    )
-
-    # --------------------------------------
-    # 이전 화면 복귀
-    # --------------------------------------
-
-    if st.button(
-        tr('돌아가기'),
-        key='detail_return',
-        type='primary'
-    ):
-
-        target = S.history.get(
-            'detail_return',
-            'history'
-        )
-
-        S.history.pop('toggles', None)
-
-        S.history.pop(
-            'analysis_attempts',
-            None
-        )
-
-        if target == 'characters':
-
-            from session import clear_play
-
-            clear_play()
-
-        go(target)
+    if ok and toggles['records']:
+        with st.container(key='detail_records', border=True):
+            st.subheader(tr('전체 대화 기록'))
+            st.caption(tr(f'저장된 대화 {len(rows or [])}턴',
+                          f'{len(rows or [])} recorded turns'))
+            with st.container(height=500, border=False):
+                records(sorted(rows or [], key=lambda r: r['turn_number']))

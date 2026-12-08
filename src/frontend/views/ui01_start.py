@@ -77,14 +77,9 @@ def render_start():
     # 3. 회원가입 텍스트 링크
     with st.container(key="start_signup_link"):
 
-        st.markdown(
-            '<p class="signup-caption">계정이 없으신가요?</p>',
-            unsafe_allow_html=True
-        )
-
         if st.button(
-            "회원가입",
-            key="go_signup_text",
-            type="tertiary"
+                "계정이 없으신가요? 회원가입",
+                key="go_signup_text",
+                type="tertiary"
         ):
             go("signup")

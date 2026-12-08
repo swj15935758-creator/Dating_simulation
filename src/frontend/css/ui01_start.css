@@ -138,75 +138,81 @@
 
 
 /* ========================================
-   6. 회원가입 영역
+   6. 회원가입 텍스트 링크
 ======================================== */
 
 .st-key-start_signup_link {
     width: 420px !important;
-    height: auto;
+    max-width: 100% !important;
 
-    margin: 15px auto 0 auto;
-    padding: 0;
+    margin: 15px auto 0 auto !important;
+    padding: 0 !important;
 
-    text-align: center;
+    align-self: center !important;
+    align-items: center !important;
+    text-align: center !important;
+
+    box-sizing: border-box;
 }
 
-/* 안내 문구와 링크 가로 배치 */
-.st-key-start_signup_link[data-testid="stVerticalBlock"],
-.st-key-start_signup_link > [data-testid="stVerticalBlock"] {
-    display: flex;
-    flex-direction: row;
-
-    justify-content: center;
-    align-items: center;
-    gap: 6px;
-}
-
-/* 내부 요소의 불필요한 너비 제거 */
+/* 내부 컨테이너 가운데 정렬 */
+.st-key-start_signup_link [data-testid="stVerticalBlock"],
 .st-key-start_signup_link [data-testid="stElementContainer"] {
-    width: auto !important;
-    flex: 0 0 auto;
+    width: 100% !important;
+    align-items: center !important;
 }
 
-/* 계정이 없으신가요? */
-.signup-caption {
-    font-size: 14px;
-    color: #806774;
-    text-align: center;
-
-    margin: 0;
-    padding: 0;
-}
-
-/* 회원가입 버튼 영역 */
+/* 버튼 영역 가운데 정렬 */
 .st-key-start_signup_link [data-testid="stButton"] {
-    width: auto !important;
-    display: flex;
-    justify-content: center;
+    width: 100% !important;
+
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
 }
 
 /* 회원가입 텍스트 링크 */
 .st-key-start_signup_link button {
-    width: auto !important;
+    width: fit-content !important;
     height: auto !important;
+    min-height: 0 !important;
+
+    margin: 0 auto !important;
+    padding: 0 !important;
 
     background: transparent !important;
     border: none !important;
     box-shadow: none !important;
 
-    padding: 0;
-    margin: 0;
-
     color: #d7649a !important;
-    font-size: 14px;
-    font-weight: 500;
 
-    text-decoration: underline;
-    text-align: center;
+    font-size: 18px !important;
+    font-weight: 500 !important;
+
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+
+    text-align: center !important;
+    text-decoration: underline !important;
     cursor: pointer;
 }
 
-/* 회원가입 마우스 오버 */
+/* 버튼 내부 텍스트 */
+.st-key-start_signup_link button p {
+    font-size: 16px !important;
+    font-weight: 500 !important;
+    line-height: 1.5 !important;
+
+    margin: 0 !important;
+    padding: 0 !important;
+
+    color: inherit !important;
+    text-align: center !important;
+    text-decoration: underline !important;
+}
+
+/* 마우스 오버 */
 .st-key-start_signup_link button:hover {
     background: transparent !important;
     color: #963c58 !important;

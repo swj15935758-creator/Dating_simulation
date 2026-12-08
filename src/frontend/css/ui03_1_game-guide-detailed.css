@@ -67,3 +67,74 @@
 .dg-play .dg-field-sample {min-height:72px;padding:12px;border:1px solid #ded6da;border-radius:7px;background:#fff;color:#564650;font-size:.88rem}
 .dg-play .dg-send-sample {background:var(--dg-wine);color:white;border-radius:8px;text-align:center;padding:10px;font-weight:700;font-size:.88rem}
 .dg-play .dg-wine-note,.dg-play .dg-finish>div {background:#f3e6ec;color:#78334e}
+
+/* ==========================================
+   로그인 후 환영 화면 / 게임 안내 레이아웃
+   ========================================== */
+.st-key-guide_welcome {
+    width: 100%;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: clamp(36px, 9vh, 100px) 12px 32px;
+}
+.st-key-guide_welcome .guide-logo {
+    text-align: center;
+    width: 100%;
+}
+.st-key-guide_welcome .guide-logo img {
+    display: block;
+    width: min(100%, 650px);
+    height: 180px;
+    object-fit: contain;
+    margin: 0 auto;
+}
+.st-key-guide_welcome .guide-logo-text {
+    text-align: center;
+    color: var(--hl-primary);
+    font-size: clamp(32px, 6vw, 64px);
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+.st-key-guide_welcome .guide-welcome-title {
+    text-align: center;
+    font-size: clamp(22px, 3vw, 32px);
+    font-weight: 700;
+    color: var(--hl-text);
+    margin: 16px 0 24px;
+}
+.st-key-guide_menu {
+    width: 100%;
+    max-width: 420px;
+    margin: 0 auto;
+}
+.st-key-guide_menu .stButton button {
+    width: 100%;
+    min-height: 50px;
+    border-radius: 18px;
+    font-size: 17px;
+    font-weight: 600;
+}
+.st-key-guide_menu .stButton button[kind="secondary"] {
+    background: white;
+    border: 1px solid var(--hl-primary);
+    color: var(--hl-primary);
+}
+.st-key-guide_menu .stButton button[kind="primary"] {
+    background: var(--hl-primary);
+    color: white;
+    border: 1px solid var(--hl-primary);
+}
+.st-key-guide_details {
+    width: 100%;
+    max-width: 900px;
+    margin: 0 auto 32px;
+}
+
+/* Language selector and latest welcome alignment */
+.st-key-guide_language {width:100%;max-width:900px;margin:0 auto !important;}
+.st-key-guide_language [role="radiogroup"] {justify-content:flex-end !important;}
+.st-key-guide_welcome {width:650px !important;max-width:100% !important;margin:0 auto !important;padding:30px 0 !important;align-self:center !important;text-align:center !important;gap:12px !important;}
+.st-key-guide_welcome .guide-logo-text {width:100%;margin:0 auto !important;padding:0 !important;color:#f2c3d3 !important;text-align:center !important;line-height:1.2 !important;}
+.st-key-guide_welcome .guide-welcome-title {width:100%;margin:12px auto 0 !important;padding:0 !important;font-size:28px !important;font-weight:700 !important;line-height:1.4 !important;text-align:center !important;}
+.st-key-guide_menu {width:380px !important;max-width:100% !important;margin:20px auto 0 !important;padding:0 !important;align-self:center !important;}
+.st-key-guide_menu button {width:100% !important;height:46px !important;margin:0 !important;border-radius:18px !important;font-size:16px !important;font-weight:500 !important;display:flex !important;justify-content:center !important;align-items:center !important;}
