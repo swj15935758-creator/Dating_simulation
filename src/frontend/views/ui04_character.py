@@ -1,4 +1,3 @@
-
 import html
 import streamlit as st
 from uuid import uuid4
@@ -62,6 +61,7 @@ def render_characters():
 
     # 상단 메뉴
     history_nav("characters")
+
     with st.container(key="character_language_row"):
 
         language = st.radio(
