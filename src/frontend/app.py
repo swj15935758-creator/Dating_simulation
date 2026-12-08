@@ -48,6 +48,6 @@ if page not in PAGES:
     go('start')
 
 with st.container(key='account_header'):
-    account_header()
+    account_header(page)
 
 PAGES[page]()
