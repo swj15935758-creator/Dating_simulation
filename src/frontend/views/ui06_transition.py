@@ -8,7 +8,7 @@ from game_state import load_game
 from css.ui00_design import T, uri
 from components.ui00_header import header
 from components.ui08_score import scores
-from components.ui06_scene import scene, portrait, media
+from components.ui06_scene import scene, portrait, media, scenario_markup
 from components.ui07_dialogue import dialog, records
 from components.ui07_audio import bgm
 
@@ -27,9 +27,12 @@ def render_transition():
         bg_path = T["backgrounds"][str(n+1)]
         bg_uri = uri(bg_path)
 
-        scene_desc = html.escape(scene_text(g, 'next_scene_description'))
+        scene_desc = scenario_markup(scene_text(g, 'next_scene_description'))
 
         st.html(f"""
+            <style>
+            .transition-hero-text {{ width:90%; line-height:1.75; font-size:clamp(14px, 1.8vw, 24px); }}
+            </style>
             <div class="transition-hero">
                 <img src="{bg_uri}" alt="{tr('에피소드 배경', 'Episode background')}">
                 <div class="transition-hero-dim"></div>
