@@ -1,0 +1,140 @@
+.dating-guide {
+  --dg-ink:#473254; --dg-muted:#766780; --dg-accent:#65409a; --dg-border:#e5dcec;
+  color:var(--dg-ink); font:inherit; line-height:1.55; word-break:keep-all; overflow-wrap:anywhere;
+  max-width:900px; margin:0 auto; box-sizing:border-box;
+}
+.dating-guide * {box-sizing:border-box}
+.dating-guide h2,.dating-guide h3 {color:var(--dg-ink);margin:0;font-weight:750;line-height:1.35}
+.dating-guide h2 {font-size:clamp(1.55rem,4vw,2.35rem)}
+.dating-guide h3 {font-size:1.18rem;margin:12px 0 8px}
+.dating-guide p {font-size:.94rem;color:var(--dg-muted);margin:3px 0 0}
+.dating-guide strong,.dating-guide b {color:inherit}
+.dating-guide small {display:block;color:var(--dg-accent);font-size:.74rem;font-weight:700}
+.dg-hero {text-align:center;padding:24px 12px 18px;background:#fcf8ff;border-radius:20px 20px 0 0}
+.dg-kicker {color:#8054a5;font-size:.75rem;font-weight:750;letter-spacing:.3em}
+.dg-hero h2 {margin:8px 0}
+.dg-content {background:#fcf8ff;padding:14px;border-radius:16px;display:grid;gap:10px}
+.dg-stats,.dg-pair,.dg-endings {display:grid;gap:8px}
+.dg-stats {grid-template-columns:repeat(3,minmax(0,1fr))}
+.dg-stats>div,.dg-pair>div,.dg-endings>div {background:#f0e6f6;border-radius:12px;padding:12px}
+.dg-stats>div,.dg-endings>div {text-align:center}
+.dg-stats b {display:block;font-size:1.65rem;color:var(--dg-accent)}
+.dg-stats span {font-size:.85rem;color:var(--dg-muted)}
+.dg-pair {grid-template-columns:repeat(2,minmax(0,1fr))}
+.dg-pair .dg-affection {background:#f9e7ee;color:#a84870}
+.dg-pair .dg-trust {background:#eaf2ef;color:#286d60}
+.dg-episode {display:flex;align-items:center;gap:12px;padding:9px;background:white;border:1px solid var(--dg-border);border-radius:14px}
+.dg-scene {display:grid;place-items:center;border-radius:10px;width:84px;height:66px;flex:none;font-size:2rem}
+.dg-scene.cafe {background:linear-gradient(135deg,#ead7c5,#f8ebdb)}
+.dg-scene.movie {background:linear-gradient(135deg,#d9d9ee,#eee6f6)}
+.dg-scene.dinner {background:linear-gradient(135deg,#f1d5c8,#f6e8d9)}
+.dg-endings {grid-template-columns:repeat(4,minmax(0,1fr))}
+.dg-endings>div {background:white;font-size:1.35rem}
+.dg-endings b {display:block;font-size:.85rem}
+.dg-note {background:#eee5f6;border-radius:12px;padding:12px;color:#65409a}
+.dg-steps {padding:0;margin:0;list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.dg-steps li {display:flex;align-items:flex-start;gap:10px;background:white;border:1px solid var(--dg-border);border-radius:12px;padding:12px;margin:0}
+.dg-steps li>span {display:grid;place-items:center;background:#f0e6f6;border-radius:10px;width:40px;height:40px;flex:none;font-size:1.25rem}
+.dg-chat {background:white;border:1px solid var(--dg-border);border-radius:14px;padding:12px;display:grid;gap:8px}
+.dg-chat>div {padding:9px 12px;border-radius:10px}
+.dg-chat>div b {font-size:.75rem}
+.dg-npc {background:#f1edf4}
+.dg-bad {background:#fff1f2;color:#a34f61}
+.dg-good {background:#eaf5ef;color:#28715b}
+.st-key-heartline_guide [data-baseweb="tab-list"] {justify-content:center;gap:6px;flex-wrap:wrap}
+.st-key-heartline_guide [data-baseweb="tab"] {flex:1;min-width:0;justify-content:center}
+@media(max-width:600px){.dg-steps{grid-template-columns:1fr}.dg-content{padding:10px}.dg-hero{padding:18px 8px}.dg-scene{width:62px;height:58px}.dg-endings>div{padding:8px 2px}}
+
+/* 실제 게임 화면을 참고한 플레이 안내 전용 */
+.dg-play {--dg-wine:#923b58;--dg-pink:#fcf7fa;--dg-line:#e4d5db;background:var(--dg-pink)}
+.dg-play h3 {color:#643549}
+.dg-play .dg-startline {display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:7px;padding:6px 0 10px}
+.dg-play .dg-startline span {padding:7px 12px;background:#f3e6ec;border-radius:999px;color:#78334e;font-size:.85rem;font-weight:650}
+.dg-play .dg-startline i {font-style:normal;color:#9c6d80}
+.dg-play .dg-demo {border:1px solid var(--dg-line);border-radius:14px;background:white;padding:clamp(12px,3vw,20px);display:grid;gap:10px}
+.dg-play .dg-demo-head {display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px;padding-bottom:8px;border-bottom:1px solid #f1e6eb}
+.dg-play .dg-demo-head small {color:#806e76;font-weight:500}
+.dg-play .dg-instruction {display:flex;align-items:flex-start;gap:9px;margin-top:8px;font-size:.9rem;color:#523744}
+.dg-play .dg-instruction>b {display:grid;place-items:center;flex:none;width:24px;height:24px;border-radius:50%;background:var(--dg-wine);color:white;font-size:.78rem}
+.dg-play .dg-audio-sample {display:flex;align-items:center;gap:9px;border:1px solid #ded6da;border-radius:8px;padding:8px 10px;background:#fff}
+.dg-play .dg-wave {height:5px;flex:1;min-width:0;background:repeating-linear-gradient(90deg,#e1d9dd 0 2px,transparent 2px 7px)}
+.dg-play .dg-audio-sample small {color:#655961;font-weight:500}
+.dg-play .dg-mic {display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#f5dce6;color:var(--dg-wine);flex:none}
+.dg-play .dg-reset-sample,.dg-play .dg-replay-sample {border:1px solid #ded6da;background:#fff;color:#55444c;border-radius:999px;padding:7px 16px;text-align:center;font-size:.84rem}
+.dg-play .dg-reset-sample {width:min(100%,260px);justify-self:center}
+.dg-play .dg-replay-sample {justify-self:start}
+.dg-play .dg-field-label {color:#55444c;font-weight:550}
+.dg-play .dg-field-sample {min-height:72px;padding:12px;border:1px solid #ded6da;border-radius:7px;background:#fff;color:#564650;font-size:.88rem}
+.dg-play .dg-send-sample {background:var(--dg-wine);color:white;border-radius:8px;text-align:center;padding:10px;font-weight:700;font-size:.88rem}
+.dg-play .dg-wine-note,.dg-play .dg-finish>div {background:#f3e6ec;color:#78334e}
+
+/* ==========================================
+   로그인 후 환영 화면 / 게임 안내 레이아웃
+   ========================================== */
+.st-key-guide_welcome {
+    width: 100%;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: clamp(36px, 9vh, 100px) 12px 32px;
+}
+.st-key-guide_welcome .guide-logo {
+    text-align: center;
+    width: 100%;
+}
+.st-key-guide_welcome .guide-logo img {
+    display: block;
+    width: min(100%, 650px);
+    height: 180px;
+    object-fit: contain;
+    margin: 0 auto;
+}
+.st-key-guide_welcome .guide-logo-text {
+    text-align: center;
+    color: var(--hl-primary);
+    font-size: clamp(32px, 6vw, 64px);
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+.st-key-guide_welcome .guide-welcome-title {
+    text-align: center;
+    font-size: clamp(22px, 3vw, 32px);
+    font-weight: 700;
+    color: var(--hl-text);
+    margin: 16px 0 24px;
+}
+.st-key-guide_menu {
+    width: 100%;
+    max-width: 420px;
+    margin: 0 auto;
+}
+.st-key-guide_menu .stButton button {
+    width: 100%;
+    min-height: 50px;
+    border-radius: 18px;
+    font-size: 17px;
+    font-weight: 600;
+}
+.st-key-guide_menu .stButton button[kind="secondary"] {
+    background: white;
+    border: 1px solid var(--hl-primary);
+    color: var(--hl-primary);
+}
+.st-key-guide_menu .stButton button[kind="primary"] {
+    background: var(--hl-primary);
+    color: white;
+    border: 1px solid var(--hl-primary);
+}
+.st-key-guide_details {
+    width: 100%;
+    max-width: 900px;
+    margin: 0 auto 32px;
+}
+
+/* Language selector and latest welcome alignment */
+.st-key-guide_language {width:100%;max-width:900px;margin:0 auto !important;}
+.st-key-guide_language [role="radiogroup"] {justify-content:flex-end !important;}
+.st-key-guide_welcome {width:650px !important;max-width:100% !important;margin:0 auto !important;padding:30px 0 !important;align-self:center !important;text-align:center !important;gap:12px !important;}
+.st-key-guide_welcome .guide-logo-text {width:100%;margin:0 auto !important;padding:0 !important;color:#f2c3d3 !important;text-align:center !important;line-height:1.2 !important;}
+.st-key-guide_welcome .guide-welcome-title {width:100%;margin:12px auto 0 !important;padding:0 !important;font-size:28px !important;font-weight:700 !important;line-height:1.4 !important;text-align:center !important;}
+.st-key-guide_menu {width:380px !important;max-width:100% !important;margin:20px auto 0 !important;padding:0 !important;align-self:center !important;}
+.st-key-guide_menu button {width:100% !important;height:46px !important;margin:0 !important;border-radius:18px !important;font-size:16px !important;font-weight:500 !important;display:flex !important;justify-content:center !important;align-items:center !important;}

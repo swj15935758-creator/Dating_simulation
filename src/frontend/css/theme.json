@@ -13,7 +13,7 @@
   "backgrounds": {
     "1": "assets/backgrounds/07_EP.1_cafe.png",
     "2": "assets/backgrounds/07_EP.2_park.png",
-    "3": "assets/backgrounds/07_EP.3_phoca2.png"
+    "3": "assets/backgrounds/07_EP.3_street.png"
   },
   "characters": {
     "A_MALE": "assets/characters/game/ui07_A_MALE_default.png",

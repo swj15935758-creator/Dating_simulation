@@ -38,7 +38,7 @@ def render_signup():
 
     valid = bool(re.fullmatch(r'[A-Za-z0-9]{4,20}', uid.strip()) and 1 <= len(name.strip()) <= 80 and 8 <= len(pw) <= 64 and pw.strip() and age_valid)
     if not valid:
-        st.caption('아이디 영문·숫자 4~20자, 이름 1~80자, 비밀번호 8~64자, 나이 1~100세를 입력해 주세요.')
+        st.caption("아이디 영문·숫자 4–20자, 이름 1–80자, 비밀번호 8–64자, 나이 1–100세를 입력해 주세요.")
 
     with st.container(key='signup_buttons'):
 
