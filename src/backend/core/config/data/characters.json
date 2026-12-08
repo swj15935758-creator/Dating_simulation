@@ -21,7 +21,9 @@
           "tts_instructions": "Calm, composed and reserved Korean speaker in their late twenties. Speak slowly and deliberately with natural short pauses between sentences. Low, steady emotional expression: sincere and polite, warmth is understated, never bubbly or exaggerated. Slightly formal first-meeting tone.",
           "voice_note": "12/01 확정: shimmer + 안정형 말투, 음높이 보정 없음 (greeting_shimmer)",
           "name_en": "Han Seo-yun",
-          "pitch_semitones": 0.0
+          "pitch_semitones": 0.0,
+          "typecast_voice_id": "tc_65f280ecf1a9fb325938fdf9",
+          "typecast_note": "타입캐스트 기본 캐릭터 목소리(직접 지정)"
         },
         {
           "variant_id": "A_M",
@@ -57,7 +59,9 @@
           "tts_instructions": "Sweet, soft and lovely young Korean woman in her twenties with a naturally high, clear and slightly airy voice. Gentle, warm and bright at the same time: speak with a soft smile, light breathiness and a delicate, slightly nasal sweetness. Moderately quick, bouncy little rhythm with soft upward lilts at phrase ends, playful and adorable but calm and polite, never loud, never exaggerated or cartoonish.",
           "pitch_semitones": 2,
           "voice_note": "11/27 확정: shimmer + sweet 말투 + 음높이 +2반음 (greeting_shimmer_sweet_p2)",
-          "name_en": "Yoon A-rin"
+          "name_en": "Yoon A-rin",
+          "typecast_voice_id": "tc_61659cc118732016a95fe7c6",
+          "typecast_note": "타입캐스트 기본 캐릭터 목소리(직접 지정)"
         },
         {
           "variant_id": "B_M",
