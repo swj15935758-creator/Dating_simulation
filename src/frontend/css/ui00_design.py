@@ -16,7 +16,21 @@ def uri(path):
     return ''
 
 
-PAGE_FILES = {'start': 'ui01_start', 'signup': 'ui02_signup', 'login': 'ui03_login', 'characters': 'ui04_character', 'play': 'ui05_game', 'result': 'ui06_transition', 'ending': 'ui07_ending', 'history': 'ui08_history', 'history_detail': 'ui09_history_detail', 'history_analysis': 'ui10_history_analysis'}
+
+PAGE_FILES = {
+    'start': 'ui01_start',
+    'signup': 'ui02_signup',
+    'login': 'ui03_login',
+    'game_guide': 'ui03_1_game-guide-detailed',
+    'characters': 'ui04_character',
+    'play': 'ui05_game',
+    'result': 'ui06_transition',
+    'ending': 'ui07_ending',
+    'history': 'ui08_history',
+    'history_detail': 'ui09_history_detail',
+    'history_analysis': 'ui10_history_analysis'
+}
+
 
 def css(page):
     style = (ROOT / 'css' / 'ui00_style.css').read_text(encoding='utf-8')
