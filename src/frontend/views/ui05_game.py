@@ -7,7 +7,7 @@ from game_state import load_game
 from css.ui00_design import T
 from components.ui00_header import header
 from components.ui08_score import scores
-from components.ui06_scene import scene, portrait
+from components.ui06_scene import scene, portrait, scenario_box
 from components.ui07_dialogue import records
 from components.ui07_audio import bgm, conversation_audio_and_input
 def render_game():
@@ -52,7 +52,7 @@ def render_game():
             label=character_name(g),
             dialogue=reply if isinstance(reply, str) else None
         )
-        st.caption(scene_text(g, 'scene_description'))
+        scenario_box(scene_text(g, 'scene_description'))
         bgm(n)
 
     # 오프닝 대사 생성 실패 처리
